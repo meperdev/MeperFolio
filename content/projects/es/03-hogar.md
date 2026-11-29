@@ -1,5 +1,5 @@
 ---
-title: Hogar
+title: MeperHome
 description: "PWA mobile-first y offline-first para las finanzas de un hogar compartido en pesos colombianos (COP). Organiza compra rápida, obligaciones del mes, balance de pareja con aporte libre sin deudas automáticas y despensa de mascotas. Usa IndexedDB con Dexie y sincronización con Supabase."
 category: app
 stack:
@@ -9,6 +9,6 @@ stack:
   - Supabase
   - PWA
 logo: hogar
-url: https://gastos.mepersoft.app/ingresar
+url: https://home.mepersoft.app/ingresar
 repo: https://github.com/meperdev/hogar-app
 ---
