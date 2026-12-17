@@ -334,3 +334,9 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+@media (max-width: 1023.98px) {
+  .featured-action {
+    min-height: 44px;
+  }
+}

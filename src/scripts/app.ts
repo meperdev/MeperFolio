@@ -723,6 +723,10 @@ if (cardModal) {
     if (img) {
       img.hidden = mode === 'none' || !src;
       if (src) img.src = src;
+      const cover = img.parentElement;
+      const color = card.dataset.cardCoverColor ?? '';
+      cover?.classList.toggle('is-wordmark', color !== '');
+      if (cover) cover.style.backgroundColor = color;
     }
     if (monogram) {
       monogram.hidden = mode !== 'none';
@@ -779,7 +783,10 @@ if (cardModal) {
     lastFocus = card;
     fill(card);
     cardModal.hidden = false;
-    focusables()[0]?.focus();
+    // The first action sits below the fold on phones: focus it without
+    // scrolling the title and close button out of view.
+    focusables()[0]?.focus({ preventScroll: true });
+    cardModal.querySelector('.card-modal-panel')?.scrollTo(0, 0);
   });
 
   for (const closer of cardModal.querySelectorAll<HTMLElement>('[data-card-modal-close]')) {
@@ -806,23 +813,33 @@ if (cardModal) {
 }
 
 // --- CV preview modal ---
+// Focus moves into the dialog and back to its trigger; the page behind is inert.
+let cvLastFocus: HTMLElement | null = null;
+
+function setCvModal(open: boolean): void {
+  const modal = document.querySelector<HTMLElement>('[data-cv-modal]');
+  if (!modal || modal.hidden === !open) return;
+  if (open) cvLastFocus = document.activeElement as HTMLElement | null;
+  modal.hidden = !open;
+  for (const el of document.querySelectorAll<HTMLElement>('main, [data-mobile-bar]')) {
+    el.inert = open;
+  }
+  if (open) {
+    modal.querySelector<HTMLElement>('a[href], button')?.focus();
+  } else {
+    cvLastFocus?.focus();
+    cvLastFocus = null;
+  }
+}
+
 for (const button of document.querySelectorAll<HTMLElement>('[data-cv-open]')) {
-  button.addEventListener('click', () => {
-    const modal = document.querySelector<HTMLElement>('[data-cv-modal]');
-    if (modal) modal.hidden = false;
-  });
+  button.addEventListener('click', () => setCvModal(true));
 }
 
 for (const el of document.querySelectorAll<HTMLElement>('[data-cv-close]')) {
-  el.addEventListener('click', () => {
-    const modal = el.closest<HTMLElement>('[data-cv-modal]');
-    if (modal) modal.hidden = true;
-  });
+  el.addEventListener('click', () => setCvModal(false));
 }
 
 document.addEventListener('keydown', (event: KeyboardEvent) => {
-  if (event.key !== 'Escape') return;
-  for (const modal of document.querySelectorAll<HTMLElement>('[data-cv-modal]')) {
-    if (!modal.hidden) modal.hidden = true;
-  }
+  if (event.key === 'Escape') setCvModal(false);
 });

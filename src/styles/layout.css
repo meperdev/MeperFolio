@@ -181,6 +181,14 @@ body {
   padding-left: 16px;
 }
 
+/* The label stays on the page gutter; only its tint reaches past it. */
+@media (max-width: 1023.98px) {
+  .site-nav-item:first-child .site-nav-link {
+    margin-left: -12px;
+    padding-left: 12px;
+  }
+}
+
 .site-nav-link:hover {
   color: var(--color-ink);
   background: var(--color-surface-1);

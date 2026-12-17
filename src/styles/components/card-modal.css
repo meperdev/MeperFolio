@@ -23,7 +23,7 @@
 .card-modal-panel {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
   width: min(52rem, 100%);
   max-height: min(85vh, 100%);
   overflow: hidden;
@@ -34,17 +34,26 @@
 }
 
 .card-modal-cover {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem 1.5rem;
-  border-right: 1px solid var(--color-hairline);
-  background: var(--color-canvas-deep);
+  min-height: 20rem;
+  overflow: hidden;
+  background: var(--color-surface-2);
 }
 
 .card-modal-cover img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+.card-modal-cover.is-wordmark img {
+  object-fit: contain;
 }
 
 .card-modal-body {
@@ -101,14 +110,29 @@
   }
 
   .card-modal-cover {
-    padding: 1.75rem 1.5rem 0;
-    border-right: 0;
-    border-bottom: 1px solid var(--color-hairline);
-    padding-bottom: 1.75rem;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
   }
 
-  .card-modal-cover img {
-    width: 60%;
+  .card-modal-body {
+    padding: 1.5rem;
+  }
+
+  /* Sits on the artwork here, so it carries its own surface. */
+  .card-modal-x {
+    background: var(--color-surface-1);
+    color: var(--color-ink);
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .card-modal-action {
+    min-height: 44px;
+  }
+
+  .card-modal-x {
+    width: 44px;
+    height: 44px;
   }
 }
 

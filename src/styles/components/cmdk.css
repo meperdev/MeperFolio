@@ -102,3 +102,18 @@
   font-size: 12px;
 }
 
+
+/* The panel takes focus for the arrow keys; the selected row shows it. */
+.cmdk-panel:focus-visible {
+  outline: none;
+}
+
+@media (max-width: 1023.98px) {
+  .cmdk-item {
+    min-height: 44px;
+  }
+
+  .cmdk-footer {
+    display: none;
+  }
+}

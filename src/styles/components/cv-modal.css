@@ -128,3 +128,15 @@
   }
 }
 
+
+@media (max-width: 1023.98px) {
+  .cv-modal-action {
+    min-height: 44px;
+    padding: 4px 10px;
+  }
+
+  .cv-modal-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

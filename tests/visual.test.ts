@@ -1076,6 +1076,118 @@ describe.runIf(hasBrowser)('rendered appearance', () => {
     );
 
     it(
+      'finishes the dialogs and touch controls on phones and desktop',
+      async () => {
+        for (const viewport of [MOBILE, DESKTOP]) {
+          const phone = viewport === MOBILE;
+          const page = await openSite(viewport);
+          await waitFilters(page);
+
+          const shell = await page.evaluate(() => {
+            const link = document.querySelector<HTMLElement>('.site-nav-item.is-active .site-nav-link')!;
+            const range = document.createRange();
+            range.selectNodeContents(link);
+            const short = Array.from(
+              document.querySelectorAll<HTMLElement>('.featured-action, .exit-button, .project-filter'),
+            )
+              .filter((node) => node.getBoundingClientRect().height < 44)
+              .map((node) => node.textContent?.trim());
+            return {
+              inset: range.getBoundingClientRect().left - link.getBoundingClientRect().left,
+              hint: document.querySelector('.site-footer [data-cmdk-open]')!.getClientRects().length > 0,
+              short,
+            };
+          });
+          expect(shell.inset, 'the active tint needs room around its label').toBeGreaterThanOrEqual(11);
+          expect(shell.hint, 'keyboard hint only where there is a keyboard').toBe(!phone);
+          if (phone) expect(shell.short).toEqual([]);
+
+          const modal = async (selector: string) => {
+            await page.$eval(selector, (node) => (node as HTMLElement).click());
+            await page.waitForFunction(() => {
+              const dialog = document.querySelector<HTMLElement>('[data-card-modal]')!;
+              const panel = dialog.querySelector('.card-modal-panel')!;
+              const img = dialog.querySelector<HTMLImageElement>('[data-card-modal-img]')!;
+              return !dialog.hidden && img.complete && panel.getAnimations().length === 0;
+            });
+            return page.evaluate(() => {
+              const cover = document.querySelector<HTMLElement>('.card-modal-cover')!;
+              const img = cover.querySelector<HTMLImageElement>('img')!;
+              const a = cover.getBoundingClientRect();
+              const b = img.getBoundingClientRect();
+              return {
+                gap: Math.max(Math.abs(a.left - b.left), Math.abs(a.top - b.top), Math.abs(a.bottom - b.bottom)),
+                fit: getComputedStyle(img).objectFit,
+                background: getComputedStyle(cover).backgroundColor,
+                scrolled: document.querySelector('.card-modal-panel')!.scrollTop,
+                short: Array.from(
+                  document.querySelectorAll<HTMLElement>('.card-modal-action, .card-modal-x'),
+                )
+                  .filter((node) => node.getClientRects().length > 0)
+                  .filter((node) => node.getBoundingClientRect().height < 44)
+                  .map((node) => node.className),
+              };
+            });
+          };
+
+          const wordmark = await modal('[data-featured-details]');
+          expect(wordmark.gap).toBeLessThanOrEqual(1.5);
+          expect(wordmark.fit).toBe('contain');
+          expect(wordmark.scrolled, 'opens at the top, close button in view').toBe(0);
+          expect(wordmark.background).toBe('rgb(13, 39, 62)');
+          if (phone) expect(wordmark.short).toEqual([]);
+          await page.keyboard.press('Escape');
+
+          // The wordmark colour must not leak into the next project.
+          const art = await modal('[data-project-grid] [data-project-card]');
+          expect(art.gap).toBeLessThanOrEqual(1.5);
+          expect(art.fit).toBe('cover');
+          expect(art.background).not.toBe('rgb(13, 39, 62)');
+          await page.keyboard.press('Escape');
+
+          await page.keyboard.down('Control');
+          await page.keyboard.press('KeyK');
+          await page.keyboard.up('Control');
+          await page.waitForFunction(
+            () => (document.querySelector('[data-cmdk]') as HTMLElement)?.hidden === false,
+          );
+          const palette = await page.evaluate(() => ({
+            outline: getComputedStyle(document.querySelector('[data-cmdk-panel]')!).outlineStyle,
+            keys: document.querySelector('.cmdk-footer')!.getClientRects().length > 0,
+            // offsetHeight ignores the panel's opening scale animation.
+            row: document.querySelector<HTMLElement>('.cmdk-item')!.offsetHeight,
+          }));
+          expect(palette.outline, 'the selected row already shows focus').toBe('none');
+          expect(palette.keys).toBe(!phone);
+          if (phone) expect(palette.row).toBeGreaterThanOrEqual(44);
+          await page.keyboard.press('Escape');
+
+          await page.focus('[data-hire-me]');
+          await page.keyboard.press('Enter');
+          const cvFocus = () =>
+            page.evaluate(() => ({
+              inside: !!document.activeElement?.closest('[data-cv-modal]'),
+              behind: document.querySelector('main')!.inert,
+              origin: document.activeElement?.hasAttribute('data-hire-me') ?? false,
+            }));
+          expect(await cvFocus()).toEqual({ inside: true, behind: true, origin: false });
+          await page.keyboard.press('Escape');
+          expect(await cvFocus()).toEqual({ inside: false, behind: false, origin: true });
+
+          if (phone) {
+            await page.$eval('[data-hire-me]', (node) => (node as HTMLElement).click());
+            const heights = await page.$$eval('.cv-modal-action, .cv-modal-close', (nodes) =>
+              nodes.map((node) => (node as HTMLElement).offsetHeight),
+            );
+            expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+          }
+          await page.close();
+        }
+      },
+      TEST_TIMEOUT,
+    );
+
+    it(
       'keeps covers full-bleed and turns grid cards into compact rows on phones',
       async () => {
         for (const locale of LOCALES) {
