@@ -6,6 +6,12 @@
     scroll-behavior: auto;
   }
 
+  .js [data-enter] {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
   .js [data-reveal] {
     opacity: 1;
     transform: none;
@@ -22,6 +28,15 @@
   .avatar,
   .avatar:hover {
     transform: none;
+    transition: none;
+  }
+
+  .exit-button,
+  .site-nav-link,
+  .bottom-bar-item,
+  .locale-option,
+  .deck-toolbar {
+    transition: none;
   }
 
   .timeline-line,
@@ -32,15 +47,6 @@
 
   .timeline-line::after {
     animation: none;
-  }
-
-  .split-nav a,
-  .split-nav a:hover {
-    transform: none;
-  }
-
-  .split-nav-indicator {
-    transition: none;
   }
 
   .cursor-block {

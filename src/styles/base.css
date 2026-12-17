@@ -56,9 +56,8 @@
 
   /*
    * Type scale (source: DESIGN.md typography canon). Display sizes bake in
-   * weight 600 and aggressive negative tracking; the eyebrow (applied via the
-   * .section-eyebrow component class, not a token) is the only positively
-   * tracked style. Never use weight 700+.
+   * weight 600 and aggressive negative tracking; the section title is the only
+   * positively tracked style. Never use weight 700+.
    */
   --text-display-xl: clamp(2.5rem, 1.3rem + 4.2vw, 5rem); /* 40 → 80 */
   --text-display-xl--line-height: 1.05;
@@ -105,6 +104,8 @@
     color: var(--color-ink);
     background-color: var(--color-canvas);
     scroll-behavior: smooth;
+    caret-color: var(--color-primary);
+    scrollbar-color: var(--t-scroll-thumb) var(--color-canvas);
   }
 
   /* Omarchy's voice is mono-first: headlines, labels and controls are the loud
@@ -137,20 +138,10 @@
     opacity: 1;
   }
 
-  /* Hide scrollbars everywhere (page + internal deck scroller) while keeping
-     scroll functional. The deck is snap-driven so the visible bar adds nothing;
-     a hidden bar keeps the split layout clean. */
-  * {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-
-  *::-webkit-scrollbar {
-    display: none;
-  }
-
+  /* Theme browser surfaces: selection tint, brand caret, themed scrollbars and
+     a 2px brand focus ring with offset everywhere. */
   ::selection {
-    background: color-mix(in oklch, var(--color-primary) 35%, transparent);
+    background: var(--color-selection);
     color: var(--color-ink);
   }
 

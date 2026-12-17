@@ -1,0 +1,47 @@
+---
+import type { Locale } from '../lib/i18n';
+import { getUi } from '../i18n/ui';
+import { THEMES } from '../lib/themes';
+import Icon from './Icon.astro';
+import LanguageToggle from './LanguageToggle.astro';
+
+interface Props {
+  locale: Locale;
+  nextHref: string;
+  nextLocale: Locale;
+}
+
+const { locale, nextHref, nextLocale } = Astro.props;
+const ui = getUi(locale);
+const initialThemeLabel = THEMES[0]?.label ?? '';
+---
+
+<div class="deck-toolbar" data-deck-toolbar>
+  <div class="toolbar-group">
+    <button
+      type="button"
+      data-cmdk-open
+      aria-label={ui.commandPaletteShortcut}
+      title="Ctrl K"
+      class="toolbar-button"
+    >
+      <Icon name="search" class="size-4" />
+      <kbd class="toolbar-kbd">Ctrl K</kbd>
+    </button>
+
+    <LanguageToggle locale={locale} href={nextHref} next={nextLocale} segmented />
+
+    <button
+      type="button"
+      data-theme-toggle
+      aria-expanded="false"
+      aria-controls="theme-menu"
+      aria-label={ui.theme}
+      class="toolbar-button toolbar-theme"
+    >
+      <span class="theme-swatch" aria-hidden="true"></span>
+      <span data-theme-current class="toolbar-theme-name">{initialThemeLabel}</span>
+      <Icon name="chevronDown" class="size-3.5 shrink-0" />
+    </button>
+  </div>
+</div>

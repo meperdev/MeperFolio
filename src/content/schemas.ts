@@ -26,6 +26,8 @@ export const projectsSchema = z.object({
   category: z.enum(['app', 'web', 'mcp', 'herdr-mod']).default('app'),
   stack: z.array(z.string()),
   url: optionalUrl,
+  /** Whether the project appears in the public projects grid and nav count. */
+  listed: z.boolean().default(true),
   /**
    * Slug of the app's brand folder under `public/apps/` (see the MeperSoft brand
    * pack). Drives the card cover; omitted when an app has no assets yet, and the
@@ -70,10 +72,19 @@ export const certificationsSchema = z.object({
 export const siteSchema = z.object({
   name: z.string(),
   role: z.string(),
+  /** Optional short stack line shown under the role in the identity column. */
+  tagline: z.string().optional(),
   email: z.string().email(),
   linkedin: z.string().url(),
   github: z.string().url(),
   cv: z.string().optional(),
+  /** Studio behind the commission exit; url stays optional until published. */
+  studio: z
+    .object({
+      name: z.string(),
+      url: optionalUrl,
+    })
+    .optional(),
   nav: z.object({
     about: z.string(),
     experience: z.string(),

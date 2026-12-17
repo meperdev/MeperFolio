@@ -1,0 +1,29 @@
+/* Palette contrast overrides kept out of generated themes.css so regeneration is safe.
+   Values stay palette-derived: muted ink steps toward the palette ink; rose-pine uses dark ink on brand. */
+html[data-theme="catppuccin"] {
+  --t-text-muted: #969cb5;
+}
+
+html[data-theme="everforest"] {
+  --t-text-muted: #b0a996;
+}
+
+html[data-theme="gruvbox"] {
+  --t-text-muted: #b2a188;
+}
+
+html[data-theme="miasma"] {
+  --t-text-muted: #959589;
+}
+
+html[data-theme="nord"] {
+  --t-text-muted: #a8b0bc;
+}
+
+html[data-theme="osaka-jade"] {
+  --t-text-muted: #9d9f7c;
+}
+
+html[data-theme="rose-pine"] {
+  --t-brand-ink: #1f1d2e;
+}

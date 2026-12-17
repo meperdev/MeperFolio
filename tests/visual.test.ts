@@ -102,8 +102,11 @@ describe.runIf(hasBrowser)('rendered appearance', () => {
   const scrollToBottom = (page: Page) =>
     page.evaluate(() => {
       const root = document.querySelector<HTMLElement>('[data-scroll-root]');
-      if (root) root.scrollTop = root.scrollHeight;
-      else window.scrollTo(0, document.body.scrollHeight);
+      if (root && root.scrollHeight > root.clientHeight + 1) root.scrollTop = root.scrollHeight;
+      else {
+        document.documentElement.style.scrollBehavior = 'auto';
+        window.scrollTo(0, document.body.scrollHeight);
+      }
     });
 
   it(
@@ -521,110 +524,522 @@ describe.runIf(hasBrowser)('rendered appearance', () => {
     TEST_TIMEOUT,
   );
 
-  it(
-    'keeps the control cluster inside the viewport after scrolling',
-    async () => {
-      const page = await openSite();
-      await scrollToBottom(page);
-      await new Promise((resolve) => setTimeout(resolve, 400));
+  describe('responsive shell', () => {
+    const PAGES = [
+      {
+        path: '/',
+        current: 'ES',
+        other: 'EN',
+        otherHref: '/en/',
+        hire: 'Contratarme',
+        start: 'Encargar un proyecto',
+        download: 'Descargar PDF',
+        emailMe: 'Escribirme',
+        subject: 'Proyecto con MeperSoft',
+        cv: 'cv-es.pdf',
+      },
+      {
+        path: '/en/',
+        current: 'EN',
+        other: 'ES',
+        otherHref: '/',
+        hire: 'Hire me',
+        start: 'Start a project',
+        download: 'Download PDF',
+        emailMe: 'Email me',
+        subject: 'Project with MeperSoft',
+        cv: 'cv-en.pdf',
+      },
+    ] as const;
 
-      for (const selector of [
-        '[data-cmdk-open]',
-        '[data-locale-toggle]',
-        '[data-theme-toggle]',
-        '[data-scroll-top]',
-      ]) {
-        const box = await page.$eval(selector, (el) => {
-          const rect = el.getBoundingClientRect();
-          return { top: rect.top, bottom: rect.bottom, height: rect.height };
-        });
-        // Absolute positioning sent these away with the page, exactly when needed.
-        expect(box.height, `${selector} must be renderable`).toBeGreaterThan(0);
-        expect(box.top, `${selector} scrolled off the top`).toBeGreaterThanOrEqual(0);
-        expect(box.bottom, `${selector} scrolled off the bottom`).toBeLessThanOrEqual(DESKTOP.height + 1);
-      }
+    const VIEWPORTS = [
+      { width: 360, height: 740 },
+      { width: 390, height: 844 },
+      { width: 768, height: 1024 },
+      { width: 1024, height: 640 },
+      { width: 1280, height: 800 },
+      { width: 1440, height: 900 },
+      { width: 1920, height: 1080 },
+    ];
 
-      // One cluster, not two: the reading of this check is a shared parent, which
-      // fails if any control drifts back to the identity column.
-      expect(
-        await page.evaluate(() => {
-          const anchor = document.querySelector('[data-theme-toggle]')?.parentElement;
-          const others = ['[data-cmdk-open]', '[data-locale-toggle]', '[data-scroll-top]'].map(
-            (selector) => document.querySelector(selector)?.parentElement,
+    it(
+      'has no horizontal overflow at every target viewport',
+      async () => {
+        const failures: string[] = [];
+        for (const locale of PAGES) {
+          for (const viewport of VIEWPORTS) {
+            const page = await openSite(viewport, locale.path);
+            const metrics = await page.evaluate(() => ({
+              scrollWidth: document.documentElement.scrollWidth,
+              innerWidth: window.innerWidth,
+            }));
+            if (metrics.scrollWidth > metrics.innerWidth) {
+              failures.push(
+                `${locale.path} ${viewport.width}x${viewport.height}: scrollWidth ${metrics.scrollWidth} > ${metrics.innerWidth}`,
+              );
+            }
+            await page.close();
+          }
+        }
+        expect(failures).toEqual([]);
+      },
+      TEST_TIMEOUT,
+    );
+
+    it(
+      'fits the identity column and both exits without internal scroll on short laptops',
+      async () => {
+        for (const locale of PAGES) {
+          for (const viewport of [
+            { width: 1024, height: 640 },
+            { width: 1280, height: 720 },
+          ]) {
+            const page = await openSite(viewport, locale.path);
+            const metrics = await page.evaluate(() => {
+              const column = document.querySelector<HTMLElement>('[data-identity-column]')!;
+              const columnRect = column.getBoundingClientRect();
+              const exits = Array.from(
+                document.querySelectorAll<HTMLElement>('[data-hire-me], [data-project-exit]'),
+              ).map((el) => {
+                const rect = el.getBoundingClientRect();
+                return {
+                  top: rect.top,
+                  bottom: rect.bottom,
+                  height: rect.height,
+                  width: rect.width,
+                };
+              });
+              return {
+                clientHeight: column.clientHeight,
+                scrollHeight: column.scrollHeight,
+                top: columnRect.top,
+                bottom: columnRect.bottom,
+                exits,
+              };
+            });
+            expect(
+              metrics.scrollHeight,
+              `${locale.path} ${viewport.width}x${viewport.height} identity column must not overflow internally`,
+            ).toBeLessThanOrEqual(metrics.clientHeight + 1);
+            expect(metrics.exits).toHaveLength(2);
+            for (const exit of metrics.exits) {
+              expect(exit.height).toBeGreaterThanOrEqual(44);
+              expect(exit.width).toBeGreaterThan(0);
+              expect(exit.top).toBeGreaterThanOrEqual(metrics.top - 1);
+              expect(exit.bottom).toBeLessThanOrEqual(metrics.bottom + 1);
+            }
+            await page.close();
+          }
+        }
+      },
+      TEST_TIMEOUT,
+    );
+
+    it(
+      'keeps the mobile bottom bar, sticky nav, footer clearance and theme menu inside the viewport',
+      async () => {
+        for (const locale of PAGES) {
+          const page = await openSite(MOBILE, locale.path);
+          const bar = await page.$eval('[data-mobile-bar]', (el) => {
+            const rect = el.getBoundingClientRect();
+            const style = getComputedStyle(el);
+            return {
+              display: style.display,
+              height: rect.height,
+              top: rect.top,
+              bottom: rect.bottom,
+            };
+          });
+          expect(bar.display, `${locale.path} bottom bar must be visible`).not.toBe('none');
+          expect(bar.height).toBeGreaterThanOrEqual(56);
+          expect(bar.bottom).toBeLessThanOrEqual(MOBILE.height + 1);
+
+          const controls = await page.$$eval(
+            '[data-mobile-bar] button, [data-mobile-bar] a',
+            (els) =>
+              els.map((el) => {
+                const rect = el.getBoundingClientRect();
+                return { width: rect.width, height: rect.height };
+              }),
           );
-          return !!anchor && others.every((parent) => parent === anchor);
-        }),
-        'every page-level control must share one cluster',
-      ).toBe(true);
-      await page.close();
-    },
-    TEST_TIMEOUT,
-  );
+          expect(controls).toHaveLength(4);
+          for (const control of controls) {
+            expect(control.width).toBeGreaterThanOrEqual(44);
+            expect(control.height).toBeGreaterThanOrEqual(44);
+          }
 
-  it(
-    'keeps the control cluster inside a mobile viewport too',
-    async () => {
-      const page = await openSite(MOBILE);
-      await scrollToBottom(page);
-      await new Promise((resolve) => setTimeout(resolve, 400));
+          const sticky = await page.evaluate(async () => {
+            const identity = document.querySelector<HTMLElement>('[data-identity-block]')!;
+            const nav = document.querySelector<HTMLElement>('[data-split-nav]')!;
+            const target = window.scrollY + identity.getBoundingClientRect().bottom + 120;
+            document.documentElement.style.scrollBehavior = 'auto';
+            window.scrollTo(0, target);
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            const navRect = nav.getBoundingClientRect();
+            const identityRect = identity.getBoundingClientRect();
+            return {
+              navTop: navRect.top,
+              navHeight: navRect.height,
+              identityBottom: identityRect.bottom,
+            };
+          });
+          expect(Math.abs(sticky.navTop), 'section nav must stick at top 0').toBeLessThanOrEqual(1);
+          expect(sticky.identityBottom).toBeLessThanOrEqual(0);
+          expect(sticky.navHeight).toBeGreaterThanOrEqual(47);
 
-      const box = await page.$eval('[data-theme-toggle]', (el) => {
-        const rect = el.getBoundingClientRect();
-        return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
-      });
-      expect(box.top).toBeGreaterThanOrEqual(0);
-      expect(box.bottom).toBeLessThanOrEqual(MOBILE.height + 1);
-      expect(box.left).toBeGreaterThanOrEqual(0);
-      expect(box.right).toBeLessThanOrEqual(MOBILE.width + 1);
+          await scrollToBottom(page);
+          await new Promise((resolve) => setTimeout(resolve, 150));
+          const clearance = await page.evaluate(() => {
+            const footer = document.querySelector('footer')!.getBoundingClientRect();
+            const bottomBar = document.querySelector('[data-mobile-bar]')!.getBoundingClientRect();
+            return { footerBottom: footer.bottom, barTop: bottomBar.top };
+          });
+          expect(
+            clearance.footerBottom,
+            'the footer must end above the bottom bar',
+          ).toBeLessThanOrEqual(clearance.barTop + 1);
 
-      // The cluster sits on the reading column's gutter, lifted clear of the
-      // viewport floor: 16px read as jammed into the corner, 24px still hugged
-      // the bottom edge.
-      const cluster = await page.$eval('[data-cmdk-open]', (el) => {
-        const rect = el.parentElement!.getBoundingClientRect();
-        return { left: rect.left, right: rect.right, bottom: rect.bottom };
-      });
-      expect(Math.round(MOBILE.width - cluster.right), 'cluster right offset').toBe(4);
-      expect(Math.round(MOBILE.height - cluster.bottom), 'cluster bottom offset').toBe(56);
+          await page.click('[data-mobile-bar] [data-theme-toggle]');
+          await page.waitForFunction(
+            () => (document.querySelector('[data-theme-menu]') as HTMLElement)?.hidden === false,
+          );
+          const menu = await page.evaluate(() => {
+            const rect = document.querySelector('[data-theme-menu]')!.getBoundingClientRect();
+            const bottomBar = document.querySelector('[data-mobile-bar]')!.getBoundingClientRect();
+            return {
+              top: rect.top,
+              bottom: rect.bottom,
+              left: rect.left,
+              right: rect.right,
+              barTop: bottomBar.top,
+              innerWidth: window.innerWidth,
+              innerHeight: window.innerHeight,
+            };
+          });
+          expect(menu.top).toBeGreaterThanOrEqual(0);
+          expect(menu.left).toBeGreaterThanOrEqual(0);
+          expect(menu.right).toBeLessThanOrEqual(menu.innerWidth + 1);
+          expect(menu.bottom).toBeLessThanOrEqual(menu.innerHeight + 1);
+          expect(menu.bottom, 'the theme menu must open upward from the bar').toBeLessThanOrEqual(
+            menu.barTop + 1,
+          );
+          await page.close();
+        }
+      },
+      TEST_TIMEOUT,
+    );
 
-      // The point of that offset: the cluster lives in the strip the content
-      // leaves free, so it never sits over a card or a line of text.
-      const widestContent = await page.evaluate(() =>
-        Math.max(
-          ...Array.from(
-            document.querySelectorAll(
-              '#projects [data-card-open]',
+    it(
+      'keeps the desktop toolbar clear of section headings and marks the active locale',
+      async () => {
+        for (const locale of PAGES) {
+          const page = await openSite(DESKTOP, locale.path);
+          const localeState = await page.evaluate(() => {
+            const current = document.querySelector<HTMLElement>(
+              '[data-deck-toolbar] [data-locale-current]',
+            )!;
+            const other = document.querySelector<HTMLAnchorElement>(
+              '[data-deck-toolbar] [data-locale-toggle]',
+            )!;
+            return {
+              currentText: current.textContent?.trim(),
+              ariaCurrent: current.getAttribute('aria-current'),
+              otherText: other.textContent?.trim(),
+              otherHref: other.getAttribute('href'),
+            };
+          });
+          expect(localeState.currentText).toBe(locale.current);
+          expect(localeState.ariaCurrent).toBe('page');
+          expect(localeState.otherText).toBe(locale.other);
+          expect(localeState.otherHref).toBe(locale.otherHref);
+
+          const overlaps = await page.evaluate(async () => {
+            const deck = document.querySelector<HTMLElement>('[data-scroll-root]')!;
+            const toolbar = document.querySelector<HTMLElement>('[data-deck-toolbar]')!;
+            const headings = Array.from(document.querySelectorAll<HTMLElement>('[data-section] h2'));
+            const found: string[] = [];
+            const toolbarRect = toolbar.getBoundingClientRect();
+            const deckRect = deck.getBoundingClientRect();
+            if (deckRect.top < toolbarRect.bottom - 1) {
+              found.push('deck scroller starts inside the toolbar');
+            }
+            const max = Math.max(0, deck.scrollHeight - deck.clientHeight);
+            for (let step = 0; step <= 8; step += 1) {
+              deck.scrollTop = Math.round((max * step) / 8);
+              await new Promise((resolve) =>
+                requestAnimationFrame(() => requestAnimationFrame(resolve)),
+              );
+              const bar = toolbar.getBoundingClientRect();
+              const clip = deck.getBoundingClientRect();
+              for (const heading of headings) {
+                const raw = heading.getBoundingClientRect();
+                const left = Math.max(raw.left, clip.left);
+                const right = Math.min(raw.right, clip.right);
+                const top = Math.max(raw.top, clip.top);
+                const bottom = Math.min(raw.bottom, clip.bottom);
+                if (right <= left || bottom <= top) continue;
+                const intersects = !(right <= bar.left || left >= bar.right || bottom <= bar.top || top >= bar.bottom);
+                if (intersects) found.push(`step ${step}: ${heading.textContent?.trim()}`);
+              }
+            }
+            return found;
+          });
+          expect(overlaps, `${locale.path} toolbar must not intersect section headings`).toEqual([]);
+          await page.close();
+        }
+      },
+      TEST_TIMEOUT,
+    );
+
+    it(
+      'keeps every visible text node at 12px or larger on both pages',
+      async () => {
+        for (const locale of PAGES) {
+          for (const viewport of [MOBILE, DESKTOP]) {
+            const page = await openSite(viewport, locale.path);
+            const small = await page.evaluate(() => {
+              const out: string[] = [];
+              const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+              const seen = new Set<Element>();
+              let node: Node | null;
+              while ((node = walker.nextNode())) {
+                const text = node.textContent?.trim() ?? '';
+                if (!text) continue;
+                const el = node.parentElement;
+                if (!el || seen.has(el)) continue;
+                if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'].includes(el.tagName)) continue;
+                const style = getComputedStyle(el);
+                if (style.display === 'none' || style.visibility === 'hidden') continue;
+                const rect = el.getBoundingClientRect();
+                if (rect.width <= 0 || rect.height <= 0) continue;
+                seen.add(el);
+                const size = Number.parseFloat(style.fontSize);
+                if (size < 12) out.push(`${el.tagName.toLowerCase()} "${text.slice(0, 24)}" ${size}px`);
+              }
+              return out;
+            });
+            expect(
+              small,
+              `${locale.path} at ${viewport.width}x${viewport.height} has visible text below 12px`,
+            ).toEqual([]);
+            await page.close();
+          }
+        }
+      },
+      TEST_TIMEOUT,
+    );
+
+    it(
+      'wires the two exits and the CV modal actions',
+      async () => {
+        for (const locale of PAGES) {
+          const page = await openSite(DESKTOP, locale.path);
+          const hireText = await page.$eval('[data-hire-me]', (el) => el.textContent?.trim() ?? '');
+          expect(hireText).toContain(locale.hire);
+
+          const secondary = await page.$eval('[data-project-exit]', (el) => ({
+            text: el.textContent?.trim() ?? '',
+            href: el.getAttribute('href') ?? '',
+          }));
+          expect(secondary.text).toContain(locale.start);
+          expect(secondary.href).toMatch(/^mailto:/);
+          const decodedHref = decodeURIComponent(secondary.href);
+          expect(decodedHref).toContain('santiago.villabona.aponte@gmail.com');
+          expect(decodedHref).toContain(`subject=${locale.subject}`);
+          expect(decodedHref).not.toMatch(/^https?:/);
+
+          await page.click('[data-hire-me]');
+          await page.waitForFunction(
+            () => (document.querySelector('[data-cv-modal]') as HTMLElement)?.hidden === false,
+          );
+          const download = await page.$eval('[data-cv-download]', (el) => ({
+            text: el.textContent?.trim() ?? '',
+            href: el.getAttribute('href') ?? '',
+            download: el.hasAttribute('download'),
+          }));
+          expect(download.text).toContain(locale.download);
+          expect(download.download).toBe(true);
+          expect(download.href).toContain(locale.cv);
+
+          const emailMe = await page.$eval('[data-cv-email]', (el) => ({
+            text: el.textContent?.trim() ?? '',
+            href: el.getAttribute('href') ?? '',
+          }));
+          expect(emailMe.text).toContain(locale.emailMe);
+          expect(emailMe.href).toMatch(/^mailto:/);
+          await page.close();
+        }
+      },
+      TEST_TIMEOUT,
+    );
+
+    it(
+      'shares one 400px measure across exits, nav and counts only list sections',
+      async () => {
+        for (const locale of PAGES) {
+          const page = await openSite(DESKTOP, locale.path);
+          const rects = await page.evaluate(() => {
+            const rect = (selector: string) => {
+              const el = document.querySelector<HTMLElement>(selector);
+              if (!el) return null;
+              const box = el.getBoundingClientRect();
+              return { left: box.left, right: box.right, width: box.width };
+            };
+            return {
+              hire: rect('[data-hire-me]'),
+              studio: rect('[data-project-exit]'),
+              nav: rect('[data-split-nav]'),
+              activeRow: rect('[data-split-nav] .site-nav-item.is-active'),
+            };
+          });
+          expect(rects.hire).not.toBeNull();
+          expect(rects.studio).not.toBeNull();
+          expect(rects.nav).not.toBeNull();
+          expect(rects.activeRow).not.toBeNull();
+          const reference = rects.hire!;
+          for (const key of ['studio', 'nav', 'activeRow'] as const) {
+            expect(Math.abs(rects[key]!.left - reference.left), `${locale.path} ${key} left`).toBeLessThanOrEqual(1);
+            expect(Math.abs(rects[key]!.right - reference.right), `${locale.path} ${key} right`).toBeLessThanOrEqual(1);
+          }
+          expect(reference.width).toBeLessThanOrEqual(400.5);
+
+          const counts = await page.evaluate(() =>
+            Object.fromEntries(
+              Array.from(document.querySelectorAll<HTMLElement>('[data-nav-item]')).map((item) => [
+                item.dataset.navItem,
+                item.querySelector('[data-nav-count]')?.textContent?.trim() ?? null,
+              ]),
             ),
-          ).map((el) => el.getBoundingClientRect().right),
-        ),
-      );
-      expect(cluster.left, 'the cluster must clear the content it floats over').toBeGreaterThanOrEqual(
-        Math.round(widestContent),
-      );
+          );
+          expect(counts.about, 'About row carries no count').toBeNull();
+          expect(counts.projects).toMatch(/^\d+$/);
+          expect(counts.experience).toMatch(/^\d+$/);
+          expect(counts.certifications).toMatch(/^\d+$/);
+          await page.close();
+        }
+      },
+      TEST_TIMEOUT,
+    );
 
-      // And it is a column, not a row: the four controls share one centre line and
-      // stack downward, in DOM order. In a row they consumed most of the width.
-      const stack = await page.evaluate(() =>
-        ['[data-cmdk-open]', '[data-locale-toggle]', '[data-scroll-top]', '[data-theme-toggle]'].map(
-          (selector) => {
-            const rect = document.querySelector(selector)!.getBoundingClientRect();
-            return { centre: rect.left + rect.width / 2, top: Math.round(rect.top) };
+    it(
+      'renders exactly one visible signature per breakpoint and moves it into the footer below lg',
+      async () => {
+        for (const locale of PAGES) {
+          for (const viewport of [MOBILE, { width: 768, height: 1024 }, DESKTOP]) {
+            const page = await openSite(viewport, locale.path);
+            const signature = await page.evaluate(() => {
+              const all = Array.from(document.querySelectorAll<HTMLElement>('.terminal-signature'));
+              const visible = all.filter((el) => {
+                const style = getComputedStyle(el);
+                const rect = el.getBoundingClientRect();
+                return (
+                  style.display !== 'none' &&
+                  style.visibility !== 'hidden' &&
+                  rect.width > 0 &&
+                  rect.height > 0
+                );
+              });
+              return {
+                total: all.length,
+                visible: visible.length,
+                inFooter: visible.map((el) => Boolean(el.closest('footer'))),
+                inColumn: visible.map((el) => Boolean(el.closest('[data-identity-column]'))),
+              };
+            });
+            expect(signature.total, `${locale.path} ${viewport.width} signature nodes`).toBe(2);
+            expect(signature.visible, `${locale.path} ${viewport.width} visible signature`).toBe(1);
+            if (viewport.width < 1024) {
+              expect(signature.inFooter[0], 'below lg signature lives in the footer').toBe(true);
+            } else {
+              expect(signature.inColumn[0], 'on lg signature stays in the identity column').toBe(true);
+            }
+            await page.close();
+          }
+        }
+      },
+      TEST_TIMEOUT,
+    );
+
+    it(
+      'shares one inline gutter below lg across identity, nav, sections and footer',
+      async () => {
+        for (const locale of PAGES) {
+          for (const viewport of [MOBILE, { width: 768, height: 1024 }]) {
+            const page = await openSite(viewport, locale.path);
+            const xs = await page.evaluate(() => {
+              const left = (selector: string) => {
+                const el = document.querySelector<HTMLElement>(selector);
+                return el ? el.getBoundingClientRect().left : null;
+              };
+              return {
+                name: left('.identity-name'),
+                firstNav: left('[data-nav-item] .site-nav-label'),
+                heading: left('[data-section] h2'),
+                footer: left('footer p.font-mono'),
+              };
+            });
+            const expected = viewport.width < 640 ? 24 : 32;
+            for (const [key, value] of Object.entries(xs)) {
+              expect(value, `${locale.path} ${viewport.width} ${key} exists`).not.toBeNull();
+              expect(
+                Math.abs((value as number) - (xs.name as number)),
+                `${locale.path} ${viewport.width} ${key} aligns with the name`,
+              ).toBeLessThanOrEqual(1);
+              expect(
+                Math.abs((value as number) - expected),
+                `${locale.path} ${viewport.width} ${key} sits on the gutter`,
+              ).toBeLessThanOrEqual(1);
+            }
+            await page.close();
+          }
+        }
+      },
+      TEST_TIMEOUT,
+    );
+
+    it(
+      'fades an overflowing mobile nav on the right and scrolls the active item into view',
+      async () => {
+        const page = await openSite(MOBILE, '/');
+        const initial = await page.evaluate(() => {
+          const nav = document.querySelector<HTMLElement>('[data-split-nav]')!;
+          const style = getComputedStyle(nav);
+          const first = document.querySelector('[data-nav-item] .site-nav-label')!.getBoundingClientRect();
+          return {
+            more: nav.classList.contains('has-more-right'),
+            mask: `${style.maskImage} ${style.getPropertyValue('-webkit-mask-image')}`,
+            firstLeft: Math.round(first.left),
+          };
+        });
+        expect(initial.more).toBe(true);
+        expect(initial.mask).not.toBe('none none');
+        expect(initial.firstLeft).toBe(24);
+
+        await page.evaluate(() => {
+          document.documentElement.style.scrollBehavior = 'auto';
+          window.scrollTo(0, document.body.scrollHeight);
+        });
+        await page.waitForFunction(
+          () => document.querySelector('[data-nav-item="certifications"]')?.classList.contains('is-active'),
+          { timeout: 5000 },
+        );
+        await page.waitForFunction(
+          () => {
+            const nav = document.querySelector<HTMLElement>('[data-split-nav]')!;
+            const item = document.querySelector<HTMLElement>('[data-nav-item="certifications"]')!;
+            const n = nav.getBoundingClientRect();
+            const r = item.getBoundingClientRect();
+            return r.left >= n.left - 1 && r.right <= n.right + 1 && !nav.classList.contains('has-more-right');
           },
-        ),
-      );
-      const centres = stack.map((item) => item.centre);
-      expect(
-        Math.max(...centres) - Math.min(...centres),
-        'the controls must share one column',
-      ).toBeLessThanOrEqual(1);
-      for (let i = 1; i < stack.length; i += 1) {
-        expect(stack[i].top, `${i} stacks below ${i - 1}`).toBeGreaterThan(stack[i - 1].top);
-      }
-
-      await page.close();
-    },
-    TEST_TIMEOUT,
-  );
+          { timeout: 5000 },
+        );
+        const scrollLeft = await page.$eval('[data-split-nav]', (el) => el.scrollLeft);
+        expect(scrollLeft).toBeGreaterThan(0);
+        await page.close();
+      },
+      TEST_TIMEOUT,
+    );
+  });
 
   it(
     'keeps the wheel scrolling over the outer right gutter',
@@ -663,7 +1078,6 @@ describe.runIf(hasBrowser)('rendered appearance', () => {
   describe('per-locale static pages', () => {
     const html = (path: string) => readFile(join(DIST, path), 'utf8');
     const localeTag = (source: string) => source.match(/<a\b[^>]*\bdata-locale-toggle\b[^>]*>/)?.[0] ?? '';
-    const head = (source: string) => source.slice(0, source.indexOf('</head>'));
 
     const englishOnlyUi = [
       'Theme palettes',

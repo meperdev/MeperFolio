@@ -6,12 +6,11 @@ import { tagHue } from '../lib/tags';
 
 interface Props {
   locale: Locale;
-  index: string;
   title: string;
   entries: CollectionEntry<'experience'>[];
 }
 
-const { locale, index, title, entries } = Astro.props;
+const { locale, title, entries } = Astro.props;
 const ui = getUi(locale);
 
 const rendered = await Promise.all(
@@ -27,11 +26,10 @@ function period(start: string, end: string | undefined): string {
 ---
 
 {entries.length > 0 && (
-  <section class="py-12 lg:py-section">
-    <div class="px-6">
+  <section class="section-band">
+    <div class="section-content">
       <div class="max-w-2xl">
-        <p class="section-eyebrow" data-reveal>{index}</p>
-        <h2 class="mt-4 text-display-md text-ink" data-reveal>
+        <h2 class="section-title text-display-md text-ink" data-reveal>
           {title}
         </h2>
         <ol class="mt-8">

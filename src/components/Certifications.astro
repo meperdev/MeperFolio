@@ -6,12 +6,11 @@ import Icon from './Icon.astro';
 
 interface Props {
   locale: Locale;
-  index: string;
   title: string;
   entries: CollectionEntry<'certifications'>[];
 }
 
-const { index, title, entries } = Astro.props;
+const { title, entries } = Astro.props;
 
 // Ledger mark: issuer initials (or first two letters) for the mono chip.
 function issuerMark(issuer: string): string {
@@ -22,10 +21,9 @@ function issuerMark(issuer: string): string {
 ---
 
 {entries.length > 0 && (
-  <section class="py-12 lg:py-section">
-    <div class="px-6">
-      <p class="section-eyebrow" data-reveal>{index}</p>
-      <h2 class="mt-4 text-display-md text-ink" data-reveal>
+  <section class="section-band">
+    <div class="section-content">
+      <h2 class="section-title text-display-md text-ink" data-reveal>
         {title}
       </h2>
       <ul class="cred-list mt-8">

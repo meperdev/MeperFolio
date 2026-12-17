@@ -1,9 +1,5 @@
 import type { Locale } from '../lib/i18n';
 
-// Every UI string that differs per locale lives here. The Spanish object defines
-// the key set; the English object is typed against it, so a missing or extra key
-// fails the type check. Content (section titles, nav labels, project copy) still
-// comes from `content/<collection>/<locale>/`.
 const es = {
   navPrimary: 'Navegación principal',
   commandPalette: 'Paleta de comandos',
@@ -12,10 +8,19 @@ const es = {
   theme: 'Tema',
   themePalettes: 'Paletas de tema',
   backToTop: 'Volver arriba',
+  topShort: 'Arriba',
   languageSwitch: 'Cambiar a inglés',
   contact: 'Contacto',
+  hireMe: 'Contratarme',
+  startProject: 'Encargar un proyecto',
+  viaPrefix: 'vía',
+  projectSubject: 'Proyecto con MeperSoft',
+  cmdkHire: 'Contratarme · Ver CV',
   viewCv: 'Ver CV',
+  downloadCv: 'Descargar PDF',
+  emailMe: 'Escribirme',
   copied: 'copiado',
+  copiedConfirmation: 'Copiado',
   copyEmail: 'Copiar correo',
   viewSite: 'Ver sitio',
   close: 'Cerrar',
@@ -48,10 +53,19 @@ const en: UiDictionary = {
   theme: 'Theme',
   themePalettes: 'Theme palettes',
   backToTop: 'Back to top',
+  topShort: 'Top',
   languageSwitch: 'Switch to Spanish',
   contact: 'Contact',
+  hireMe: 'Hire me',
+  startProject: 'Start a project',
+  viaPrefix: 'via',
+  projectSubject: 'Project with MeperSoft',
+  cmdkHire: 'Hire me · View CV',
   viewCv: 'View CV',
+  downloadCv: 'Download PDF',
+  emailMe: 'Email me',
   copied: 'copied',
+  copiedConfirmation: 'Copied',
   copyEmail: 'Copy email',
   viewSite: 'View site',
   close: 'Close',

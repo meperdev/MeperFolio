@@ -1,32 +1,55 @@
 ---
-// Presentational language switch: a real link to the other locale's page.
-// src/scripts/app.ts appends the current hash and persists the choice.
+// Real language link(s): the desktop segmented switch and the compact mobile
+// link both persist the choice and append the current hash in scripts/app.ts.
 import type { Locale } from '../lib/i18n';
 import { getUi } from '../i18n/ui';
+import Icon from './Icon.astro';
 
 interface Props {
   locale: Locale;
   href: string;
   next: Locale;
+  segmented?: boolean;
+  icon?: boolean;
   class?: string;
 }
 
-const { locale, href, next, class: className } = Astro.props;
+const { locale, href, next, segmented = false, icon = false, class: className } = Astro.props;
 const ui = getUi(locale);
 ---
 
-<a
-  href={href}
-  hreflang={next}
-  lang={next}
-  data-locale-toggle
-  data-locale-target={href}
-  data-locale-next={next}
-  aria-label={ui.languageSwitch}
-  class:list={[
-    'flex items-center justify-center border border-hairline bg-surface-1 px-2 py-1.5 text-xs font-medium text-ink-subtle transition-colors duration-200 hover:border-hairline-strong hover:text-ink lg:px-3',
-    className,
-  ]}
->
-  {locale.toUpperCase()}
-</a>
+{
+  segmented ? (
+    <div class="locale-switch" role="group" aria-label={ui.languageSwitch}>
+      <span class="locale-option locale-current" data-locale-current aria-current="page">
+        {locale.toUpperCase()}
+      </span>
+      <a
+        href={href}
+        hreflang={next}
+        lang={next}
+        data-locale-toggle
+        data-locale-target={href}
+        data-locale-next={next}
+        aria-label={ui.languageSwitch}
+        class="locale-option locale-link"
+      >
+        {next.toUpperCase()}
+      </a>
+    </div>
+  ) : (
+    <a
+      href={href}
+      hreflang={next}
+      lang={next}
+      data-locale-toggle
+      data-locale-target={href}
+      data-locale-next={next}
+      aria-label={ui.languageSwitch}
+      class:list={['locale-link-compact', className]}
+    >
+      {icon && <Icon name="globe" class="bar-icon" />}
+      <span>{next.toUpperCase()}</span>
+    </a>
+  )
+}

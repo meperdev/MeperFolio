@@ -7,73 +7,91 @@ interface Props {
   locale: Locale;
   name: string;
   role: string;
+  tagline?: string;
   email: string;
   linkedin: string;
   github: string;
   cv?: string;
+  studioName?: string;
+  studioUrl?: string;
 }
 
-const { locale, name, role, email, linkedin, github, cv } = Astro.props;
+const { locale, name, role, tagline, email, linkedin, github, studioName, studioUrl } =
+  Astro.props;
 const ui = getUi(locale);
+
+const projectHref =
+  studioUrl ?? `mailto:${email}?subject=${encodeURIComponent(ui.projectSubject)}`;
 ---
 
-<div class="hero-stack flex flex-col items-center text-center lg:items-start lg:text-left">
-  <img
-    src="/avatar.jpeg"
-    alt={name}
-    width="1280"
-    height="1163"
-    data-reveal
-    class="avatar hero-avatar h-36 w-36 sm:h-44 sm:w-44"
-  />
-
-  <p class="section-eyebrow mt-5" data-reveal>{role}</p>
-  <h1 class="identity-name mt-3 text-display-xl text-ink" data-reveal>{name}</h1>
-
-  <p class="terminal-chip mt-5" data-reveal>
-    <span class="prompt" aria-hidden="true">&gt;</span>
-    <span class="terminal-text" data-terminal-text='print("I love cats")'></span><span class="cursor-block" aria-hidden="true"></span>
-  </p>
-
-  <p class="mt-6 text-[13px] font-medium uppercase tracking-[0.4px] text-ink-subtle" data-reveal>
-    {ui.contact}
-  </p>
-
-  <div class="mt-2.5 flex items-center justify-center gap-2 lg:-ml-2 lg:justify-start" data-reveal>
-    <a
-      href={`mailto:${email}`}
-      aria-label="Email"
-      class="inline-flex size-9 items-center justify-center border border-transparent text-ink-subtle transition-colors duration-200 hover:border-hairline-strong hover:bg-surface-1 hover:text-primary"
-    >
-      <Icon name="mail" class="size-5" />
-    </a>
-    <a
-      href={linkedin}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="LinkedIn"
-      class="inline-flex size-9 items-center justify-center border border-transparent text-ink-subtle transition-colors duration-200 hover:border-hairline-strong hover:bg-surface-1 hover:text-primary"
-    >
-      <Icon name="linkedin" class="size-5" />
-    </a>
-    <a
-      href={github}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="GitHub"
-      class="inline-flex size-9 items-center justify-center border border-transparent text-ink-subtle transition-colors duration-200 hover:border-hairline-strong hover:bg-surface-1 hover:text-primary"
-    >
-      <Icon name="github" class="size-5" />
-    </a>
-    {cv && (
-      <button
-        type="button"
-        data-cv-open
-        aria-label={ui.viewCv}
-        class="inline-flex size-9 items-center justify-center border border-transparent text-ink-subtle transition-colors duration-200 hover:border-hairline-strong hover:bg-surface-1 hover:text-primary"
-      >
-        <Icon name="cv" class="size-5" />
-      </button>
+<div class="identity-grid">
+  <div class="identity-main">
+    <img
+      src="/avatar.jpeg"
+      alt={name}
+      width="1280"
+      height="1163"
+      data-enter
+      style="--enter-step: 0"
+      class="avatar identity-avatar"
+    />
+    <h1 class="identity-name text-display-lg text-ink" data-enter style="--enter-step: 1">
+      {name}
+    </h1>
+    <p class="identity-role" data-enter style="--enter-step: 2">{role}</p>
+    {tagline && (
+      <p class="identity-tagline" data-enter style="--enter-step: 3">{tagline}</p>
     )}
+  </div>
+
+  <div class="identity-actions">
+    <div class="identity-exits" data-enter style="--enter-step: 4">
+      <button type="button" data-cv-open data-hire-me class="exit-button exit-primary">
+        <span>{ui.hireMe}</span>
+        <Icon name="arrowRight" class="exit-arrow" />
+      </button>
+      <a href={projectHref} data-project-exit class="exit-button exit-secondary">
+        <span class="exit-copy">
+          <span class="exit-label">{ui.startProject}</span>
+          {studioName && <span class="exit-sub">{ui.viaPrefix} {studioName}</span>}
+        </span>
+        <Icon name="arrowRight" class="exit-arrow" />
+      </a>
+    </div>
+
+    <div class="identity-contacts" data-enter style="--enter-step: 5">
+      <a
+        href={linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="LinkedIn"
+        class="contact-link"
+      >
+        <Icon name="linkedin" class="contact-icon" />
+        <span>LinkedIn</span>
+      </a>
+      <a
+        href={github}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="GitHub"
+        class="contact-link"
+      >
+        <Icon name="github" class="contact-icon" />
+        <span>GitHub</span>
+      </a>
+      <a
+        href={`mailto:${email}`}
+        data-email-copy
+        data-email={email}
+        data-copied-label={ui.copiedConfirmation}
+        aria-label="Email"
+        class="contact-link"
+      >
+        <Icon name="mail" class="contact-icon" />
+        <span>Email</span>
+      </a>
+      <span data-email-status role="status" aria-live="polite" class="email-copy-status"></span>
+    </div>
   </div>
 </div>

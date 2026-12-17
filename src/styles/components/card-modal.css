@@ -60,7 +60,7 @@
   background: var(--color-surface-2);
   padding: 0.5rem 0.9rem;
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--color-ink);

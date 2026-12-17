@@ -49,7 +49,7 @@ const initials = (value: string) =>
             <Icon name="chevronLeft" class="size-5" />
           </button>
           <p
-            class="font-mono text-[11px] tracking-[0.08em] text-ink-tertiary tabular-nums"
+            class="font-mono text-xs tracking-[0.08em] text-ink-tertiary tabular-nums"
             data-project-counter
           >
             {pad(1)} / {pad(pages.length)}
@@ -116,7 +116,7 @@ const initials = (value: string) =>
                     </h3>
                     <span class="tag shrink-0">v{entry.data.version}</span>
                   </div>
-                  <p class="mt-1 truncate font-mono text-[11px] uppercase tracking-[0.08em] text-ink-tertiary">
+                  <p class="mt-1 truncate font-mono text-xs uppercase tracking-[0.08em] text-ink-tertiary">
                     by @meperdev
                     {entry.data.id ? ` · ${entry.data.id}` : ''}
                   </p>
@@ -125,7 +125,7 @@ const initials = (value: string) =>
                   </p>
                   <div class="mt-auto flex items-center gap-2 pt-3">
                     <span class="tag">{entry.data.kind}</span>
-                    <span class="ml-auto font-mono text-[10px] uppercase tracking-[0.12em] text-ink-tertiary">
+                    <span class="ml-auto font-mono text-xs uppercase tracking-[0.12em] text-ink-tertiary">
                       MIT
                     </span>
                   </div>

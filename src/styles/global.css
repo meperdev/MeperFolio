@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './themes.css';
+@import './contrast-overrides.css';
 @import './base.css';
 @import './components/typography.css';
 @import './components/cards.css';

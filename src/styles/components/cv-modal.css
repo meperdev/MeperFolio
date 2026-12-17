@@ -35,9 +35,10 @@
 .cv-modal-titlebar {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
   padding: 6px 8px 6px 14px;
   background: var(--color-surface-2);
   border-bottom: 1px solid var(--color-hairline);
@@ -46,10 +47,50 @@
   color: var(--color-ink-subtle);
 }
 
+.cv-modal-file {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cv-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.cv-modal-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--color-hairline-strong);
+  background: var(--color-surface-1);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--color-ink);
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.cv-modal-action:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
 .cv-modal-close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: none;
   border-radius: var(--radius-sm);
   padding: 5px;
   color: var(--color-ink-subtle);

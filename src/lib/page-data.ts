@@ -12,6 +12,7 @@ import type { Locale } from './i18n';
 export interface NavSection {
   id: string;
   key: 'about' | 'experience' | 'projects' | 'certifications';
+  count?: number;
 }
 
 export interface PageData {
@@ -28,7 +29,6 @@ export interface PageData {
   plugins: CollectionEntry<'plugins'>[];
   certifications: CollectionEntry<'certifications'>[];
   navSections: NavSection[];
-  sectionIndex: Record<string, string>;
   stars: Record<string, number>;
   cvFile: string;
   year: number;
@@ -116,21 +116,34 @@ export async function loadPageData(locale: Locale): Promise<PageData> {
   const hasExperience = experience.length > 0;
   const hasProjects = sortedProjects.length > 0 || sortedPlugins.length > 0;
   const hasCertifications = certifications.length > 0;
+  const listedProjects = sortedProjects.filter((entry) => entry.data.listed !== false);
 
-  const navSections = (
-    [
-      { id: 'about', key: 'about' as const, available: hasAbout },
-      { id: 'experience', key: 'experience' as const, available: hasExperience },
-      { id: 'projects', key: 'projects' as const, available: hasProjects },
-      { id: 'certifications', key: 'certifications' as const, available: hasCertifications },
-    ] as const
-  )
+  // S4 order: About, Projects, Experience, Certifications. Counts follow the
+  // same listed-only rule for projects plus published plugins; About has none.
+  const navCandidates: (NavSection & { available: boolean })[] = [
+    { id: 'about', key: 'about', available: hasAbout },
+    {
+      id: 'projects',
+      key: 'projects',
+      count: listedProjects.length + sortedPlugins.length,
+      available: hasProjects,
+    },
+    {
+      id: 'experience',
+      key: 'experience',
+      count: experience.length,
+      available: hasExperience,
+    },
+    {
+      id: 'certifications',
+      key: 'certifications',
+      count: certifications.length,
+      available: hasCertifications,
+    },
+  ];
+  const navSections: NavSection[] = navCandidates
     .filter((section) => section.available)
-    .map(({ id, key }) => ({ id, key }));
-
-  const sectionIndex: Record<string, string> = Object.fromEntries(
-    navSections.map(({ id }, i) => [id, String(i + 1).padStart(2, '0')]),
-  );
+    .map(({ id, key, count }) => (typeof count === 'number' ? { id, key, count } : { id, key }));
 
   return {
     locale,
@@ -146,7 +159,6 @@ export async function loadPageData(locale: Locale): Promise<PageData> {
     plugins: sortedPlugins,
     certifications,
     navSections,
-    sectionIndex,
     stars,
     cvFile: site.data.cv?.split('/').pop() ?? '',
     year: new Date().getFullYear(),

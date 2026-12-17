@@ -2,10 +2,10 @@
 //  - page-wide scroll reveals: one IntersectionObserver adds .is-visible per
 //    element as it enters view (works for both the window scroller on mobile
 //    and the deck's internal scroller on lg+), with per-batch stagger delays
-//  - right section deck: active-section tracking for the sliding nav indicator
+//  - right section deck: active-section tracking for the nav rows
 //  - snappy eased programmatic scrolling for nav anchors and back-to-top
-//  - mouse-reactive background glow, terminal typewriter, CV preview modal
-// Motion-heavy effects are gated behind prefers-reduced-motion; the modal,
+//  - terminal typewriter, contact copy, CV preview modal, theme menu
+// Motion-heavy effects are gated behind prefers-reduced-motion; the modals,
 // language switching, and scrolling itself always work.
 import { THEMES, THEME_NAMES, THEME_STORAGE_KEY } from '../lib/themes';
 import { browserLocaleStorage, isLocale, persistLocale } from '../lib/i18n';
@@ -22,10 +22,16 @@ document.documentElement.classList.add('js');
 // exposes that choice, keeps the listbox state honest, and re-syncs the
 // browser-chrome colour. Switching is one attribute write, so it needs no
 // reload and no motion gate.
-const themeToggle = document.querySelector<HTMLElement>('[data-theme-toggle]');
+const themeToggles = Array.from(document.querySelectorAll<HTMLElement>('[data-theme-toggle]'));
 const themeMenu = document.querySelector<HTMLElement>('[data-theme-menu]');
 const themeCurrents = Array.from(document.querySelectorAll<HTMLElement>('[data-theme-current]'));
 const themeOptions = Array.from(document.querySelectorAll<HTMLElement>('[data-theme-option]'));
+let activeThemeToggle: HTMLElement | null = null;
+
+function visibleThemeToggle(trigger?: HTMLElement | null): HTMLElement | null {
+  if (trigger && trigger.offsetParent !== null) return trigger;
+  return themeToggles.find((toggle) => toggle.offsetParent !== null) ?? themeToggles[0] ?? null;
+}
 
 function syncThemeChrome(name: string): void {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
@@ -55,34 +61,32 @@ function setTheme(name: string, persist = true): void {
 }
 
 if (themeOptions.length > 0) {
-  // The menu is `fixed` so the identity column's overflow clip cannot cut it
-  // off, which means this code owns its coordinates: right-aligned to the
-  // toggle, nudged inside the viewport, and re-anchored on resize or scroll.
-  const positionThemeMenu = (): void => {
-    if (!themeMenu || !themeToggle || themeMenu.hidden) return;
-    const rect = themeToggle.getBoundingClientRect();
+  // The menu is `fixed`; this anchors it to whichever toggle is visible: below
+  // the desktop toolbar button, or above the mobile bottom bar when it would
+  // otherwise overflow the viewport.
+  const positionThemeMenu = (trigger: HTMLElement | null): void => {
+    if (!themeMenu || !trigger || themeMenu.hidden) return;
+    const rect = trigger.getBoundingClientRect();
     const gap = 6;
     const margin = 8;
     const width = themeMenu.offsetWidth || 240;
     const height = themeMenu.offsetHeight || 320;
     const maxLeft = window.innerWidth - width - margin;
     themeMenu.style.left = `${Math.max(margin, Math.min(rect.right - width, maxLeft))}px`;
-    // Prefer below the trigger, but flip above when it would not fit and clamp
-    // to the viewport. Below lg the cluster is fixed at the bottom-right, so
-    // "below" would open the panel off the bottom of the screen.
     const below = rect.bottom + gap;
     const above = rect.top - height - gap;
     const top = below + height <= window.innerHeight - margin ? below : above;
-    const maxTop = window.innerHeight - height - margin;
+    const maxTop = Math.max(margin, window.innerHeight - height - margin);
     themeMenu.style.top = `${Math.max(margin, Math.min(top, maxTop))}px`;
   };
 
-  const setMenuOpen = (open: boolean): void => {
-    if (!themeMenu || !themeToggle) return;
+  const setMenuOpen = (open: boolean, trigger?: HTMLElement | null): void => {
+    if (!themeMenu) return;
     themeMenu.hidden = !open;
-    themeToggle.setAttribute('aria-expanded', String(open));
+    for (const toggle of themeToggles) toggle.setAttribute('aria-expanded', String(open));
     if (!open) return;
-    positionThemeMenu();
+    activeThemeToggle = visibleThemeToggle(trigger ?? activeThemeToggle);
+    positionThemeMenu(activeThemeToggle);
     // Twenty-two rows do not fit in the panel, so open it showing the palette
     // that is actually active instead of always starting at the top.
     themeOptions
@@ -90,17 +94,22 @@ if (themeOptions.length > 0) {
       ?.scrollIntoView({ block: 'nearest' });
   };
 
-  themeToggle?.addEventListener('click', () => setMenuOpen(Boolean(themeMenu?.hidden)));
+  for (const toggle of themeToggles) {
+    toggle.addEventListener('click', () => setMenuOpen(Boolean(themeMenu?.hidden), toggle));
+  }
 
-  window.addEventListener('resize', positionThemeMenu);
+  window.addEventListener('resize', () => positionThemeMenu(activeThemeToggle));
   // The deck scrolls internally, so a fixed menu has to follow its anchor.
-  window.addEventListener('scroll', positionThemeMenu, { passive: true, capture: true });
+  window.addEventListener('scroll', () => positionThemeMenu(activeThemeToggle), {
+    passive: true,
+    capture: true,
+  });
 
   for (const option of themeOptions) {
     option.addEventListener('click', () => {
       setTheme(option.dataset.themeOption ?? '');
       setMenuOpen(false);
-      themeToggle?.focus();
+      activeThemeToggle?.focus();
     });
   }
 
@@ -116,20 +125,35 @@ if (themeOptions.length > 0) {
   document.addEventListener('keydown', (event: KeyboardEvent) => {
     if (event.key === 'Escape' && themeMenu && !themeMenu.hidden) {
       setMenuOpen(false);
-      themeToggle?.focus();
+      activeThemeToggle?.focus();
     }
   });
 
   document.addEventListener('click', (event: MouseEvent) => {
     if (!themeMenu || themeMenu.hidden) return;
     const node = event.target as Node;
-    if (themeMenu.contains(node) || themeToggle?.contains(node)) return;
+    if (themeMenu.contains(node) || themeToggles.some((toggle) => toggle.contains(node))) return;
     setMenuOpen(false);
   });
 
   // The inline head script already set data-theme; this only mirrors it into
   // the listbox and the meta tag without re-persisting it.
   setTheme(document.documentElement.dataset.theme ?? 'tokyo-night', false);
+}
+
+// --- Desktop deck toolbar scroll state --------------------------------------
+const deckToolbar = document.querySelector<HTMLElement>('[data-deck-toolbar]');
+const deckScroller = document.querySelector<HTMLElement>('[data-scroll-root]');
+if (deckToolbar) {
+  const syncToolbar = (): void => {
+    const scrollsInternally =
+      deckScroller !== null && deckScroller.scrollHeight > deckScroller.clientHeight + 1;
+    const scrolled = scrollsInternally ? deckScroller.scrollTop > 0 : window.scrollY > 0;
+    deckToolbar.classList.toggle('is-scrolled', scrolled);
+  };
+  syncToolbar();
+  deckScroller?.addEventListener('scroll', syncToolbar, { passive: true });
+  window.addEventListener('scroll', syncToolbar, { passive: true });
 }
 
 // --- Language switch link ----------------------------------------------------
@@ -182,30 +206,32 @@ if (!reducedMotion && 'IntersectionObserver' in window) {
   revealEls.forEach((el) => el.classList.add('is-visible'));
 }
 
-// --- Section deck: active section + nav indicator ---------------------------
+// --- Section deck: active section + nav rows --------------------------------
 const nav = document.querySelector<HTMLElement>('[data-split-nav]');
 const navItems = nav ? Array.from(nav.querySelectorAll<HTMLElement>('[data-nav-item]')) : [];
-const indicator = nav?.querySelector<HTMLElement>('[data-nav-indicator]');
 
 function getDeckScroller(): HTMLElement | null {
   const el = document.querySelector<HTMLElement>('[data-scroll-root]');
   return el && el.scrollHeight > el.clientHeight + 1 ? el : null;
 }
 
-function positionIndicator(item: HTMLElement) {
-  if (!indicator) return;
-  indicator.style.height = `${item.offsetHeight}px`;
-  indicator.style.transform = `translateY(${item.offsetTop}px)`;
-}
-
-function moveIndicatorToActive() {
-  if (!indicator) return;
-  const target = navItems.find((item) => item.dataset.navItem === activeId);
-  indicator.style.opacity = target ? '1' : '0';
-  if (target) positionIndicator(target);
-}
-
 let activeId: string | null = null;
+
+function updateNavOverflow(): void {
+  if (!nav) return;
+  const last = navItems[navItems.length - 1];
+  const navRect = nav.getBoundingClientRect();
+  const moreRight = last !== undefined && last.getBoundingClientRect().right > navRect.right + 1;
+  nav.classList.toggle('has-more-right', moreRight);
+}
+
+if (nav) {
+  updateNavOverflow();
+  nav.addEventListener('scroll', updateNavOverflow, { passive: true });
+  window.addEventListener('resize', updateNavOverflow);
+  window.addEventListener('load', updateNavOverflow);
+  document.fonts?.ready.then(updateNavOverflow).catch(() => {});
+}
 
 function setActiveSection(section: HTMLElement | null) {
   const id = section?.id ?? null;
@@ -213,7 +239,15 @@ function setActiveSection(section: HTMLElement | null) {
   activeId = id;
   for (const s of deckSections) s.classList.toggle('is-active', s === section);
   for (const item of navItems) item.classList.toggle('is-active', item.dataset.navItem === id);
-  moveIndicatorToActive();
+  updateNavOverflow();
+  if (!nav || !id || nav.scrollWidth <= nav.clientWidth + 1) return;
+  navItems
+    .find((item) => item.dataset.navItem === id)
+    ?.scrollIntoView({
+      inline: 'nearest',
+      block: 'nearest',
+      behavior: reducedMotion ? 'auto' : 'smooth',
+    });
 }
 
 if (deckSections.length > 0) {
@@ -263,15 +297,6 @@ if (deckSections.length > 0) {
   computeActive();
 }
 
-// Nav hover micro-interaction: the indicator previews the hovered item and
-// returns to the active section on leave.
-if (nav) {
-  for (const item of navItems) {
-    item.addEventListener('pointerenter', () => positionIndicator(item));
-  }
-  nav.addEventListener('pointerleave', () => moveIndicatorToActive());
-}
-
 // --- Programmatic scrolling --------------------------------------------------
 // Native smooth scrollIntoView takes long, browser-controlled paths that made
 // the deck feel sluggish. These eased rAF scrolls run ~500ms with an out-expo
@@ -316,10 +341,8 @@ function scrollToSection(target: HTMLElement): void {
 }
 
 // --- Command palette (Ctrl/Cmd+K) --------------------------------------------
-// Keyboard launcher for sections and quick actions. Seven rows fit on one screen,
-// so there is no text field and nothing is filtered: the arrows move the selection
-// and Enter runs it. The hidden state is driven by the [hidden] attribute so the
-// global i18n toggle keeps working.
+// Keyboard launcher for sections and quick actions. There is no text field and
+// nothing is filtered: the arrows move the selection and Enter runs it.
 const cmdkRoot = document.querySelector<HTMLElement>('[data-cmdk]');
 let paletteOpen = false;
 
@@ -359,10 +382,9 @@ if (cmdkRoot) {
   const executeItem = (item: HTMLElement) => {
     closePalette();
     if (item instanceof HTMLAnchorElement) {
-      // Native navigation only. Calling item.click() here would re-enter through
-      // the delegated handler below and loop, and assigning item.href would be an
-      // unvalidated redirect. The delegation skips anchors, so the browser has
-      // already followed the link by the time this runs.
+      // Programmatic activation keeps the browser's native navigation; the
+      // delegated click handler skips anchors so this cannot recurse.
+      item.click();
       return;
     }
     const gotoId = item.getAttribute('data-cmdk-goto');
@@ -455,6 +477,29 @@ if (cmdkRoot) {
     } else if (event.key === 'Escape' && paletteOpen) {
       closePalette();
     }
+  });
+}
+
+// --- Contact email copy ------------------------------------------------------
+for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-email-copy]')) {
+  link.addEventListener('click', (event) => {
+    const email = link.dataset.email ?? '';
+    const copied = link.dataset.copiedLabel ?? '';
+    const status = document.querySelector<HTMLElement>('[data-email-status]');
+    if (!email || !navigator.clipboard?.writeText) return;
+    event.preventDefault();
+    navigator.clipboard
+      .writeText(email)
+      .then(() => {
+        if (!status) return;
+        status.textContent = copied;
+        window.setTimeout(() => {
+          if (status.textContent === copied) status.textContent = '';
+        }, 1800);
+      })
+      .catch(() => {
+        window.location.href = link.href;
+      });
   });
 }
 

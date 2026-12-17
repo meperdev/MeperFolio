@@ -3,6 +3,12 @@ import projects from '../src/components/Projects.astro?raw';
 import plugins from '../src/components/Plugins.astro?raw';
 import siteNav from '../src/components/SiteNav.astro?raw';
 import portfolioPage from '../src/components/PortfolioPage.astro?raw';
+import toolbar from '../src/components/Toolbar.astro?raw';
+import bottomBar from '../src/components/BottomBar.astro?raw';
+import hero from '../src/components/Hero.astro?raw';
+import about from '../src/components/About.astro?raw';
+import experience from '../src/components/Experience.astro?raw';
+import certifications from '../src/components/Certifications.astro?raw';
 import index from '../src/pages/index.astro?raw';
 import enIndex from '../src/pages/en/index.astro?raw';
 import base from '../src/layouts/Base.astro?raw';
@@ -85,23 +91,61 @@ describe('structural invariants', () => {
     expect(portfolioPage).toContain('redirectToEnglish={locale === \'es\'}');
   });
 
-  it('keeps the control cluster reachable while scrolling', () => {
-    // Absolute positioning scrolled the theme switch and the back-to-top away
-    // with the page, which is exactly when you need them. Below lg the offsets
-    // put the cluster in the strip the content leaves free: 4px off the right
-    // edge (10px from sm up) and 56px off the floor, so it clears both the cards
-    // and the footer instead of hugging the corner or sitting over text.
-    expect(portfolioPage).toMatch(/fixed[^"]*bottom-14 right-1/);
-    expect(portfolioPage).toContain('data-theme-toggle');
-    expect(portfolioPage).toContain('data-scroll-top');
-    // One column on the narrow layout, one row on lg: in a row the four controls
-    // ate most of a 390px reading width.
-    expect(portfolioPage).toMatch(/fixed[^"]*flex-col[^"]*lg:flex-row/);
+  it('keeps desktop controls in the toolbar and mobile controls in the bottom bar', () => {
+    expect(portfolioPage).toContain('<Toolbar');
+    expect(portfolioPage).toContain('<BottomBar');
+    expect(portfolioPage).not.toContain('bottom-14 right-1');
+    expect(toolbar).toContain('data-cmdk-open');
+    expect(toolbar).toContain('<LanguageToggle');
+    expect(toolbar).toContain('data-theme-toggle');
+    expect(bottomBar).toContain('data-cmdk-open');
+    expect(bottomBar).toContain('<LanguageToggle');
+    expect(bottomBar).toContain('data-theme-toggle');
+    expect(bottomBar).toContain('data-scroll-top');
   });
 
-  it('centres the horizontal section nav instead of leaving it left-aligned', () => {
-    // The nav row hugged the left while everything above it was centred.
-    expect(siteNav).toMatch(/overflow-x-auto[\s\S]{0,200}mx-auto flex w-max/);
+  it('keeps section nav rows with label and count, without chapter numbers', () => {
+    expect(siteNav).toContain('site-nav-count');
+    expect(siteNav).toContain('data-nav-count');
+    expect(siteNav).not.toContain('nav-index');
+    expect(siteNav).not.toContain('split-nav-indicator');
+  });
+
+  it('keeps page-level controls out of the identity column', () => {
+    const from = portfolioPage.indexOf('<aside');
+    const to = portfolioPage.indexOf('<div class="deck-col">');
+    expect(from).toBeGreaterThan(0);
+    expect(to).toBeGreaterThan(from);
+    const column = portfolioPage.slice(from, to);
+    expect(column).not.toMatch(/data-cmdk-open|data-theme-toggle|<LanguageToggle/);
+    expect(column).toContain('data-identity-column');
+    expect(column).toContain('<SiteNav');
+  });
+
+  it('drops section eyebrows and numbers and orders deck sections About, Projects, Experience, Certifications', () => {
+    for (const [name, source] of [
+      ['About', about],
+      ['Experience', experience],
+      ['Projects', projects],
+      ['Certifications', certifications],
+    ] as const) {
+      expect(source, `${name} must not render an eyebrow`).not.toContain('section-eyebrow');
+    }
+    const positions = ['about', 'projects', 'experience', 'certifications'].map((id) =>
+      portfolioPage.indexOf(`id="${id}"`),
+    );
+    expect(positions.every((position) => position > 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+  });
+
+  it('keeps the identity column order: avatar/name/role/stack, exits, contacts, nav, signature', () => {
+    expect(hero.indexOf('identity-avatar')).toBeLessThan(hero.indexOf('identity-name'));
+    expect(hero.indexOf('identity-name')).toBeLessThan(hero.indexOf('identity-role'));
+    expect(hero.indexOf('identity-role')).toBeLessThan(hero.indexOf('identity-tagline'));
+    expect(hero.indexOf('identity-tagline')).toBeLessThan(hero.indexOf('data-hire-me'));
+    expect(hero.indexOf('data-hire-me')).toBeLessThan(hero.indexOf('data-project-exit'));
+    expect(hero.indexOf('data-project-exit')).toBeLessThan(hero.indexOf('data-email-copy'));
+    expect(portfolioPage.indexOf('<SiteNav')).toBeLessThan(portfolioPage.indexOf('terminal-signature'));
   });
 
   it('keeps the palette keyboard-driven with no text input', () => {
@@ -117,26 +161,6 @@ describe('structural invariants', () => {
     expect(palette).toMatch(/data-cmdk-panel[\s\S]{0,120}tabindex="-1"/);
     expect(appTs).toMatch(/cmdkRoot\.addEventListener\('keydown'/);
     expect(appTs).toContain('panel?.focus()');
-  });
-
-  it('keeps every page-level control in the one cluster', () => {
-    // The palette trigger and the language switch used to sit at the top of the
-    // identity column, which left two control groups on the same band. They belong
-    // to the cluster at the top-right of <main>, which is also the only one that
-    // escapes the column's overflow clipping.
-    const from = portfolioPage.indexOf('bottom-14 right-1');
-    const to = portfolioPage.indexOf('data-theme-menu');
-    expect(from, 'the cluster must exist').toBeGreaterThan(0);
-    expect(to, 'the theme menu must exist').toBeGreaterThan(from);
-
-    const cluster = portfolioPage.slice(from, to);
-    expect(cluster).toContain('data-cmdk-open');
-    expect(cluster).toMatch(/<LanguageToggle/);
-
-    // And nothing above the cluster - that is, inside the identity column - may
-    // hold them again.
-    const column = portfolioPage.slice(portfolioPage.indexOf('<aside'), from);
-    expect(column).not.toMatch(/data-cmdk-open|<LanguageToggle/);
   });
 
   it('keeps the card buttons the only modal trigger', () => {
