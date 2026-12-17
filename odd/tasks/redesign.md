@@ -73,8 +73,8 @@ The parent reviews every worker diff against these specs; impeccable detector + 
 | T1 | S11-S13 | inline (parent) | done | PRODUCT.md + this document |
 | T2 | S1, S2, S11, S13 | delegated (owner asked for a worker; context backstop) | done | 2fec844 — RED: ui.test missing module, 6 per-locale failures; GREEN 88/88; parent fix: no navigator.language redirect (L8) |
 | T3 | S3, S4, S4b, S8, S9, S10 | delegated (same worker, continued) | done | 9ae8b10 — RED: contrast 9 ink-subtle + rose-pine on-primary; shell 5/6 failing; parent review sent 6 blockers (generated themes.css hand-edited, ragged column measure, About count, signature placement, double gutter, nav affordance) all fixed with tests; GREEN 102/102 |
-| T4 | S5, S6, S7, S9, S10 | delegated (same worker, continued) | in progress | |
-| T5 | S9-S13 | parent: detector + finish review + DESIGN.md | pending | |
+| T4 | S5, S6, S7, S9, S10 | delegated (same worker, continued) + parent fixes | done | a4f586a — parent review sent 5 blockers (nested covers, cut tags, summaries ending in a colon, raw dates, double hairline); parent fixed the cropped wordmark (`coverColor`), document overflow on short laptops, filter wrap and ES/EN order; GREEN 115/115 |
+| T5 | S9-S13 | inline (parent): detector + finish review + DESIGN.md | done | c5169b3 — GREEN 116/116, astro check 0 errors; detector: 4 findings, all benign (PDF white, two mask blacks, modal image filled at runtime) |
 
 ## Log
 
@@ -86,4 +86,6 @@ L5: Baseline: `tests/visual.test.ts > keeps every project card the same size…`
 L7: Impeccable craft floor bans eyebrows/kickers above headings and one-sided bars as state markers, and defaults against section numbers that carry no information. S3/S4 updated: no eyebrows, no 01–04 numbers, nav active state as row tint + brand count. Mono headlines stay: the Omarchy world is pinned by the owner (S1).
 L8: T2 review (parent): dropped the navigator.language redirect from S2 — Googlebot renders JS as en-US and would be bounced from `/` to `/en/`, de-indexing the Spanish page; only a stored explicit choice redirects now.
 L9: T4 decision (parent): tags become monochrome (ink-muted text, hairline border, mono 12px). The per-tech colour tags were the page's second..sixth chromatic accents, broke the one-accent rule of the Omarchy world and fell below AA on light palettes. Category is shown in a meta row AFTER the title, never as a label above it.
+L10: T5 finish review was done by the parent over rendered captures, not by an independent reviewer. `gentle-ai review assess` over 5dd0907..a4f586a: medium, review_due false (under_budget). Tags: cards carry plain-text meta instead of the tag row named in S6.
+L11: Not verified: the CV PDF inside the dialog (headless Chromium renders it blank) and physical phones.
 L6: Owner WIP (LocalTrees + Herdr mod entries) committed on this branch as 5dd0907 before any redesign edit. `public/cv/*.pdf` show unrelated local modifications: left untouched, never staged.
