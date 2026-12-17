@@ -35,7 +35,17 @@
   .site-nav-link,
   .bottom-bar-item,
   .locale-option,
-  .deck-toolbar {
+  .deck-toolbar,
+  .project-filter,
+  .featured-action,
+  .project-card,
+  .cred-row-link {
+    transition: none;
+  }
+
+  .project-card .card-cover-art,
+  .project-card:hover .card-cover-art {
+    transform: none;
     transition: none;
   }
 
@@ -58,9 +68,5 @@
   .cmdk-panel,
   .cmdk-backdrop {
     animation: none;
-  }
-
-  .project-tab {
-    transition: none;
   }
 }

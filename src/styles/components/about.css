@@ -1,0 +1,59 @@
+/* ---------------------------------------------------------------------------
+ * About: body paragraph at reading size plus the stack definition list.
+ * ------------------------------------------------------------------------- */
+.about-content {
+  container-type: inline-size;
+}
+
+.about-body {
+  max-width: 62ch;
+  margin-top: 24px;
+  font-family: var(--font-sans);
+  font-size: var(--text-body-lg);
+  line-height: 1.5;
+  letter-spacing: -0.006em;
+  color: var(--color-ink);
+}
+
+.about-stack {
+  max-width: 62ch;
+  margin: 40px 0 0;
+  padding: 0;
+}
+
+.stack-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 12px 0;
+}
+
+.stack-row + .stack-row {
+  border-top: 1px solid var(--color-hairline);
+}
+
+.stack-group {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-subtle);
+}
+
+.stack-items {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+
+@container (min-width: 480px) {
+  .stack-row {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 16px;
+    align-items: baseline;
+  }
+}

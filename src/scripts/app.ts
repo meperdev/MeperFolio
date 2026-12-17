@@ -531,7 +531,6 @@ const isTypingTarget = (target: EventTarget | null): boolean =>
 
 document.addEventListener('keydown', (event: KeyboardEvent) => {
   if (isTypingTarget(event.target)) return;
-  if (event.target instanceof HTMLElement && event.target.closest('[role="tablist"]')) return;
   if (paletteOpen) return; // the palette owns the keyboard while open
   const key = event.key;
   const down = key === 'ArrowDown' || key === 'j';
@@ -594,93 +593,92 @@ if (termEls.length > 0) {
   }
 }
 
-// --- Project category tabs (Apps | Webs | Plugins) --------------------------
-const projectTabLists = Array.from(document.querySelectorAll<HTMLElement>('[data-project-tabs]'));
-const projectPanels = Array.from(document.querySelectorAll<HTMLElement>('[data-project-panel]'));
+// --- Project filters ---------------------------------------------------------
+const projectFilters = document.querySelector<HTMLElement>('[data-project-filters]');
+const projectGrid = document.querySelector<HTMLElement>('[data-project-grid]');
+const featuredCard = document.querySelector<HTMLElement>('[data-featured-card]');
+const featuredTemplate = document.querySelector<HTMLTemplateElement>('[data-featured-card-template]');
+const projectLive = document.querySelector<HTMLElement>('[data-project-live]');
 
-if (projectTabLists.length > 0) {
-  const activateProjectTab = (tabKey: string): void => {
-    for (const list of projectTabLists) {
-      for (const tab of list.querySelectorAll<HTMLButtonElement>('[data-project-tab]')) {
-        const active = tab.dataset.projectTab === tabKey;
-        tab.setAttribute('aria-selected', String(active));
-        tab.tabIndex = active ? 0 : -1;
-      }
-    }
-    for (const panel of projectPanels) {
-      const active = panel.dataset.projectPanel === tabKey;
-      panel.hidden = !active;
-      if (active) {
-        for (const el of panel.querySelectorAll<HTMLElement>('[data-reveal]')) {
-          el.classList.add('is-visible');
-        }
-      }
-    }
+if (projectFilters && projectGrid) {
+  const filterButtons = Array.from(
+    projectFilters.querySelectorAll<HTMLButtonElement>('[data-project-filter]'),
+  );
+  const categoryFor = (key: string): string => {
+    if (key === 'all') return 'all';
+    if (key === 'apps') return 'app';
+    if (key === 'webs') return 'web';
+    if (key === 'plugins') return 'plugin';
+    if (key === 'tools') return 'tool';
+    return 'all';
+  };
+  const featuredCategory = featuredCard?.dataset.featuredCategory ?? '';
+  let featuredRegular: HTMLElement | null = null;
+
+  const updateFilterOverflow = (): void => {
+    const last = filterButtons[filterButtons.length - 1];
+    const bar = projectFilters.getBoundingClientRect();
+    const moreRight = !!last && last.getBoundingClientRect().right > bar.right + 1;
+    projectFilters.classList.toggle('has-more-right', moreRight);
   };
 
-  for (const list of projectTabLists) {
-    const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('[data-project-tab]'));
-    for (const tab of tabs) {
-      tab.addEventListener('click', () => {
-        const key = tab.dataset.projectTab;
-        if (key) activateProjectTab(key);
-      });
-    }
+  const announce = (count: number): void => {
+    if (!projectLive) return;
+    const templateText =
+      count === 1 ? projectLive.dataset.liveOne ?? '' : projectLive.dataset.liveMany ?? '';
+    projectLive.textContent = templateText.replace('{count}', String(count));
+  };
 
-    list.addEventListener('keydown', (event: KeyboardEvent) => {
-      const current = tabs.indexOf(document.activeElement as HTMLButtonElement);
-      if (current < 0) return;
-      let nextIndex = -1;
-      if (event.key === 'ArrowRight') nextIndex = (current + 1) % tabs.length;
-      else if (event.key === 'ArrowLeft') nextIndex = (current - 1 + tabs.length) % tabs.length;
-      else if (event.key === 'Home') nextIndex = 0;
-      else if (event.key === 'End') nextIndex = tabs.length - 1;
-      if (nextIndex < 0) return;
-      event.preventDefault();
-      event.stopPropagation();
-      const target = tabs[nextIndex];
-      const key = target?.dataset.projectTab;
-      if (target && key) {
-        activateProjectTab(key);
-        target.focus();
-      }
+  const ensureFeaturedRegular = (show: boolean): void => {
+    if (!featuredTemplate) return;
+    if (!show) {
+      featuredRegular?.remove();
+      featuredRegular = null;
+      return;
+    }
+    if (featuredRegular) return;
+    const fragment = featuredTemplate.content.cloneNode(true) as DocumentFragment;
+    const node = fragment.firstElementChild as HTMLElement | null;
+    if (!node) return;
+    const firstWeb = projectGrid.querySelector<HTMLElement>(
+      '[data-project-card][data-project-category="web"]',
+    );
+    projectGrid.insertBefore(fragment, firstWeb ?? null);
+    featuredRegular = node;
+  };
+
+  const applyProjectFilter = (key: string, speech = true): void => {
+    for (const button of filterButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.projectFilter === key));
+    }
+    const match = categoryFor(key);
+    const featuredMatches =
+      match !== 'all' && featuredCategory !== '' && match === featuredCategory;
+    ensureFeaturedRegular(featuredMatches);
+    if (featuredCard) featuredCard.hidden = key !== 'all';
+    let visibleCount = 0;
+    if (key === 'all' && featuredCard) visibleCount += 1;
+    for (const card of Array.from(projectGrid.querySelectorAll<HTMLElement>('[data-project-card]'))) {
+      const show = match === 'all' || card.dataset.projectCategory === match;
+      card.hidden = !show;
+      if (show) visibleCount += 1;
+    }
+    if (speech) announce(visibleCount);
+    updateFilterOverflow();
+  };
+
+  projectFilters.hidden = false;
+  for (const button of filterButtons) {
+    button.addEventListener('click', () => {
+      const key = button.dataset.projectFilter;
+      if (key) applyProjectFilter(key);
     });
   }
-}
-
-// --- Project pagination ------------------------------------------------------
-// One static frame per section, pages swapped behind it. The scope is the pages
-// wrapper's own parent, not the document, so each panel's arrows drive only its
-// own pages and counter.
-for (const group of document.querySelectorAll<HTMLElement>('[data-project-pages]')) {
-  const pages = Array.from(group.querySelectorAll<HTMLElement>('[data-project-page]'));
-  if (pages.length < 2) continue;
-
-  const scope = group.parentElement ?? group;
-  const prevButtons = Array.from(scope.querySelectorAll<HTMLButtonElement>('[data-project-prev]'));
-  const nextButtons = Array.from(scope.querySelectorAll<HTMLButtonElement>('[data-project-next]'));
-  const counters = Array.from(scope.querySelectorAll<HTMLElement>('[data-project-counter]'));
-  const lastPage = pages.length - 1;
-  const pad = (value: number): string => String(value).padStart(2, '0');
-  let page = 0;
-
-  const show = (next: number): void => {
-    page = Math.max(0, Math.min(lastPage, next));
-    for (const element of pages) {
-      const index = Number(element.dataset.projectPage ?? '0');
-      element.dataset.active = String(index === page);
-      element.setAttribute('aria-hidden', String(index !== page));
-    }
-    for (const button of prevButtons) button.disabled = page === 0;
-    for (const button of nextButtons) button.disabled = page === lastPage;
-    for (const counter of counters) {
-      counter.textContent = `${pad(page + 1)} / ${pad(pages.length)}`;
-    }
-  };
-
-  for (const button of prevButtons) button.addEventListener('click', () => show(page - 1));
-  for (const button of nextButtons) button.addEventListener('click', () => show(page + 1));
-  show(0);
+  projectFilters.addEventListener('scroll', updateFilterOverflow, { passive: true });
+  window.addEventListener('resize', updateFilterOverflow);
+  window.addEventListener('load', updateFilterOverflow);
+  document.fonts?.ready.then(updateFilterOverflow).catch(() => {});
+  applyProjectFilter('all', false);
 }
 
 // --- Card detail modal ------------------------------------------------------
@@ -772,14 +770,17 @@ if (cardModal) {
     }
   };
 
-  for (const card of document.querySelectorAll<HTMLElement>('[data-card-open]')) {
-    card.addEventListener('click', () => {
-      lastFocus = card;
-      fill(card);
-      cardModal.hidden = false;
-      focusables()[0]?.focus();
-    });
-  }
+  // Delegated so regular cards, the featured detail action and the cloned
+  // featured card all open the same modal.
+  document.addEventListener('click', (event) => {
+    const target = event.target as Element | null;
+    const card = target?.closest<HTMLElement>('[data-card-open]');
+    if (!card) return;
+    lastFocus = card;
+    fill(card);
+    cardModal.hidden = false;
+    focusables()[0]?.focus();
+  });
 
   for (const closer of cardModal.querySelectorAll<HTMLElement>('[data-card-modal-close]')) {
     closer.addEventListener('click', closeCardModal);

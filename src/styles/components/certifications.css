@@ -1,113 +1,70 @@
-/* Outlined external link chip (used in Certifications). */
-.project-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-hairline);
-  color: var(--color-ink-subtle);
-  transition:
-    color 0.2s ease,
-    border-color 0.2s ease,
-    background-color 0.2s ease;
-}
-
-.project-link:hover {
-  color: var(--color-primary-hover);
-  border-color: color-mix(in oklch, var(--color-primary) 55%, transparent);
-  background: color-mix(in oklch, var(--color-primary) 8%, transparent);
-}
-
-.project-link svg {
-  transition: transform 0.25s var(--ease-out-expo);
-}
-
-.project-link:hover svg {
-  transform: translate(2px, -2px);
-}
-
-/* Certifications: credential ledger rows, distinct from project cards.
-   Each row carries its issuer's accent hue (--cred-accent from tags.ts):
-   the leading edge lights up on hover and the mark tints to match. */
+/* ---------------------------------------------------------------------------
+ * Certifications: hairline-separated rows, no monogram, dates right-aligned.
+ * ------------------------------------------------------------------------- */
 .cred-list {
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
   border-top: 1px solid var(--color-hairline);
 }
 
 .cred-row {
-  position: relative;
-  overflow: hidden;
   border-bottom: 1px solid var(--color-hairline);
-  padding-inline: 8px;
-  transition: background-color 0.25s ease;
 }
 
-.cred-row:hover {
-  background: var(--color-surface-1);
-}
-
-/* Leading-edge accent bar that draws in on hover. */
-.cred-row::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 14%;
-  bottom: 14%;
-  width: 2px;
-  border-radius: 1px;
-  background: var(--cred-accent, var(--color-primary));
-  opacity: 0;
-  transform: scaleY(0.35);
-  transition:
-    opacity 0.25s ease,
-    transform 0.3s var(--ease-out-expo);
-}
-
-.cred-row:hover::before {
-  opacity: 1;
-  transform: scaleY(1);
-}
-
-.cred-mark {
-  display: inline-flex;
+.cred-row-link {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-hairline);
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+a.cred-row-link:hover {
   background: var(--color-surface-1);
-  font-family: var(--font-mono);
-  font-size: 13px;
+}
+
+.cred-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.cred-title {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+
+.cred-issuer {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.4;
   color: var(--color-ink-muted);
-  transition:
-    color 0.2s ease,
-    border-color 0.2s ease,
-    background-color 0.2s ease;
-}
-
-.cred-row:hover .cred-mark {
-  color: var(--color-primary-hover);
-  background: color-mix(in oklch, var(--color-primary) 12%, transparent);
-  border-color: color-mix(in oklch, var(--color-primary) 45%, transparent);
-}
-
-@supports (color: color-mix(in srgb, red, blue)) {
-  .cred-row:hover .cred-mark {
-    color: color-mix(in srgb, var(--cred-accent, var(--color-primary)) 85%, white);
-    background: color-mix(in srgb, var(--cred-accent, var(--color-primary)) 16%, transparent);
-    border-color: color-mix(in srgb, var(--cred-accent, var(--color-primary)) 52%, transparent);
-  }
 }
 
 .cred-date {
+  flex: none;
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
-  color: var(--color-ink-tertiary);
+  color: var(--color-ink-subtle);
 }
 
+.cred-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--color-ink-subtle);
+}
+
+a.cred-row-link:hover .cred-icon {
+  color: var(--color-primary);
+}

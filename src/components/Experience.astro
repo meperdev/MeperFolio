@@ -2,7 +2,7 @@
 import { render, type CollectionEntry } from 'astro:content';
 import type { Locale } from '../lib/i18n';
 import { getUi } from '../i18n/ui';
-import { tagHue } from '../lib/tags';
+import { formatMonth } from '../lib/dates';
 
 interface Props {
   locale: Locale;
@@ -21,48 +21,65 @@ const rendered = await Promise.all(
 );
 
 function period(start: string, end: string | undefined): string {
-  return end ? `${start} — ${end}` : `${start} — ${ui.present}`;
+  const from = formatMonth(start, locale);
+  const to = end ? formatMonth(end, locale) : ui.present;
+  return `${from} — ${to}`;
 }
 ---
 
 {entries.length > 0 && (
   <section class="section-band">
     <div class="section-content">
-      <div class="max-w-2xl">
+      <div class="experience-wrap">
         <h2 class="section-title text-display-md text-ink" data-reveal>
           {title}
         </h2>
-        <ol class="mt-8">
-          {
-            rendered.map(({ entry, Content }) => (
-              <li class="group flex gap-6" data-reveal>
+
+        {entries.length > 1 ? (
+          <ol class="experience-timeline mt-8">
+            {rendered.map(({ entry, Content }) => (
+              <li class="experience-timeline-item group flex gap-6" data-reveal>
                 <div class="flex flex-col items-center">
                   <span class="timeline-dot mt-2 h-2 w-2 shrink-0 rounded-full bg-primary"></span>
                   <span class="timeline-line w-px flex-1"></span>
                 </div>
-                <div class="pb-10 group-last:pb-3">
-                  <h3 class="text-card-title text-ink">
-                    {entry.data.role}
-                  </h3>
-                  <p class="mt-1.5 text-sm font-medium text-ink-muted">{entry.data.company}</p>
-                  <p class="mt-1 font-mono text-xs tracking-[0.04em] tabular-nums text-ink-subtle">
-                    {period(entry.data.start, entry.data.end)}
-                  </p>
-                  <div class="rich-text mt-4 text-ink-muted">
+                <div class="experience-content pb-10 group-last:pb-3">
+                  <h3 class="experience-role text-card-title text-ink">{entry.data.role}</h3>
+                  <div class="experience-meta">
+                    <span class="experience-company">{entry.data.company}</span>
+                    <span class="experience-dates">{period(entry.data.start, entry.data.end)}</span>
+                  </div>
+                  <div class="experience-bullets rich-text">
                     <Content />
                   </div>
-                  <ul class="mt-5 flex flex-wrap gap-2">
+                  <ul class="experience-tags flex flex-wrap gap-2">
                     {entry.data.tags.map((tag) => (
-                      <li class="tag" style={`--tag-accent: ${tagHue(tag)}`}>
-                        {tag}
-                      </li>
+                      <li class="tag">{tag}</li>
                     ))}
                   </ul>
                 </div>
               </li>
-            ))
-          }
-        </ol>
+            ))}
+          </ol>
+        ) : (
+          rendered.map(({ entry, Content }) => (
+            <article class="experience-card mt-8" data-experience-entry>
+              <h3 class="experience-role text-card-title text-ink">{entry.data.role}</h3>
+              <div class="experience-meta">
+                <span class="experience-company">{entry.data.company}</span>
+                <span class="experience-dates">{period(entry.data.start, entry.data.end)}</span>
+              </div>
+              <div class="experience-bullets rich-text">
+                <Content />
+              </div>
+              <ul class="experience-tags flex flex-wrap gap-2">
+                {entry.data.tags.map((tag) => (
+                  <li class="tag">{tag}</li>
+                ))}
+              </ul>
+            </article>
+          ))
+        )}
       </div>
     </div>
   </section>

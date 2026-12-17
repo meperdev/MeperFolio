@@ -49,13 +49,17 @@ body {
 
 .deck-col {
   display: block;
+  container-type: inline-size;
 }
 
 .deck-toolbar {
   display: none;
 }
 
+/* Positioned so absolute descendants (the sr-only live region) are clipped by
+   the scroller instead of stretching the document behind it. */
 .deck-scroller {
+  position: relative;
   padding: 0 0 1.5rem;
 }
 
@@ -64,7 +68,7 @@ body {
 }
 
 .deck-section + .deck-section {
-  border-top: 1px solid var(--color-hairline);
+  margin-top: 0;
 }
 
 .section-band {
@@ -243,64 +247,6 @@ body {
   flex: none;
   width: 18px;
   height: 18px;
-}
-
-/* ---------------------------------------------------------------------------
- * Project tabs / paged frame / theme grid (section internals stay for T4).
- * ------------------------------------------------------------------------- */
-.project-tab {
-  position: relative;
-  margin-bottom: -1px;
-  border-bottom: 2px solid transparent;
-  color: var(--color-ink-subtle);
-  transition:
-    color 0.2s ease,
-    border-color 0.2s ease,
-    background-color 0.2s ease;
-}
-
-.project-tab:hover {
-  color: var(--color-ink);
-  background: var(--color-surface-1);
-}
-
-.project-tab[aria-selected='true'] {
-  color: var(--color-ink);
-  border-bottom-color: var(--color-primary);
-  background: var(--color-surface-1);
-}
-
-.project-tab-count {
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink-tertiary);
-}
-
-.project-tab[aria-selected='true'] .project-tab-count {
-  color: var(--color-primary);
-}
-
-.project-page {
-  transition: opacity 300ms var(--ease-out-expo);
-}
-
-.project-page[data-active='false'] {
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.theme-grid {
-  background-image:
-    linear-gradient(to right, var(--color-hairline) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-hairline) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .project-page {
-    transition: none;
-  }
 }
 
 /* ---------------------------------------------------------------------------

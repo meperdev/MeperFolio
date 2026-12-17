@@ -2,7 +2,7 @@
 role: Junior .NET Full-Stack Developer | Blazor
 company: Control Online International
 start: "2026-05"
-end: "Actually"
+end: "Present"
 tags:
   - .Net
   - Blazor

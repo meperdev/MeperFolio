@@ -197,6 +197,38 @@ describe('content schemas', () => {
     expect(result.success).toBe(true);
   });
 
+  it('accepts listed/featured project flags and defaults them', () => {
+    const base = projectsSchema.safeParse({
+      title: 'Portfolio',
+      description: 'Personal site',
+      stack: ['Astro'],
+    });
+    expect(base.success).toBe(true);
+    expect(base.data?.listed).toBe(true);
+    expect(base.data?.featured).toBe(false);
+
+    const flagged = projectsSchema.safeParse({
+      title: 'Studio',
+      description: 'Studio site',
+      stack: ['Astro'],
+      listed: false,
+      featured: true,
+    });
+    expect(flagged.success).toBe(true);
+    expect(flagged.data?.listed).toBe(false);
+    expect(flagged.data?.featured).toBe(true);
+  });
+
+  it('accepts about skills groups', () => {
+    const result = aboutSchema.safeParse({
+      title: 'About',
+      lead: 'Lead',
+      skills: [{ group: 'Frontend', items: ['React', 'TypeScript'] }],
+    });
+    expect(result.success).toBe(true);
+    expect(result.data?.skills).toEqual([{ group: 'Frontend', items: ['React', 'TypeScript'] }]);
+  });
+
   it('accepts a valid certification entry', () => {
     const result = certificationsSchema.safeParse({
       title: 'AWS Certified Developer',

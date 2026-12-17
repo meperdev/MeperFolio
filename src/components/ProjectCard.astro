@@ -1,0 +1,94 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { Locale } from '../lib/i18n';
+import { getUi } from '../i18n/ui';
+import { filterCategory, firstSentence, initials, projectMetaRow } from '../lib/projects';
+
+interface Props {
+  locale: Locale;
+  kind: 'project' | 'plugin';
+  entry: CollectionEntry<'projects'> | CollectionEntry<'plugins'>;
+  stars?: Record<string, number>;
+}
+
+const { locale, kind, entry, stars } = Astro.props;
+const ui = getUi(locale);
+const project = kind === 'project' ? (entry as CollectionEntry<'projects'>) : null;
+const plugin = kind === 'plugin' ? (entry as CollectionEntry<'plugins'>) : null;
+
+const title = entry.data.title;
+const description = entry.data.description;
+const category = project ? filterCategory(project.data.category) : 'plugin';
+const metaRow = project
+  ? projectMetaRow(
+      {
+        app: ui.categoryApp,
+        web: ui.categoryWeb,
+        mcp: ui.categoryMcp,
+        'herdr-mod': ui.categoryHerdrMod,
+      }[project.data.category],
+      project.data.stack,
+    )
+  : `${ui.categoryPlugin} · v${plugin!.data.version}`;
+const summary = firstSentence(description);
+const cover = project
+  ? project.data.logo
+    ? `/apps/${project.data.logo}/icon.webp`
+    : ''
+  : plugin!.data.preview ?? '';
+const coverMode = cover ? 'single' : 'none';
+const repo = project ? project.data.repo ?? '' : plugin!.data.repo;
+const site = project ? project.data.url ?? '' : plugin!.data.url ?? '';
+const marketplace = plugin ? plugin.data.marketplace ?? '' : undefined;
+const starsValue =
+  project && project.data.repo && stars?.[project.data.repo] !== undefined
+    ? String(stars[project.data.repo])
+    : '';
+const modalMeta = project ? project.data.stack.join(' · ') : `v${plugin!.data.version} · ${plugin!.data.kind}`;
+const monogram = initials(title);
+---
+
+<button
+  type="button"
+  class="project-card"
+  data-card-open
+  data-project-card
+  data-project-category={category}
+  data-card-title={title}
+  data-card-desc={description}
+  data-card-meta={modalMeta}
+  data-card-stars={starsValue}
+  data-card-cover={cover}
+  data-card-cover-mode={coverMode}
+  data-card-monogram={monogram}
+  data-card-repo={repo}
+  data-card-site={site}
+  data-card-marketplace={marketplace}
+  aria-label={`${ui.viewDetailsFor} ${title}`}
+>
+  <div
+    class:list={['card-cover', { 'is-wordmark': project?.data.coverColor }]}
+    style={project?.data.coverColor && `background-color:${project.data.coverColor}`}
+  >
+    {
+      plugin?.data.preview ? (
+        <img src={plugin.data.preview} alt="" loading="lazy" class="card-cover-preview" />
+      ) : project?.data.logo ? (
+        <img
+          src={`/apps/${project.data.logo}/icon.webp`}
+          alt={`${title} logo`}
+          loading="lazy"
+          class="card-cover-art"
+        />
+      ) : (
+        <span class="card-cover-monogram" aria-hidden="true">{monogram}</span>
+      )
+    }
+  </div>
+
+  <div class="card-body">
+    <h3 class="card-title">{title}</h3>
+    <p class="card-meta">{metaRow}</p>
+    <p class="card-summary">{summary}</p>
+  </div>
+</button>

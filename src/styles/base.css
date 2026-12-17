@@ -31,8 +31,7 @@
 
   /* Derived accents. The old build hard-coded Linear's lavender in ~30 places;
      these express the same tints against --color-primary so the theme switcher
-     reaches every one of them. The per-tech --tag-accent / --card-accent /
-     --cred-accent system is separate and stays as it is. */
+     reaches every one of them. */
   --color-accent-soft: color-mix(in oklch, var(--color-primary) 10%, transparent);
   --color-accent-line: color-mix(in oklch, var(--color-primary) 40%, transparent);
   --color-accent-line-strong: color-mix(in oklch, var(--color-primary) 62%, transparent);

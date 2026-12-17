@@ -1,0 +1,75 @@
+/* ---------------------------------------------------------------------------
+ * Experience: role card; the timeline rail only appears with multiple entries.
+ * ------------------------------------------------------------------------- */
+.experience-wrap {
+  max-width: 62ch;
+}
+
+.experience-role {
+  margin: 0;
+}
+
+.experience-company,
+.experience-dates {
+  display: block;
+}
+
+.experience-dates {
+  white-space: nowrap;
+}
+
+.experience-meta {
+  margin: 8px 0 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-subtle);
+}
+
+.experience-bullets {
+  margin-top: 16px;
+}
+
+.experience-bullets > ul,
+.rich-text.experience-bullets > ul {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.experience-bullets > ul > li {
+  position: relative;
+  padding-left: 16px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+}
+
+.experience-bullets > ul > li + li {
+  margin-top: 8px;
+}
+
+.experience-bullets > ul > li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 4px;
+  height: 4px;
+  background: var(--color-primary);
+}
+
+.experience-tags {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.experience-timeline {
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}

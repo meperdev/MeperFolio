@@ -22,15 +22,23 @@ const rendered = await Promise.all(
     <div class="section-content">
       {
         rendered.map(({ entry, Content }) => (
-          <div class="max-w-2xl">
+          <div class="about-content">
             <h2 class="section-title text-display-md text-ink" data-reveal>
               {entry.data.title}
             </h2>
-            <p class="mt-6 text-subhead text-ink" data-reveal>{entry.data.lead}</p>
-            <div class="mt-7 h-px w-12 bg-primary" data-reveal></div>
-            <div class="rich-text mt-7 leading-relaxed text-ink-muted" data-reveal>
+            <div class="about-body rich-text">
               <Content />
             </div>
+            {entry.data.skills && entry.data.skills.length > 0 && (
+              <dl class="about-stack" data-about-skills>
+                {entry.data.skills.map((skill) => (
+                  <div class="stack-row">
+                    <dt class="stack-group">{skill.group}</dt>
+                    <dd class="stack-items">{skill.items.join(' · ')}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
         ))
       }

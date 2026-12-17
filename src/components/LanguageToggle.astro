@@ -1,7 +1,7 @@
 ---
 // Real language link(s): the desktop segmented switch and the compact mobile
 // link both persist the choice and append the current hash in scripts/app.ts.
-import type { Locale } from '../lib/i18n';
+import { SUPPORTED_LOCALES, type Locale } from '../lib/i18n';
 import { getUi } from '../i18n/ui';
 import Icon from './Icon.astro';
 
@@ -21,21 +21,26 @@ const ui = getUi(locale);
 {
   segmented ? (
     <div class="locale-switch" role="group" aria-label={ui.languageSwitch}>
-      <span class="locale-option locale-current" data-locale-current aria-current="page">
-        {locale.toUpperCase()}
-      </span>
-      <a
-        href={href}
-        hreflang={next}
-        lang={next}
-        data-locale-toggle
-        data-locale-target={href}
-        data-locale-next={next}
-        aria-label={ui.languageSwitch}
-        class="locale-option locale-link"
-      >
-        {next.toUpperCase()}
-      </a>
+      {SUPPORTED_LOCALES.map((option) =>
+        option === locale ? (
+          <span class="locale-option locale-current" data-locale-current aria-current="page">
+            {option.toUpperCase()}
+          </span>
+        ) : (
+          <a
+            href={href}
+            hreflang={option}
+            lang={option}
+            data-locale-toggle
+            data-locale-target={href}
+            data-locale-next={option}
+            aria-label={ui.languageSwitch}
+            class="locale-option locale-link"
+          >
+            {option.toUpperCase()}
+          </a>
+        ),
+      )}
     </div>
   ) : (
     <a

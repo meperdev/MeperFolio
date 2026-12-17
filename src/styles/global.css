@@ -5,7 +5,10 @@
 @import './components/typography.css';
 @import './components/cards.css';
 @import './components/certifications.css';
+@import './components/about.css';
 @import './components/rich-text.css';
+@import './components/experience.css';
+@import './components/projects.css';
 @import './components/hero.css';
 @import './layout.css';
 @import './components/card-modal.css';
