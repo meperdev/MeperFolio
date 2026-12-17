@@ -15,7 +15,7 @@ S2 — Per-locale routes (approach A, approved: "Si").
 - `/` renders Spanish (default locale) and `/en/` renders English, both statically generated from the SAME components. No `data-locale` duplication anywhere: each page ships one language only.
 - All UI strings live in one dictionary module (e.g. `src/i18n/ui.ts`) typed so a missing key in either locale is a type error; components receive `locale` and read strings from it. Content keeps coming from `content/<collection>/<locale>/`.
 - The language switch is a real link to the other locale's URL. Client script appends the current section hash and persists the choice in localStorage (`locale` key, existing helpers in `src/lib/i18n.ts`). The theme already persists and must survive the switch.
-- On `/` only, an inline head script redirects to `/en/` (preserving hash) when the stored locale is `en`, or when there is no stored locale and `navigator.languages[0]` starts with `en`. Never redirect from `/en/`.
+- On `/` only, an inline head script redirects to `/en/` (preserving hash) when the stored locale is `en` (an explicit earlier choice). No browser-language sniffing (see L8). Never redirect from `/en/`.
 - Each page sets `<html lang>`, `<link rel="canonical">`, `hreflang` alternates (es, en, x-default → `/`), localised `<title>`/description, and localised `og:locale`. OG image may stay single.
 
 S3 — Identity column with two exits (audience: "un reclutador y cliente por igual").
@@ -23,11 +23,14 @@ Order, top to bottom: avatar (72px circle) + name (display, 2 lines max on lg) +
 - Primary exit "Contratarme" / "Hire me": brand-filled button (radius 0, `on-primary` ink). Opens the existing CV modal, whose titlebar gains two actions: "Descargar PDF"/"Download PDF" (link to the PDF, `download`) and "Escribirme"/"Email me" (`mailto:`).
 - Secondary exit "Encargar un proyecto" / "Start a project": ghost button with a sub-label "vía MeperSoft"/"via MeperSoft". Target: `site.studio.url` when set in content, otherwise `mailto:<email>?subject=` with a localised subject ("Proyecto con MeperSoft" / "Project with MeperSoft"). Add the optional `studio: { name, url? }` field to the site schema and content (name MeperSoft, url left unset — do not invent one).
 - Contact links: LinkedIn · GitHub · Email as icon + text links (text visible from sm up), 44px touch height under lg. Email click copies the address with a toast/inline confirmation AND keeps `mailto:` as href fallback.
-- Section nav: numbered (01–04), label, right-aligned mono count (projects count = listed projects + plugins; experience entries; certifications). Active item: 2px brand bar + ink colour (existing scroll-spy behaviour kept).
+- Section nav: label + right-aligned mono count (projects count = listed projects + plugins; experience entries; certifications). No 01–04 numbers (see L7). Active item: full-row `surface-2` tint, ink label, brand-coloured count — never a one-sided bar (existing scroll-spy behaviour kept).
+- No eyebrow/kicker label above the name or any heading (the current "— DESARROLLADOR JUNIOR" and "— 01" eyebrows go; see L7).
 - Signature: the `print("I love cats")` typing line, small and muted, pinned to the bottom of the column on lg; never the protagonist.
 - No availability badge and no city line (S12).
 
-S4 — Section order: 01 Sobre mí, 02 Proyectos, 03 Experiencia, 04 Certificaciones (nav, palette and deck all follow the same order; numbers derive from it).
+S4 — Section order: Sobre mí, Proyectos, Experiencia, Certificaciones (nav, palette and deck all follow the same order). Section headings carry no number and no eyebrow; spacing above a heading is larger than below it.
+
+S4b — Motion and browser surfaces (craft floor). One authored moment: the identity column's first-load entrance (staggered, out-expo). Deck reveals become subtle (short distance, short duration) and content is visible by default without JS. Theme text selection, caret, scrollbars, focus rings (2px brand outline with offset) and tabular numerals from the palette.
 
 S5 — About.
 - The body paragraph at reading size (body-lg, max ~62ch, ink colour) replaces the pipe-separated lead as the main text.
@@ -68,8 +71,8 @@ The parent reviews every worker diff against these specs; impeccable detector + 
 | ID | Specs | Route | Status | Commit / evidence |
 |----|-------|-------|--------|-------------------|
 | T1 | S11-S13 | inline (parent) | done | PRODUCT.md + this document |
-| T2 | S1, S2, S11, S13 | delegated (owner asked for a worker; context backstop) | pending | |
-| T3 | S3, S4, S8, S9, S10 | delegated (same worker, continued) | pending | |
+| T2 | S1, S2, S11, S13 | delegated (owner asked for a worker; context backstop) | done | 2fec844 — RED: ui.test missing module, 6 per-locale failures; GREEN 88/88; parent fix: no navigator.language redirect (L8) |
+| T3 | S3, S4, S4b, S8, S9, S10 | delegated (same worker, continued) | in progress | |
 | T4 | S5, S6, S7, S9, S10 | delegated (same worker, continued) | pending | |
 | T5 | S9-S13 | parent: detector + finish review + DESIGN.md | pending | |
 
@@ -80,4 +83,6 @@ L2 (2026-12-17, owner, audience): "un reclutador y cliente por igual"
 L3 (2026-12-17, owner, approach A per-locale routes): "Si"
 L4 (2026-12-17, owner, structure approved): "SI, metele lo mas duro OPUS que exista, revisa bien lo que escribe el woker y que el diseño sea lo que decidiste. Tambien recuerda darle buen soporte de responsive."
 L5: Baseline: `tests/visual.test.ts > keeps every project card the same size…` already fails on main (expects "Hogar", content says "MeperHome" since 8e223b8). Known base failure; T4 rewrites that test.
+L7: Impeccable craft floor bans eyebrows/kickers above headings and one-sided bars as state markers, and defaults against section numbers that carry no information. S3/S4 updated: no eyebrows, no 01–04 numbers, nav active state as row tint + brand count. Mono headlines stay: the Omarchy world is pinned by the owner (S1).
+L8: T2 review (parent): dropped the navigator.language redirect from S2 — Googlebot renders JS as en-US and would be bounced from `/` to `/en/`, de-indexing the Spanish page; only a stored explicit choice redirects now.
 L6: Owner WIP (LocalTrees + Herdr mod entries) committed on this branch as 5dd0907 before any redesign edit. `public/cv/*.pdf` show unrelated local modifications: left untouched, never staged.
