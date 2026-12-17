@@ -1,0 +1,60 @@
+/* ---------------------------------------------------------------------------
+ * Reduced motion: every animated system above flattens to its final state.
+ * ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    transition-delay: 0ms;
+  }
+
+  .card,
+  .card:hover {
+    transform: none;
+    transition-property: background-color, border-color;
+  }
+
+  .avatar,
+  .avatar:hover {
+    transform: none;
+  }
+
+  .timeline-line,
+  .timeline-dot {
+    transform: none;
+    transition: none;
+  }
+
+  .timeline-line::after {
+    animation: none;
+  }
+
+  .split-nav a,
+  .split-nav a:hover {
+    transform: none;
+  }
+
+  .split-nav-indicator {
+    transition: none;
+  }
+
+  .cursor-block {
+    animation: none;
+  }
+
+  .cv-modal-panel,
+  .cv-modal-backdrop,
+  .cmdk-panel,
+  .cmdk-backdrop {
+    animation: none;
+  }
+
+  .project-tab {
+    transition: none;
+  }
+}

@@ -1,0 +1,65 @@
+/* ---------------------------------------------------------------------------
+ * Surface components (depth = surface ladder + 1px hairlines, never shadows;
+ * the inset top highlight is Linear's "pixel rendered" panel edge)
+ * ------------------------------------------------------------------------- */
+
+.card {
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: inset 0 1px 0 var(--color-hairline-inset);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s var(--ease-out-expo);
+}
+
+.card:hover {
+  background: var(--color-surface-2);
+  border-color: var(--color-hairline-strong);
+  transform: translateY(-2px);
+}
+
+/* Tech tags: each technology gets a stable accent hue (src/lib/tags.ts sets
+ * --tag-accent per chip), rendered as a low-alpha tint that stays premium on
+ * the dark canvas. Plain rgba fallbacks come first for old browsers. */
+.tag {
+  display: inline-block;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in oklch, var(--color-primary) 32%, transparent);
+  background: color-mix(in oklch, var(--color-primary) 10%, transparent);
+  padding: 4px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-ink-muted);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .tag {
+    border-color: color-mix(in srgb, var(--tag-accent, var(--color-primary)) 34%, transparent);
+    background: color-mix(in srgb, var(--tag-accent, var(--color-primary)) 11%, transparent);
+    color: color-mix(in srgb, var(--tag-accent, var(--color-primary)) 78%, white);
+  }
+}
+
+.tag:hover {
+  background: color-mix(in oklch, var(--color-primary) 20%, transparent);
+  border-color: color-mix(in oklch, var(--color-primary) 60%, transparent);
+  color: var(--color-primary-hover);
+  box-shadow: var(--shadow-elevation-hover);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .tag:hover {
+    background: color-mix(in srgb, var(--tag-accent, var(--color-primary)) 20%, transparent);
+    border-color: color-mix(in srgb, var(--tag-accent, var(--color-primary)) 62%, transparent);
+    color: color-mix(in srgb, var(--tag-accent, var(--color-primary)) 90%, white);
+  }
+}
+

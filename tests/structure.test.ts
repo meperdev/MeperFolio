@@ -2,11 +2,39 @@ import { describe, expect, it } from 'vitest';
 import projects from '../src/components/Projects.astro?raw';
 import plugins from '../src/components/Plugins.astro?raw';
 import siteNav from '../src/components/SiteNav.astro?raw';
+import portfolioPage from '../src/components/PortfolioPage.astro?raw';
 import index from '../src/pages/index.astro?raw';
+import enIndex from '../src/pages/en/index.astro?raw';
 import base from '../src/layouts/Base.astro?raw';
 import appTs from '../src/scripts/app.ts?raw';
-import globalCss from '../src/styles/global.css?raw';
+import baseCss from '../src/styles/base.css?raw';
+import typographyCss from '../src/styles/components/typography.css?raw';
+import cardsCss from '../src/styles/components/cards.css?raw';
+import certificationsCss from '../src/styles/components/certifications.css?raw';
+import richTextCss from '../src/styles/components/rich-text.css?raw';
+import heroCss from '../src/styles/components/hero.css?raw';
+import layoutCss from '../src/styles/layout.css?raw';
+import cardModalCss from '../src/styles/components/card-modal.css?raw';
+import motionCss from '../src/styles/components/motion.css?raw';
+import cvModalCss from '../src/styles/components/cv-modal.css?raw';
+import cmdkCss from '../src/styles/components/cmdk.css?raw';
+import reducedMotionCss from '../src/styles/components/reduced-motion.css?raw';
 import themesCss from '../src/styles/themes.css?raw';
+
+const globalCss = [
+  baseCss,
+  typographyCss,
+  cardsCss,
+  certificationsCss,
+  richTextCss,
+  heroCss,
+  layoutCss,
+  cardModalCss,
+  motionCss,
+  cvModalCss,
+  cmdkCss,
+  reducedMotionCss,
+].join('\n');
 
 /**
  * Structural and appearance invariants.
@@ -51,18 +79,24 @@ describe('structural invariants', () => {
     expect(projects).toContain('/icon.webp');
   });
 
+  it('composes both locale pages from the shared PortfolioPage component', () => {
+    expect(index).toMatch(/<PortfolioPage\s+locale="es"\s*\/>/);
+    expect(enIndex).toMatch(/<PortfolioPage\s+locale="en"\s*\/>/);
+    expect(portfolioPage).toContain('redirectToEnglish={locale === \'es\'}');
+  });
+
   it('keeps the control cluster reachable while scrolling', () => {
     // Absolute positioning scrolled the theme switch and the back-to-top away
     // with the page, which is exactly when you need them. Below lg the offsets
     // put the cluster in the strip the content leaves free: 4px off the right
     // edge (10px from sm up) and 56px off the floor, so it clears both the cards
     // and the footer instead of hugging the corner or sitting over text.
-    expect(index).toMatch(/fixed[^"]*bottom-14 right-1/);
-    expect(index).toContain('data-theme-toggle');
-    expect(index).toContain('data-scroll-top');
+    expect(portfolioPage).toMatch(/fixed[^"]*bottom-14 right-1/);
+    expect(portfolioPage).toContain('data-theme-toggle');
+    expect(portfolioPage).toContain('data-scroll-top');
     // One column on the narrow layout, one row on lg: in a row the four controls
     // ate most of a 390px reading width.
-    expect(index).toMatch(/fixed[^"]*flex-col[^"]*lg:flex-row/);
+    expect(portfolioPage).toMatch(/fixed[^"]*flex-col[^"]*lg:flex-row/);
   });
 
   it('centres the horizontal section nav instead of leaving it left-aligned', () => {
@@ -75,7 +109,7 @@ describe('structural invariants', () => {
     // every open, for a filter that seven fixed rows never needed. Removing it
     // moves the arrow keys off the input, so the two halves are pinned together:
     // no field in the markup, and the key handling bound to the palette itself.
-    const palette = index.slice(index.indexOf('data-cmdk hidden'));
+    const palette = portfolioPage.slice(portfolioPage.indexOf('data-cmdk hidden'));
     expect(palette).not.toContain('<input');
     expect(appTs).not.toContain('data-cmdk-input');
     expect(appTs).not.toContain('applyFilter');
@@ -90,18 +124,18 @@ describe('structural invariants', () => {
     // identity column, which left two control groups on the same band. They belong
     // to the cluster at the top-right of <main>, which is also the only one that
     // escapes the column's overflow clipping.
-    const from = index.indexOf('bottom-14 right-1');
-    const to = index.indexOf('data-theme-menu');
+    const from = portfolioPage.indexOf('bottom-14 right-1');
+    const to = portfolioPage.indexOf('data-theme-menu');
     expect(from, 'the cluster must exist').toBeGreaterThan(0);
     expect(to, 'the theme menu must exist').toBeGreaterThan(from);
 
-    const cluster = index.slice(from, to);
+    const cluster = portfolioPage.slice(from, to);
     expect(cluster).toContain('data-cmdk-open');
     expect(cluster).toMatch(/<LanguageToggle/);
 
     // And nothing above the cluster - that is, inside the identity column - may
     // hold them again.
-    const column = index.slice(index.indexOf('<aside'), from);
+    const column = portfolioPage.slice(portfolioPage.indexOf('<aside'), from);
     expect(column).not.toMatch(/data-cmdk-open|<LanguageToggle/);
   });
 
@@ -129,7 +163,7 @@ describe('structural invariants', () => {
     // modal, and the wiring that fills its href. assets.test.ts pins the URL
     // format against each entry's own manifest id.
     expect(plugins).toContain('data-card-marketplace');
-    expect(index).toContain('data-card-modal-marketplace');
+    expect(portfolioPage).toContain('data-card-modal-marketplace');
     expect(appTs).toContain('cardMarketplace');
   });
 
@@ -148,8 +182,8 @@ describe('structural invariants', () => {
     // wants the page itself to open, with the panel out of the way. `pagemode`
     // was read the wrong way round once ("oculto" came through as "culto"), so
     // both halves are pinned: no thumbs mode, and navpanes off.
-    expect(index.match(/#pagemode=none&navpanes=0/g)?.length).toBe(2);
-    expect(index).not.toContain('#pagemode=thumbs');
+    expect(portfolioPage.match(/#pagemode=none&navpanes=0/g)?.length).toBe(1);
+    expect(portfolioPage).not.toContain('#pagemode=thumbs');
   });
 
   it('splits projects into Apps, Webs, Plugins, MCP and Herdr mods tabs inside one deck section', () => {
@@ -161,7 +195,7 @@ describe('structural invariants', () => {
     expect(projects).toContain('data-project-panel=');
     expect(projects).toContain("key: 'mcps' as const");
     expect(projects).toContain("key: 'herdr-mods' as const");
-    expect(index).not.toContain('id="plugins"');
+    expect(portfolioPage).not.toContain('id="plugins"');
   });
 
   it('advertises the browser identity assets in the head', () => {

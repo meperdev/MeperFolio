@@ -1,6 +1,8 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import type { Locale } from '../lib/i18n';
+import { getUi } from '../i18n/ui';
+import Icon from './Icon.astro';
 
 interface Props {
   locale: Locale;
@@ -8,6 +10,7 @@ interface Props {
 }
 
 const { locale, entries } = Astro.props;
+const ui = getUi(locale);
 
 /** Same pager as projects: four per page behind one static frame. */
 const PER_PAGE = 4;
@@ -26,28 +29,13 @@ const initials = (value: string) =>
     .map((word) => word.charAt(0))
     .join('')
     .toUpperCase();
-
-const t =
-  locale === 'es'
-    ? {
-        prev: 'Plugins anteriores',
-        next: 'Plugins siguientes',
-        lead: 'Widgets de barra para Omarchy, publicados como plugins: cada uno resuelve una parte concreta de la jornada y se configura desde el propio panel.',
-        open: 'Ver detalle de',
-      }
-    : {
-        prev: 'Previous plugins',
-        next: 'Next plugins',
-        lead: 'Omarchy bar widgets published as plugins: each one solves a concrete part of the workday and is configured from its own panel.',
-        open: 'View details for',
-      };
 ---
 
 {
   entries.length > 0 && (
     <div>
       <p class="mt-5 max-w-xl text-sm leading-relaxed text-ink-muted">
-        {t.lead}
+        {ui.pluginsLead}
       </p>
 
       {paged && (
@@ -55,12 +43,10 @@ const t =
           <button
             type="button"
             data-project-prev
-            aria-label={t.prev}
+            aria-label={ui.previousPlugins}
             class="flex size-10 items-center justify-center border border-hairline-strong bg-surface-1 text-ink transition-colors duration-200 hover:border-primary hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-40"
           >
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="size-5">
-              <path d="M14.5 18.25L8.25 12L14.5 5.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
-            </svg>
+            <Icon name="chevronLeft" class="size-5" />
           </button>
           <p
             class="font-mono text-[11px] tracking-[0.08em] text-ink-tertiary tabular-nums"
@@ -71,12 +57,10 @@ const t =
           <button
             type="button"
             data-project-next
-            aria-label={t.next}
+            aria-label={ui.nextPlugins}
             class="flex size-10 items-center justify-center border border-hairline-strong bg-surface-1 text-ink transition-colors duration-200 hover:border-primary hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-40"
           >
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="size-5">
-              <path d="M9.5 18.25L15.75 12L9.5 5.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
-            </svg>
+            <Icon name="chevronRight" class="size-5" />
           </button>
         </div>
       )}
@@ -108,7 +92,7 @@ const t =
                 data-card-repo={entry.data.repo}
                 data-card-site={entry.data.url ?? ''}
                 data-card-marketplace={entry.data.marketplace ?? ''}
-                aria-label={`${t.open} ${entry.data.title}`}
+                aria-label={`${ui.viewDetailsFor} ${entry.data.title}`}
               >
                 <div class="theme-grid relative flex w-28 shrink-0 items-center justify-center overflow-hidden border-r border-hairline bg-surface-1 sm:w-36">
                   {entry.data.preview ? (

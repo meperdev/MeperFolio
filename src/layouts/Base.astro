@@ -3,21 +3,46 @@ import '@fontsource-variable/geist';
 import '@fontsource-variable/jetbrains-mono';
 import Analytics from '@vercel/analytics/astro';
 import '../styles/global.css';
+import { localePath, type Locale } from '../lib/i18n';
 
 interface Props {
+  locale: Locale;
   title: string;
   description?: string;
+  redirectToEnglish?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { locale, title, description, redirectToEnglish = false } = Astro.props;
 
 const siteUrl = 'https://folio.mepersoft.app';
+const canonical = `${siteUrl}${localePath(locale)}`;
+const localeUrls: Record<Locale, string> = {
+  es: `${siteUrl}/`,
+  en: `${siteUrl}/en/`,
+};
+const ogLocale = locale === 'es' ? 'es_ES' : 'en_US';
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={locale}>
   <head>
     <meta charset="UTF-8" />
+    {redirectToEnglish && (
+      <script is:inline>
+        (function () {
+          try {
+            var stored = null;
+            try { stored = localStorage.getItem('locale'); } catch (e) {}
+            // Only an explicit earlier choice redirects. Browser-language
+            // sniffing would also send crawlers (which browse as en-US) away
+            // from the Spanish page and keep it out of the index.
+            if (stored === 'en') {
+              location.replace('/en/' + location.hash);
+            }
+          } catch (e) {}
+        })();
+      </script>
+    )}
     <!-- Pre-paint: gates the hidden reveal states behind html.js so there is
          never a flash of invisible content before the app module loads, and a
          no-JS visitor sees everything rendered. -->
@@ -80,11 +105,16 @@ const siteUrl = 'https://folio.mepersoft.app';
     <meta name="theme-color" content="#1a1b26" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="es" href={localeUrls.es} />
+    <link rel="alternate" hreflang="en" href={localeUrls.en} />
+    <link rel="alternate" hreflang="x-default" href={localeUrls.es} />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content={ogLocale} />
     <meta property="og:title" content={title} />
     {description && <meta property="og:description" content={description} />}
     <meta property="og:image" content={`${siteUrl}/og.png`} />
-    <meta property="og:url" content={siteUrl} />
+    <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     {description && <meta name="twitter:description" content={description} />}

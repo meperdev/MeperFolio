@@ -92,10 +92,10 @@ describe.runIf(hasBrowser)('rendered appearance', () => {
     await new Promise<void>((resolve) => (server ? server.close(() => resolve()) : resolve()));
   });
 
-  async function openSite(viewport = DESKTOP): Promise<Page> {
+  async function openSite(viewport = DESKTOP, path = '/'): Promise<Page> {
     const page = await browser!.newPage();
     await page.setViewport(viewport);
-    await page.goto(base, { waitUntil: 'load' });
+    await page.goto(base + path, { waitUntil: 'load' });
     return page;
   }
 
@@ -180,13 +180,10 @@ describe.runIf(hasBrowser)('rendered appearance', () => {
     async () => {
       const page = await openSite();
       await page.evaluate(() => document.getElementById('projects')?.scrollIntoView());
-      // One, not both: the other locale's copy sits in the DOM behind `hidden`,
-      // has no layout and never loads its lazy covers. `[data-locale="es"]` is the
-      // copy on screen by default.
       // Scoped to `[data-project-panel="apps"]` on purpose: Webs and Plugins
       // tabs use the same `data-project-page` pager inside `#projects`.
       const cardsIn =
-        '#projects [data-locale="es"] [data-project-panel="apps"] [data-project-page="0"] [data-card-open]';
+        '#projects [data-project-panel="apps"] [data-project-page="0"] [data-card-open]';
       // The reveal choreography scales cards down until they enter view, and the
       // second row never enters the observed viewport inside the snap deck, so
       // the test reveals them itself and then measures the resting geometry.
@@ -246,7 +243,7 @@ describe.runIf(hasBrowser)('rendered appearance', () => {
         'MeperSoft',
         'Meper-Pos',
         'MeperBoard',
-        'Hogar',
+        'MeperHome',
       ]);
 
       const span = (values: number[]) => Math.max(...values) - Math.min(...values);
@@ -288,14 +285,14 @@ describe.runIf(hasBrowser)('rendered appearance', () => {
     async () => {
       const page = await openSite();
       await page.evaluate(() => document.getElementById('projects')?.scrollIntoView());
-      await page.click('#projects [data-locale="es"] [data-project-tab="plugins"]');
+      await page.click('#projects [data-project-tab="plugins"]');
       await page.waitForFunction(
         () =>
-          (document.querySelector('#projects [data-locale="es"] [data-project-panel="plugins"]') as HTMLElement)
+          (document.querySelector('#projects [data-project-panel="plugins"]') as HTMLElement)
             ?.hidden === false,
       );
       const titles = await page.$$eval(
-        '#projects [data-locale="es"] [data-project-panel="plugins"] [data-project-page="0"] [data-card-open]',
+        '#projects [data-project-panel="plugins"] [data-project-page="0"] [data-card-open]',
         (cards) => cards.map((card) => (card as HTMLElement).dataset.cardTitle ?? ''),
       );
       expect(titles).toEqual(["Look'n'Feel", 'devstack', 'Work connection']);
@@ -309,14 +306,14 @@ describe.runIf(hasBrowser)('rendered appearance', () => {
     async () => {
       const page = await openSite();
       await page.evaluate(() => document.getElementById('projects')?.scrollIntoView());
-      await page.click('#projects [data-locale="es"] [data-project-tab="webs"]');
+      await page.click('#projects [data-project-tab="webs"]');
       await page.waitForFunction(
         () =>
-          (document.querySelector('#projects [data-locale="es"] [data-project-panel="webs"]') as HTMLElement)
+          (document.querySelector('#projects [data-project-panel="webs"]') as HTMLElement)
             ?.hidden === false,
       );
 
-      const cardsIn = '#projects [data-locale="es"] [data-project-panel="webs"] [data-card-open]';
+      const cardsIn = '#projects [data-project-panel="webs"] [data-card-open]';
       await page.waitForFunction(
         (selector) => {
           const cards = Array.from(document.querySelectorAll(selector));
@@ -396,12 +393,12 @@ describe.runIf(hasBrowser)('rendered appearance', () => {
         }
       }
 
-      await page.click('#projects [data-locale="es"] [data-project-tab="apps"]');
+      await page.click('#projects [data-project-tab="apps"]');
       await page.waitForFunction(
         () =>
-          (document.querySelector('#projects [data-locale="es"] [data-project-panel="apps"]') as HTMLElement)
+          (document.querySelector('#projects [data-project-panel="apps"]') as HTMLElement)
             ?.hidden === false &&
-          (document.querySelector('#projects [data-locale="es"] [data-project-panel="webs"]') as HTMLElement)
+          (document.querySelector('#projects [data-project-panel="webs"]') as HTMLElement)
             ?.hidden === true,
       );
       await page.close();
@@ -596,7 +593,7 @@ describe.runIf(hasBrowser)('rendered appearance', () => {
         Math.max(
           ...Array.from(
             document.querySelectorAll(
-              '#projects [data-locale="es"] [data-card-open]',
+              '#projects [data-card-open]',
             ),
           ).map((el) => el.getBoundingClientRect().right),
         ),
@@ -662,6 +659,147 @@ describe.runIf(hasBrowser)('rendered appearance', () => {
     },
     TEST_TIMEOUT,
   );
+
+  describe('per-locale static pages', () => {
+    const html = (path: string) => readFile(join(DIST, path), 'utf8');
+    const localeTag = (source: string) => source.match(/<a\b[^>]*\bdata-locale-toggle\b[^>]*>/)?.[0] ?? '';
+    const head = (source: string) => source.slice(0, source.indexOf('</head>'));
+
+    const englishOnlyUi = [
+      'Theme palettes',
+      'View site',
+      'Copy email',
+      'View details for',
+      'Previous projects',
+      'Close CV preview',
+      'Back to top',
+      'Commands',
+    ];
+    const spanishOnlyUi = [
+      'Paletas de tema',
+      'Ver sitio',
+      'Copiar correo',
+      'Ver detalle de',
+      'Proyectos anteriores',
+      'Cerrar vista del CV',
+      'Volver arriba',
+      'Comandos',
+    ];
+
+    it('builds Spanish at / and English at /en/ with the right lang and localised metadata', async () => {
+      const esHtml = await html('index.html');
+      const enHtml = await html('en/index.html');
+
+      expect(esHtml).toMatch(/<html\b[^>]*\blang="es"/);
+      expect(enHtml).toMatch(/<html\b[^>]*\blang="en"/);
+      expect(esHtml).toContain('<title>Santiago Villabona — Desarrollador Junior</title>');
+      expect(enHtml).toContain('<title>Santiago Villabona — Junior Developer</title>');
+      expect(esHtml).toContain('<meta name="description" content="Desarrollador Junior"');
+      expect(enHtml).toContain('<meta name="description" content="Junior Developer"');
+      expect(esHtml).toMatch(/<meta\b[^>]*property="og:locale"[^>]*content="es_ES"/);
+      expect(enHtml).toMatch(/<meta\b[^>]*property="og:locale"[^>]*content="en_US"/);
+    });
+
+    it('ships only one language per page with no data-locale duplicate copies', async () => {
+      const esHtml = await html('index.html');
+      const enHtml = await html('en/index.html');
+
+      for (const source of [esHtml, enHtml]) {
+        expect(source).not.toMatch(/\bdata-locale(?:=|\s|>)/);
+      }
+      for (const phrase of englishOnlyUi) {
+        expect(esHtml, `Spanish page must not carry "${phrase}"`).not.toContain(phrase);
+        expect(enHtml, `English page must carry "${phrase}"`).toContain(phrase);
+      }
+      for (const phrase of spanishOnlyUi) {
+        expect(enHtml, `English page must not carry "${phrase}"`).not.toContain(phrase);
+        expect(esHtml, `Spanish page must carry "${phrase}"`).toContain(phrase);
+      }
+    });
+
+    it('declares canonical and hreflang alternates on both locale pages', async () => {
+      const esHtml = await html('index.html');
+      const enHtml = await html('en/index.html');
+
+      for (const [source, canonical] of [
+        [esHtml, 'https://folio.mepersoft.app/'],
+        [enHtml, 'https://folio.mepersoft.app/en/'],
+      ] as const) {
+        expect(source).toMatch(
+          new RegExp(`<link\\b[^>]*rel="canonical"[^>]*href="${canonical.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`),
+        );
+        expect(source).toMatch(/<link\b[^>]*hreflang="es"[^>]*href="https:\/\/folio\.mepersoft\.app\/"/);
+        expect(source).toMatch(/<link\b[^>]*hreflang="en"[^>]*href="https:\/\/folio\.mepersoft\.app\/en\/"/);
+        expect(source).toMatch(/<link\b[^>]*hreflang="x-default"[^>]*href="https:\/\/folio\.mepersoft\.app\/"/);
+      }
+    });
+
+    it('points the language switch link at the other locale route', async () => {
+      const esHtml = await html('index.html');
+      const enHtml = await html('en/index.html');
+
+      expect(localeTag(esHtml)).toMatch(/\bhref="\/en\/"/);
+      expect(localeTag(enHtml)).toMatch(/\bhref="\/"/);
+    });
+
+    it(
+      'redirects the root to English only after an explicit English choice',
+      async () => {
+        const page = await browser!.newPage();
+        try {
+          // A browser (or crawler) asking for English with no stored choice
+          // must stay on the Spanish root, or the Spanish page drops out of
+          // the index.
+          await page.setExtraHTTPHeaders({ 'Accept-Language': 'en-US,en;q=0.9' });
+          await page.evaluateOnNewDocument(() => {
+            Object.defineProperty(navigator, 'languages', { get: () => ['en-US', 'en'] });
+          });
+          await page.goto(`${base}/#projects`, { waitUntil: 'load' });
+          expect(new URL(page.url()).pathname).toBe('/');
+
+          // An explicit earlier choice redirects and keeps the section hash.
+          await page.evaluate(() => localStorage.setItem('locale', 'en'));
+          // reload(): goto() to the same URL with a hash is a same-document
+          // navigation and would never re-run the head script.
+          await page.reload({ waitUntil: 'load' });
+          await page.waitForFunction(() => location.pathname === '/en/');
+          expect(new URL(page.url()).hash).toBe('#projects');
+
+          // /en/ never redirects, whatever is stored.
+          await page.evaluate(() => localStorage.setItem('locale', 'es'));
+          await page.goto(`${base}/en/`, { waitUntil: 'load' });
+          expect(new URL(page.url()).pathname).toBe('/en/');
+        } finally {
+          await page.close();
+        }
+      },
+      TEST_TIMEOUT,
+    );
+
+    it('keeps shipping the og image', async () => {
+      const stats = await stat(join(DIST, 'og.png'));
+      expect(stats.size).toBeGreaterThan(0);
+    });
+
+    it('renders the English page in the browser', async () => {
+      const page = await openSite(DESKTOP, '/en/');
+      expect(await page.evaluate(() => document.documentElement.lang)).toBe('en');
+      expect(await page.$$eval('[data-locale]', (nodes) => nodes.length)).toBe(0);
+      expect(await page.$eval('[data-scroll-root]', (el) => el.getBoundingClientRect().width)).toBeGreaterThan(0);
+
+      await page.keyboard.down('Control');
+      await page.keyboard.press('KeyK');
+      await page.keyboard.up('Control');
+      await page.waitForFunction(
+        () => (document.querySelector('[data-cmdk]') as HTMLElement)?.hidden === false,
+      );
+      const selected = await page.evaluate(
+        () => document.querySelector('[data-cmdk-item][aria-selected="true"]')?.textContent?.trim() ?? '',
+      );
+      expect(selected).toContain('About');
+      await page.close();
+    });
+  });
 });
 
 if (!hasBrowser) {

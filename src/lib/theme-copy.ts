@@ -7,14 +7,13 @@
  * real `--t-bg` and `--t-brand` values (see odd/tasks/omarchy-theme.tokens.json)
  * rather than invented, so the label never promises a colour the palette lacks.
  *
- * Both locales are authored here; the switcher renders each as a `[data-locale]`
- * span, so the existing i18n script in scripts/app.ts swaps them for free.
+ * Each description carries both locales; components select `[locale]` for the
+ * single page language they render.
  */
 
-export interface ThemeCopy {
-  es: string;
-  en: string;
-}
+import type { Locale } from './i18n';
+
+export type ThemeCopy = Record<Locale, string>;
 
 /** Short "background · accent" descriptor per palette name. */
 export const THEME_DESCRIPTIONS: Record<string, ThemeCopy> = {
@@ -47,12 +46,3 @@ export const MODE_LABELS: Record<'dark' | 'light', ThemeCopy> = {
   dark: { es: 'Oscuro', en: 'Dark' },
   light: { es: 'Claro', en: 'Light' },
 };
-
-/** Heading of the switcher panel. */
-export const SWITCHER_TITLE: ThemeCopy = { es: 'Paletas de tema', en: 'Theme palettes' };
-
-/** Accessible name and short prefix of the toggle itself. */
-export const SWITCHER_LABEL: ThemeCopy = { es: 'Tema', en: 'Theme' };
-
-/** Title attribute of the back-to-top control. */
-export const BACK_TO_TOP_LABEL: ThemeCopy = { es: 'Volver arriba', en: 'Back to top' };

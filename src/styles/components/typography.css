@@ -1,0 +1,28 @@
+/* ---------------------------------------------------------------------------
+ * Type components
+ * ------------------------------------------------------------------------- */
+
+/* Section taxonomy label: chapter number (01/02/…) above each deck h2, and
+ * the hero role. Positive tracking marks it as taxonomy against the
+ * negative-tracked display type. */
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--color-ink-subtle);
+}
+
+.section-eyebrow::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 1px;
+  background: var(--color-primary);
+}
+

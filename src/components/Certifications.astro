@@ -2,16 +2,16 @@
 import type { CollectionEntry } from 'astro:content';
 import type { Locale } from '../lib/i18n';
 import { tagHue } from '../lib/tags';
+import Icon from './Icon.astro';
 
 interface Props {
   locale: Locale;
   index: string;
   title: string;
   entries: CollectionEntry<'certifications'>[];
-  hidden?: boolean;
 }
 
-const { locale, index, title, entries, hidden } = Astro.props;
+const { index, title, entries } = Astro.props;
 
 // Ledger mark: issuer initials (or first two letters) for the mono chip.
 function issuerMark(issuer: string): string {
@@ -22,7 +22,7 @@ function issuerMark(issuer: string): string {
 ---
 
 {entries.length > 0 && (
-  <section data-locale={locale} class="py-12 lg:py-section" hidden={hidden || undefined}>
+  <section class="py-12 lg:py-section">
     <div class="px-6">
       <p class="section-eyebrow" data-reveal>{index}</p>
       <h2 class="mt-4 text-display-md text-ink" data-reveal>
@@ -53,18 +53,7 @@ function issuerMark(issuer: string): string {
                     aria-label={`${entry.data.title} — ${entry.data.issuer}`}
                     class="project-link"
                   >
-                    <svg
-                      class="h-3.5 w-3.5"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M7 17L17 7M9 7h8v8"></path>
-                    </svg>
+                    <Icon name="external" class="h-3.5 w-3.5" />
                   </a>
                 )}
               </div>

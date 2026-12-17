@@ -14,6 +14,16 @@ export const DEFAULT_LOCALE: Locale = 'es';
 
 export const LOCALE_STORAGE_KEY = 'locale';
 
+/** Root-relative route of each locale's statically built page. */
+export const LOCALE_PATHS: Record<Locale, string> = {
+  es: '/',
+  en: '/en/',
+};
+
+export function localePath(locale: Locale): string {
+  return LOCALE_PATHS[locale];
+}
+
 /**
  * Minimal subset of the Web Storage interface. Anything with these two methods
  * (e.g. `window.localStorage`, or a test double) satisfies the contract, which

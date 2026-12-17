@@ -1,18 +1,18 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
 import type { Locale } from '../lib/i18n';
+import { getUi } from '../i18n/ui';
 import { tagHue } from '../lib/tags';
 
 interface Props {
   locale: Locale;
   index: string;
   title: string;
-  presentLabel: string;
   entries: CollectionEntry<'experience'>[];
-  hidden?: boolean;
 }
 
-const { locale, index, title, presentLabel, entries, hidden } = Astro.props;
+const { locale, index, title, entries } = Astro.props;
+const ui = getUi(locale);
 
 const rendered = await Promise.all(
   entries.map(async (entry) => ({
@@ -22,12 +22,12 @@ const rendered = await Promise.all(
 );
 
 function period(start: string, end: string | undefined): string {
-  return end ? `${start} — ${end}` : `${start} — ${presentLabel}`;
+  return end ? `${start} — ${end}` : `${start} — ${ui.present}`;
 }
 ---
 
 {entries.length > 0 && (
-  <section data-locale={locale} class="py-12 lg:py-section" hidden={hidden || undefined}>
+  <section class="py-12 lg:py-section">
     <div class="px-6">
       <div class="max-w-2xl">
         <p class="section-eyebrow" data-reveal>{index}</p>

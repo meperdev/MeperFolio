@@ -1,0 +1,38 @@
+/* Inline links inside rendered markdown and small text links (footer). */
+.link-underline,
+.rich-text a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-hairline-tertiary);
+  text-underline-offset: 3px;
+  transition:
+    color 0.2s ease,
+    text-decoration-color 0.2s ease;
+}
+
+.link-underline:hover,
+.rich-text a:hover {
+  color: var(--color-primary-hover);
+  text-decoration-color: var(--color-primary-hover);
+}
+
+/* Minimal markdown chrome for rendered content entries. */
+.rich-text > p + p {
+  margin-top: 1rem;
+}
+
+.rich-text > ul {
+  margin-top: 0.75rem;
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+
+.rich-text li::marker {
+  color: var(--color-ink-subtle);
+}
+
+.rich-text strong {
+  font-weight: 500;
+  color: var(--color-ink);
+}
+

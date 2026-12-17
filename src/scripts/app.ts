@@ -8,6 +8,7 @@
 // Motion-heavy effects are gated behind prefers-reduced-motion; the modal,
 // language switching, and scrolling itself always work.
 import { THEMES, THEME_NAMES, THEME_STORAGE_KEY } from '../lib/themes';
+import { browserLocaleStorage, isLocale, persistLocale } from '../lib/i18n';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -31,7 +32,6 @@ function syncThemeChrome(name: string): void {
   const bg = getComputedStyle(document.documentElement).getPropertyValue('--t-bg').trim();
   if (meta && bg) meta.setAttribute('content', bg);
   const label = THEMES.find((theme) => theme.name === name)?.label ?? name;
-  // One span per locale: the i18n script decides which one is visible.
   for (const el of themeCurrents) el.textContent = label;
 }
 
@@ -130,6 +130,24 @@ if (themeOptions.length > 0) {
   // The inline head script already set data-theme; this only mirrors it into
   // the listbox and the meta tag without re-persisting it.
   setTheme(document.documentElement.dataset.theme ?? 'tokyo-night', false);
+}
+
+// --- Language switch link ----------------------------------------------------
+// Real link to the other locale's page: keep the current hash and persist the
+// visitor's choice so the root page redirect follows it.
+const localeStorage = browserLocaleStorage();
+for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-locale-toggle]')) {
+  const target = link.dataset.localeTarget ?? link.getAttribute('href') ?? '';
+  const next = link.dataset.localeNext;
+  const syncHref = (): void => {
+    link.setAttribute('href', `${target}${window.location.hash}`);
+  };
+  syncHref();
+  window.addEventListener('hashchange', syncHref);
+  link.addEventListener('click', () => {
+    if (isLocale(next)) persistLocale(localeStorage, next);
+    syncHref();
+  });
 }
 
 const deckSections = Array.from(document.querySelectorAll<HTMLElement>('[data-section]'));
@@ -357,11 +375,7 @@ if (cmdkRoot) {
     if (action === 'top') {
       animateScrollTo(0, 420);
     } else if (action === 'cv') {
-      // Open the CV preview of whichever locale copy is currently visible.
-      const openButton = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cv-open]')).find(
-        (button) => button.closest<HTMLElement>('[data-locale]')?.hidden === false,
-      );
-      openButton?.click();
+      document.querySelector<HTMLButtonElement>('[data-cv-open]')?.click();
     } else if (action === 'contact') {
       // Copy in-page on purpose. A `mailto:` here hands the click to the OS and
       // launches whatever the machine has registered for mail, which is not
@@ -382,7 +396,7 @@ if (cmdkRoot) {
         // the visitor with no feedback at all when the write neither resolves
         // nor rejects, which is what happens in a headless or permission-gated
         // context.
-        announce('copiado');
+        announce(item.dataset.cmdkCopied ?? '');
         navigator.clipboard.writeText(email).catch(() => announce(email));
       } else {
         announce(email);
@@ -509,10 +523,8 @@ document.addEventListener('keydown', (event: KeyboardEvent) => {
 });
 
 // --- Terminal typewriter: types a Python print once on load ----------------
-// Both locale copies stay in sync, so a language toggle always shows the
-// already-typed result.
-const typed = 'print("I love cats")';
 const termEls = Array.from(document.querySelectorAll<HTMLElement>('.terminal-text'));
+const typed = termEls[0]?.dataset.terminalText ?? '';
 if (termEls.length > 0) {
   if (reducedMotion) {
     termEls.forEach((el) => {
@@ -538,7 +550,6 @@ if (termEls.length > 0) {
 }
 
 // --- Project category tabs (Apps | Webs | Plugins) --------------------------
-// Synced across both locale copies so switching language keeps the active tab.
 const projectTabLists = Array.from(document.querySelectorAll<HTMLElement>('[data-project-tabs]'));
 const projectPanels = Array.from(document.querySelectorAll<HTMLElement>('[data-project-panel]'));
 
@@ -594,9 +605,8 @@ if (projectTabLists.length > 0) {
 
 // --- Project pagination ------------------------------------------------------
 // One static frame per section, pages swapped behind it. The scope is the pages
-// wrapper's own parent, not the document: both locales render a full set of
-// pages and their own arrows, so a document-wide query counted eight pages and
-// left the counter reading "01 / 04" while disabling the arrow two pages late.
+// wrapper's own parent, not the document, so each panel's arrows drive only its
+// own pages and counter.
 for (const group of document.querySelectorAll<HTMLElement>('[data-project-pages]')) {
   const pages = Array.from(group.querySelectorAll<HTMLElement>('[data-project-page]'));
   if (pages.length < 2) continue;
@@ -752,12 +762,8 @@ if (cardModal) {
 // --- CV preview modal ---
 for (const button of document.querySelectorAll<HTMLElement>('[data-cv-open]')) {
   button.addEventListener('click', () => {
-    const locale = button.closest('[data-locale]')?.getAttribute('data-locale');
-    const modal = document.querySelector<HTMLElement>(
-      `[data-cv-modal][data-cv-locale="${locale}"]`,
-    );
-    if (!modal) return;
-    modal.hidden = false;
+    const modal = document.querySelector<HTMLElement>('[data-cv-modal]');
+    if (modal) modal.hidden = false;
   });
 }
 

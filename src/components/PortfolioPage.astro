@@ -1,0 +1,477 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from './Hero.astro';
+import LanguageToggle from './LanguageToggle.astro';
+import SiteNav from './SiteNav.astro';
+import About from './About.astro';
+import Experience from './Experience.astro';
+import Projects from './Projects.astro';
+import Certifications from './Certifications.astro';
+import Icon from './Icon.astro';
+import { getUi } from '../i18n/ui';
+import { localePath, toggleLocale, type Locale } from '../lib/i18n';
+import { loadPageData } from '../lib/page-data';
+import { THEMES } from '../lib/themes';
+import { MODE_LABELS, THEME_DESCRIPTIONS } from '../lib/theme-copy';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const data = await loadPageData(locale);
+const ui = getUi(locale);
+const nextLocale = toggleLocale(locale);
+const nextHref = localePath(nextLocale);
+
+const {
+  site,
+  about,
+  experience,
+  projects,
+  plugins,
+  certifications,
+  navSections,
+  sectionIndex,
+  stars,
+  cvFile,
+  year,
+  hasAbout,
+  hasExperience,
+  hasProjects,
+  hasCertifications,
+} = data;
+
+const title = `${site.name} — ${site.role}`;
+const description = site.role;
+const currentThemeLabel = THEMES[0]?.label ?? '';
+---
+
+<Base locale={locale} title={title} description={description} redirectToEnglish={locale === 'es'}>
+  <!--
+    Split layout: the left column holds identity + nav and stays fixed; the
+    right column is a snap-scroll deck. On lg+ the page does not free-scroll
+    (h-screen + overflow-hidden), only the deck scrolls internally. Below lg the
+    two stack and the page scrolls naturally.
+
+    The grid row must be an explicit minmax(0,1fr) track: with an auto row the
+    lg:h-full children resolve against a circular height (content-sized), the
+    deck never overflows internally and main clips it to one viewport with no
+    scroll. minmax(0,1fr) gives a definite 100vh row so the deck really scrolls.
+
+    main deliberately does NOT clip its overflow: the deck extends its hit area
+    through the outer right gutter (see [data-scroll-root] in layout.css), and
+    clipping here would turn that extension into dead space again. The body's
+    lg:overflow-hidden keeps the page itself from scrolling.
+  -->
+  <main
+    class="relative mx-auto max-w-7xl lg:grid lg:h-screen lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-20"
+  >
+    <!--
+      One cluster for every page-level control: the palette trigger, the language
+      switch, back-to-top and the theme switcher. Fixed rather than absolute on
+      purpose - they sit outside the identity column, which clips its overflow,
+      and outside the deck, which scrolls internally - so the palette panel can
+      never be cut off no matter how tall it grows, and the controls stay
+      reachable while the page scrolls.
+
+      Below lg it is a column anchored to the bottom-right, inside the strip the
+      content leaves free: the controls sit in the gutter between the content's
+      own padding and the page scrollbar (4px off the edge on phones, 10px from
+      `sm` up) instead of over the cards, and the column grows upward in the same
+      order read top to bottom. lg restores the single row at the top-right,
+      where there is width to spare.
+    -->
+    <div
+      class="fixed bottom-14 right-1 z-30 flex flex-col items-end gap-2 sm:right-2.5 lg:bottom-auto lg:right-6 lg:top-6 lg:flex-row lg:items-center"
+    >
+      <button
+        type="button"
+        data-cmdk-open
+        aria-label={ui.commandPaletteShortcut}
+        title="Ctrl+K"
+        class="flex h-8 w-8 items-center justify-center border border-hairline bg-surface-1 text-ink-subtle transition-colors duration-200 hover:border-hairline-strong hover:text-ink lg:h-10 lg:w-10"
+      >
+        <Icon name="search" class="size-4" />
+      </button>
+
+      <LanguageToggle locale={locale} href={nextHref} next={nextLocale} class="h-8 lg:h-10" />
+
+      <a
+        href="#top"
+        data-scroll-top
+        aria-label={ui.backToTop}
+        class="flex h-8 w-8 items-center justify-center border border-hairline bg-surface-1 text-ink-subtle transition-colors duration-200 hover:border-hairline-strong hover:text-ink lg:h-10 lg:w-10"
+      >
+        <Icon name="arrowUp" class="h-4 w-4" />
+      </a>
+
+      <button
+        type="button"
+        data-theme-toggle
+        aria-expanded="false"
+        aria-controls="theme-menu"
+        aria-label={ui.theme}
+        class="flex h-8 w-8 items-center justify-center gap-2 border border-hairline bg-surface-1 text-ink-subtle transition-colors duration-200 hover:border-hairline-strong hover:text-ink lg:h-10 lg:w-auto lg:min-w-[13rem] lg:justify-start lg:px-3"
+      >
+        {/*
+          Below lg the cluster sits fixed over the bottom-right edge of the
+          reading column, aligned to the content gutter (24px) and lifted off
+          the viewport floor so it neither hugs the corner nor fights the last
+          line of text: there it stays icon-only and out of the way. lg keeps
+          the wide labelled control anchored to the top-right corner.
+        */}
+        <Icon name="theme" class="size-4 shrink-0 lg:hidden" />
+        <span class="hidden font-mono text-[10px] uppercase tracking-[0.14em] lg:inline">
+          {ui.theme}
+        </span>
+        <span data-theme-current class="hidden min-w-0 truncate text-ink lg:block">
+          {currentThemeLabel}
+        </span>
+        <Icon name="chevronDown" class="ml-auto hidden size-3.5 shrink-0 lg:block" />
+      </button>
+    </div>
+
+    <!-- Identity + nav column: content aligned to the top. Static by design on
+         lg+ (see .identity-col in layout.css): vh-driven clamps compress the
+         content on short viewports and overflow:hidden guarantees it never
+         scrolls internally. -->
+    <aside class="identity-col flex flex-col px-6 pb-4 pt-6 lg:h-full lg:min-h-0 lg:overflow-hidden lg:px-10 lg:py-10">
+      <div class="hero-wrap mt-2 lg:mt-0">
+        <Hero
+          locale={locale}
+          name={site.name}
+          role={site.role}
+          email={site.email}
+          linkedin={site.linkedin}
+          github={site.github}
+          cv={site.cv}
+        />
+      </div>
+
+      <SiteNav locale={locale} labels={site.nav} items={navSections} />
+    </aside>
+
+    <!-- Snap-scroll section deck (lg+). -->
+    <div
+      data-scroll-root
+      class="split-scroller px-6 pb-16 lg:h-full lg:overflow-y-auto lg:px-10 lg:pb-0"
+    >
+      {hasAbout && (
+        <div
+          id="about"
+          data-section
+          class="deck-section lg:flex lg:min-h-full lg:flex-col"
+        >
+          <About locale={locale} index={sectionIndex.about ?? '01'} entries={about} />
+        </div>
+      )}
+
+      {hasExperience && (
+        <div
+          id="experience"
+          data-section
+          class="deck-section lg:flex lg:flex-col"
+        >
+          <Experience
+            locale={locale}
+            index={sectionIndex.experience ?? '02'}
+            title={site.nav.experience}
+            entries={experience}
+          />
+        </div>
+      )}
+
+      {hasProjects && (
+        <div
+          id="projects"
+          data-section
+          class="deck-section lg:flex lg:flex-col"
+        >
+          <Projects
+            locale={locale}
+            index={sectionIndex.projects ?? '03'}
+            title={site.nav.projects}
+            apps={projects.apps}
+            webs={projects.webs}
+            mcps={projects.mcps}
+            herdrMods={projects.herdrMods}
+            plugins={plugins}
+            pluginsLabel={site.nav.plugins}
+            stars={stars}
+          />
+        </div>
+      )}
+
+      {hasCertifications && (
+        <div
+          id="certifications"
+          data-section
+          class="deck-section lg:flex lg:flex-col"
+        >
+          <Certifications
+            locale={locale}
+            index={sectionIndex.certifications ?? '04'}
+            title={site.nav.certifications}
+            entries={certifications}
+          />
+        </div>
+      )}
+
+      <!-- Colophon: closes the page; not a snap point, so it can never trap
+            the end of the deck. -->
+      <footer class="px-6">
+        <div class="flex items-center justify-between gap-4 border-t border-hairline py-6">
+          <p class="font-mono text-xs text-ink-subtle">
+            © {year} {site.name}
+          </p>
+          <button
+            type="button"
+            data-cmdk-open
+            class="inline-flex items-center gap-2 font-mono text-xs text-ink-subtle transition-colors duration-200 hover:text-primary"
+          >
+            <kbd class="border border-hairline bg-surface-1 px-1.5 py-0.5 text-[10px] text-ink-tertiary">Ctrl+K</kbd>
+            <span>{ui.commands}</span>
+          </button>
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  {site.cv && (
+    <div data-cv-modal class="cv-modal" hidden>
+      <div class="cv-modal-backdrop" data-cv-close></div>
+      <div class="cv-modal-panel">
+        <div class="cv-modal-titlebar">
+          <span>{cvFile}</span>
+          <button type="button" data-cv-close aria-label={ui.closeCvPreview} class="cv-modal-close">
+            <Icon name="xRound" class="h-3.5 w-3.5" />
+          </button>
+        </div>
+        <iframe
+          src={`${site.cv}#pagemode=none&navpanes=0&view=FitH`}
+          title={ui.cvTitle}
+          class="cv-modal-frame"
+          loading="lazy"
+        ></iframe>
+      </div>
+    </div>
+  )}
+
+  <!--
+    Palette panel. Top-level and `fixed` on purpose: the identity column clips
+    its overflow, which is what used to cut this list off. scripts/app.ts anchors
+    it under the toggle and re-anchors it on resize and on scroll.
+  -->
+  <div
+    id="theme-menu"
+    data-theme-menu
+    hidden
+    class="fixed z-[55] w-80 border border-hairline-strong bg-surface-1 shadow-elevation-hover"
+  >
+    <p class="border-b border-hairline px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary">
+      {ui.themePalettes}
+    </p>
+    <ul role="listbox" aria-label={ui.theme} class="max-h-[60vh] overflow-y-auto p-1.5">
+      {
+        THEMES.map((theme) => {
+          const copy = THEME_DESCRIPTIONS[theme.name]?.[locale] ?? '';
+          const mode = MODE_LABELS[theme.mode]?.[locale] ?? '';
+          return (
+            <li role="presentation">
+              <button
+                type="button"
+                role="option"
+                aria-selected="false"
+                data-theme-option={theme.name}
+                class="flex w-full items-center gap-3 px-2.5 py-2 text-left transition-colors duration-150 hover:bg-surface-2 aria-selected:bg-surface-2"
+              >
+                <span
+                  aria-hidden="true"
+                  class="size-3 shrink-0 rounded-full ring-1 ring-hairline-strong"
+                  style={`background:${theme.brand}`}
+                />
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate text-[13px] font-medium text-ink">{theme.label}</span>
+                  <span class="mt-0.5 block truncate text-[11px] text-ink-muted">{copy}</span>
+                </span>
+                <span class="shrink-0 font-mono text-[9px] uppercase tracking-[0.1em] text-ink-tertiary">
+                  {mode}
+                </span>
+                <Icon
+                  name="check"
+                  themeCheck
+                  class="size-3.5 shrink-0 text-primary transition-opacity duration-150"
+                />
+              </button>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+
+  <!--
+    Card detail modal. ONE instance serves every project and plugin card: each
+    card carries its payload in data attributes and scripts/app.ts fills this in,
+    so the page does not ship a modal per entry.
+  -->
+  <div class="card-modal" data-card-modal hidden>
+    <div class="card-modal-backdrop" data-card-modal-close></div>
+    <div
+      class="card-modal-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="card-modal-title"
+    >
+      <div class="card-modal-cover">
+        <img data-card-modal-img alt="" hidden />
+        <span
+          class="font-mono text-4xl tracking-[0.1em] text-ink-tertiary"
+          data-card-modal-monogram
+          aria-hidden="true"
+        >
+        </span>
+      </div>
+
+      <div class="card-modal-body">
+        <h3 id="card-modal-title" class="text-2xl text-ink" data-card-modal-title></h3>
+        <p class="mt-4 text-sm leading-relaxed text-ink-muted" data-card-modal-desc></p>
+        <ul class="mt-6 flex flex-wrap gap-1.5" data-card-modal-stack></ul>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3 border-t border-hairline pt-5">
+          <a
+            class="card-modal-action"
+            data-card-modal-repo
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+          >
+            <Icon name="githubCircle" class="size-3.5" />
+            GitHub
+          </a>
+          {/*
+            The plugin cards' redirect to the registry page where the plugin is
+            published. Filled from `data-card-marketplace`, so projects (which
+            have no marketplace page) simply never show it.
+          */}
+          <a
+            class="card-modal-action card-modal-action-ghost"
+            data-card-modal-marketplace
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+          >
+            <Icon name="marketplace" class="size-3.5" />
+            Marketplace
+          </a>
+          <span
+            class="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary"
+            data-card-modal-stars
+            hidden
+          >
+            <Icon name="star" class="size-3.5" />
+            <span data-card-modal-stars-count></span>
+          </span>
+          <a
+            class="card-modal-action card-modal-action-ghost"
+            data-card-modal-site
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+          >
+            {ui.viewSite}
+          </a>
+          <button
+            type="button"
+            class="card-modal-action card-modal-action-ghost ml-auto"
+            data-card-modal-close
+          >
+            {ui.close}
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="card-modal-x" data-card-modal-close aria-label={ui.close}>
+        <Icon name="xSquare" class="size-3.5" />
+      </button>
+    </div>
+  </div>
+
+  <div class="cmdk" data-cmdk hidden>
+    <div class="cmdk-backdrop" data-cmdk-close></div>
+    <div
+      class="cmdk-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-label={ui.commandPalette}
+      data-cmdk-panel
+      tabindex="-1"
+    >
+      <ul class="cmdk-list" data-cmdk-list role="listbox" aria-label={ui.commands}>
+        <li role="presentation">
+          <button type="button" class="cmdk-item" role="option" data-cmdk-item data-cmdk-goto="about">
+            <Icon name="home" />
+            <span class="flex-1 text-left">{site.nav.about}</span>
+            <span class="cmdk-num">01</span>
+          </button>
+        </li>
+        <li role="presentation">
+          <button type="button" class="cmdk-item" role="option" data-cmdk-item data-cmdk-goto="experience">
+            <Icon name="briefcase" />
+            <span class="flex-1 text-left">{site.nav.experience}</span>
+            <span class="cmdk-num">02</span>
+          </button>
+        </li>
+        <li role="presentation">
+          <button type="button" class="cmdk-item" role="option" data-cmdk-item data-cmdk-goto="projects">
+            <Icon name="folder" />
+            <span class="flex-1 text-left">{site.nav.projects}</span>
+            <span class="cmdk-num">03</span>
+          </button>
+        </li>
+        <li role="presentation">
+          <button type="button" class="cmdk-item" role="option" data-cmdk-item data-cmdk-goto="certifications">
+            <Icon name="award" />
+            <span class="flex-1 text-left">{site.nav.certifications}</span>
+            <span class="cmdk-num">04</span>
+          </button>
+        </li>
+        <li role="presentation">
+          <button
+            type="button"
+            class="cmdk-item"
+            role="option"
+            data-cmdk-item
+            data-cmdk-action="contact"
+            data-cmdk-email={site.email}
+            data-cmdk-copied={ui.copied}
+          >
+            <Icon name="mail" />
+            <span class="flex-1 text-left">{ui.copyEmail}</span>
+            <span class="cmdk-num" data-cmdk-contact-note></span>
+          </button>
+        </li>
+        {site.cv && (
+          <li role="presentation">
+            <button type="button" class="cmdk-item" role="option" data-cmdk-item data-cmdk-action="cv">
+              <Icon name="cvOutline" />
+              <span class="flex-1 text-left">{ui.viewCv}</span>
+            </button>
+          </li>
+        )}
+        <li role="presentation">
+          <button type="button" class="cmdk-item" role="option" data-cmdk-item data-cmdk-action="top">
+            <Icon name="arrowUp" />
+            <span class="flex-1 text-left">{ui.backToTop}</span>
+          </button>
+        </li>
+      </ul>
+      <div class="cmdk-footer" aria-hidden="true">
+        <span><kbd>↑↓</kbd> {ui.cmdkNavigate}</span>
+        <span><kbd>↵</kbd> {ui.cmdkOpen}</span>
+        <span><kbd>esc</kbd> {ui.cmdkClose}</span>
+      </div>
+    </div>
+  </div>
+</Base>

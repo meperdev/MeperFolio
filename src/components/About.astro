@@ -6,10 +6,9 @@ interface Props {
   locale: Locale;
   index: string;
   entries: CollectionEntry<'about'>[];
-  hidden?: boolean;
 }
 
-const { locale, index, entries, hidden } = Astro.props;
+const { index, entries } = Astro.props;
 
 const rendered = await Promise.all(
   entries.map(async (entry) => ({
@@ -20,7 +19,7 @@ const rendered = await Promise.all(
 ---
 
 {entries.length > 0 && (
-  <section data-locale={locale} class="py-12 lg:py-section" hidden={hidden || undefined}>
+  <section class="py-12 lg:py-section">
     <div class="px-6">
       {
         rendered.map(({ entry, Content }) => (

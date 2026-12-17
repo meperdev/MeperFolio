@@ -1,0 +1,38 @@
+/* Hero avatar: hairline ring that warms to lavender on hover. */
+.avatar {
+  border-radius: 9999px;
+  object-fit: cover;
+  outline: 1px solid var(--color-hairline-strong);
+  outline-offset: -1px;
+  transition:
+    transform 0.3s var(--ease-out-expo),
+    outline-color 0.3s ease;
+}
+
+.avatar:hover {
+  transform: scale(1.03);
+  outline-color: color-mix(in oklch, var(--color-primary) 50%, transparent);
+}
+
+/* Terminal prompt chip in the identity column. Mono stays scoped to this
+ * code/terminal context only. */
+.terminal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 26ch;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-1);
+  box-shadow: inset 0 1px 0 var(--color-hairline-inset);
+  padding: 8px 12px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-ink-subtle);
+}
+
+.terminal-chip .prompt {
+  color: var(--color-primary);
+}
+

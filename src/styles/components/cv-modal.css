@@ -1,0 +1,89 @@
+/* ---------------------------------------------------------------------------
+ * CV preview modal — floating panel with a lavender frame and a titlebar
+ * ------------------------------------------------------------------------- */
+.cv-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.cv-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--color-scrim);
+  animation: cv-fade 0.2s ease-out;
+}
+
+.cv-modal-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(920px, 100%);
+  height: min(85vh, 100%);
+  overflow: hidden;
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-elevation-hover);
+  animation: cv-pop 0.22s var(--ease-out-expo);
+}
+
+.cv-modal-titlebar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px 6px 14px;
+  background: var(--color-surface-2);
+  border-bottom: 1px solid var(--color-hairline);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-ink-subtle);
+}
+
+.cv-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  padding: 5px;
+  color: var(--color-ink-subtle);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.cv-modal-close:hover {
+  background: var(--color-surface-3);
+  color: var(--color-ink);
+}
+
+.cv-modal-frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #ffffff;
+}
+
+@keyframes cv-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes cv-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+

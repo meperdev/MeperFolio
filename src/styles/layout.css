@@ -1,0 +1,267 @@
+/* ---------------------------------------------------------------------------
+ * Scroll reveal choreography (driven by src/scripts/app.ts)
+ * ------------------------------------------------------------------------- */
+
+/*
+ * One reveal engine for the whole page: an IntersectionObserver in app.ts adds
+ * `.is-visible` per element as it enters view, assigning batch staggers via
+ * --reveal-delay. Hidden initial states are gated behind html.js (added
+ * pre-paint by Base.astro), so without JS everything renders visible.
+ * Once revealed, an element STAYS revealed: free scrolling never shows
+ * semi-faded ghost content between sections.
+ *
+ * Perf: only opacity + transform animate (both compositor-friendly). No
+ * per-element filter/blur here — blurring a dozen nodes at once while the
+ * deck scrolls is what made section changes feel stuck. will-change is
+ * intentionally omitted: promoting every reveal node to its own layer costs
+ * more than it saves.
+ */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.32s var(--ease-out-expo),
+    transform 0.32s var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Deck sections vertically center their content; tone down the components'
+   generous py-section so centered content stays comfortably within the viewport.
+   `safe center` falls back to start-aligned when a section is taller than the
+   viewport, so its top is never clipped by flex centering.
+
+   Every band after the first opens with a hairline rule. This is omarchy's
+   sectioning primitive: a border delimits the band instead of a shadow or a
+   background wash (DESIGN-omarchy.md Layout). */
+.deck-section + .deck-section {
+  border-top: 1px solid var(--color-hairline);
+}
+
+/* Project category tabs (Apps | Webs | Plugins). Sharp 0px geometry, hairline
+   base rule and primary bottom underline on the active tab. */
+.project-tab {
+  position: relative;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--color-ink-subtle);
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.project-tab:hover {
+  color: var(--color-ink);
+  background: var(--color-surface-1);
+}
+
+.project-tab[aria-selected='true'] {
+  color: var(--color-ink);
+  border-bottom-color: var(--color-primary);
+  background: var(--color-surface-1);
+}
+
+.project-tab-count {
+  font-size: 10px;
+  color: var(--color-ink-tertiary);
+}
+
+.project-tab[aria-selected='true'] .project-tab-count {
+  color: var(--color-primary);
+}
+
+/* Paged project frame. Every page sits in the same grid cell, so the container
+   is always as tall as the fullest page and the section never jumps when the
+   visitor pages through it. Inactive pages are hidden by visibility, not
+   `display: none`: out of layout they would stop contributing that height. */
+.project-page {
+  transition: opacity 300ms var(--ease-out-expo);
+}
+
+.project-page[data-active='false'] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Cover field for cards with no screenshot, as in the plugin registry: a plain
+   grid drawn from the hairline token, so it follows every palette. */
+.theme-grid {
+  background-image:
+    linear-gradient(to right, var(--color-hairline) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-hairline) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-page {
+    transition: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .deck-section {
+    justify-content: safe center;
+  }
+
+  .deck-section > section {
+    width: 100%;
+    padding-block: clamp(2.5rem, 6vh, 4rem);
+  }
+
+  /* The deck is the only scroller on lg+, but the split keeps its content
+     inside the centered max-w-7xl grid: past that edge the pointer sat on
+     plain body and the wheel did nothing. Extend the scroller's box through
+     the outer right gutter, up to the viewport edge, and give the same width
+     back as padding so every section keeps its exact position and measure.
+     main must not clip (see index.astro); the body still clips at 100vw. */
+  [data-scroll-root] {
+    --deck-gutter: max(0px, calc((100vw - 80rem) / 2));
+    margin-right: calc(var(--deck-gutter) * -1);
+    padding-right: calc(2.5rem + var(--deck-gutter));
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Vertical section nav (left split): rail + sliding indicator + chapter index
+ * ------------------------------------------------------------------------- */
+.split-nav {
+  position: relative;
+}
+
+.split-nav [data-nav-item].is-active a {
+  color: var(--color-primary);
+}
+
+.nav-index {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-tertiary);
+  transition: color 0.2s ease;
+}
+
+.split-nav a:hover .nav-index {
+  color: var(--color-ink-subtle);
+}
+
+.split-nav [data-nav-item].is-active .nav-index {
+  color: var(--color-primary);
+}
+
+@media (min-width: 1024px) {
+  .split-nav {
+    padding-left: 1.5rem;
+  }
+
+  .split-nav a {
+    transition:
+      color 0.2s ease,
+      transform 0.25s var(--ease-out-expo);
+  }
+
+  .split-nav a:hover {
+    transform: translateX(3px);
+  }
+
+  /* Static rail the indicator slides along. */
+  .split-nav::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 0;
+    width: 1px;
+    background: var(--color-hairline);
+  }
+
+  .split-nav-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2px;
+    background: var(--color-primary);
+    box-shadow: 0 0 0 1px color-mix(in oklch, var(--color-primary) 40%, transparent);
+    opacity: 0;
+    transition:
+      transform 350ms var(--ease-out-expo),
+      opacity 200ms ease;
+    will-change: transform;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Identity column (left split): ALWAYS static on lg+. Vertical rhythm is
+ * driven by viewport-height clamps so the content compresses on short screens
+ * instead of overflowing; overflow:hidden is the hard guarantee it never
+ * scrolls. Below lg these overrides don't apply and the page scrolls normally.
+ * ------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  .identity-col {
+    overflow: hidden;
+    /* Vertically center the identity stack in the column (`safe` keeps the
+       top reachable when content is taller than a short viewport). */
+    justify-content: safe center;
+  }
+
+  /* Left-aligned on desktop so the avatar shares the text & nav axis. */
+  .hero-avatar {
+    width: clamp(112px, 18vh, 176px);
+    height: clamp(112px, 18vh, 176px);
+  }
+
+  .identity-name {
+    font-size: clamp(2.4rem, 7.2vh, 4.75rem);
+  }
+
+  .hero-stack > * + * {
+    margin-top: clamp(12px, 2.2vh, 24px);
+  }
+
+  .hero-wrap {
+    margin-top: 0;
+  }
+
+  .identity-col .split-nav {
+    margin-top: clamp(18px, 3vh, 36px);
+  }
+
+  .identity-col .split-nav a {
+    padding-block: clamp(6px, 1.1vh, 10px);
+  }
+}
+
+/* Short-viewports tier: compress further so everything fits without scroll. */
+@media (min-width: 1024px) and (max-height: 760px) {
+  .hero-avatar {
+    width: clamp(96px, 15vh, 140px);
+    height: clamp(96px, 15vh, 140px);
+  }
+
+  .identity-name {
+    font-size: clamp(2.1rem, 6.4vh, 3.75rem);
+  }
+
+  .hero-stack > * + * {
+    margin-top: clamp(10px, 1.8vh, 18px);
+  }
+
+  .hero-wrap {
+    margin-top: 0;
+  }
+
+  .identity-col .split-nav {
+    margin-top: clamp(14px, 2.5vh, 30px);
+  }
+
+  .identity-col .split-nav a {
+    padding-block: 5px;
+  }
+}
+

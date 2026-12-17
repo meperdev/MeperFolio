@@ -1,5 +1,6 @@
 ---
 import type { Locale } from '../lib/i18n';
+import { getUi } from '../i18n/ui';
 
 export interface NavLabels {
   about: string;
@@ -14,11 +15,13 @@ export interface NavSectionItem {
 }
 
 interface Props {
-  nav: Record<Locale, NavLabels>;
+  locale: Locale;
+  labels: NavLabels;
   items: NavSectionItem[];
 }
 
-const { nav, items } = Astro.props;
+const { locale, labels, items } = Astro.props;
+const ui = getUi(locale);
 ---
 
 <!--
@@ -27,7 +30,7 @@ const { nav, items } = Astro.props;
   list with an animated indicator rail on lg+. src/scripts/app.ts drives the
   indicator position, the active state, and the smooth scroll-on-click.
 -->
-<nav data-split-nav class="split-nav mt-7 lg:mt-14" aria-label="Primary">
+<nav data-split-nav class="split-nav mt-7 lg:mt-14" aria-label={ui.navPrimary}>
   {/*
     Below lg this row is horizontal, and it is centred to match the hero, which is
     centred too. The scroller and the centring need separate elements: a centred flex
@@ -47,10 +50,7 @@ const { nav, items } = Astro.props;
             class="flex items-baseline gap-2.5 whitespace-nowrap py-2 text-xs font-medium tracking-[0.2px] text-ink-subtle transition-colors duration-200 hover:text-ink sm:gap-3 sm:text-sm lg:py-2.5"
           >
             <span class="nav-index hidden sm:inline" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-            <span>
-              <span data-locale="es">{nav.es[key]}</span>
-              <span data-locale="en" hidden>{nav.en[key]}</span>
-            </span>
+            <span>{labels[key]}</span>
           </a>
         </li>
       ))

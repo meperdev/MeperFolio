@@ -1,7 +1,9 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Plugins from './Plugins.astro';
+import Icon from './Icon.astro';
 import type { Locale } from '../lib/i18n';
+import { getUi } from '../i18n/ui';
 import { tagHue } from '../lib/tags';
 
 interface Props {
@@ -14,13 +16,13 @@ interface Props {
   herdrMods: CollectionEntry<'projects'>[];
   plugins: CollectionEntry<'plugins'>[];
   pluginsLabel: string;
-  hidden?: boolean;
   /** Build-time GitHub star counts keyed by repo URL; absent when unavailable. */
   stars?: Record<string, number>;
 }
 
-const { locale, index, title, apps, webs, mcps, herdrMods, plugins, pluginsLabel, hidden, stars } =
+const { locale, index, title, apps, webs, mcps, herdrMods, plugins, pluginsLabel, stars } =
   Astro.props;
+const ui = getUi(locale);
 
 /** Four per page, as requested, behind one static frame. */
 const PER_PAGE = 4;
@@ -42,40 +44,24 @@ const initials = (value: string) =>
     .join('')
     .toUpperCase();
 
-const t =
-  locale === 'es'
-    ? {
-        prev: 'Proyectos anteriores',
-        next: 'Proyectos siguientes',
-        open: 'Ver detalle de',
-        apps: 'Apps',
-        webs: 'Webs',
-        mcps: 'MCP',
-        herdrMods: 'Herdr mods',
-      }
-    : {
-        prev: 'Previous projects',
-        next: 'Next projects',
-        open: 'View details for',
-        apps: 'Apps',
-        webs: 'Webs',
-        mcps: 'MCP',
-        herdrMods: 'Herdr mods',
-      };
-
 const cardGroups = [
-  { key: 'apps' as const, label: t.apps, entries: apps, pages: paginate(apps) },
-  { key: 'webs' as const, label: t.webs, entries: webs, pages: paginate(webs) },
-  { key: 'mcps' as const, label: t.mcps, entries: mcps, pages: paginate(mcps) },
-  { key: 'herdr-mods' as const, label: t.herdrMods, entries: herdrMods, pages: paginate(herdrMods) },
+  { key: 'apps' as const, label: ui.categoryApps, entries: apps, pages: paginate(apps) },
+  { key: 'webs' as const, label: ui.categoryWebs, entries: webs, pages: paginate(webs) },
+  { key: 'mcps' as const, label: ui.categoryMcps, entries: mcps, pages: paginate(mcps) },
+  {
+    key: 'herdr-mods' as const,
+    label: ui.categoryHerdrMods,
+    entries: herdrMods,
+    pages: paginate(herdrMods),
+  },
 ];
 
 const tabs = [
-  { key: 'apps' as const, label: t.apps, count: apps.length },
-  { key: 'webs' as const, label: t.webs, count: webs.length },
+  { key: 'apps' as const, label: ui.categoryApps, count: apps.length },
+  { key: 'webs' as const, label: ui.categoryWebs, count: webs.length },
   { key: 'plugins' as const, label: pluginsLabel, count: plugins.length },
-  { key: 'mcps' as const, label: t.mcps, count: mcps.length },
-  { key: 'herdr-mods' as const, label: t.herdrMods, count: herdrMods.length },
+  { key: 'mcps' as const, label: ui.categoryMcps, count: mcps.length },
+  { key: 'herdr-mods' as const, label: ui.categoryHerdrMods, count: herdrMods.length },
 ].filter((tab) => tab.count > 0);
 
 const defaultTab = tabs[0]?.key ?? 'apps';
@@ -83,7 +69,7 @@ const defaultTab = tabs[0]?.key ?? 'apps';
 
 {
   tabs.length > 0 && (
-    <section data-locale={locale} class="py-12 lg:py-section" hidden={hidden || undefined}>
+    <section class="py-12 lg:py-section">
       <div class="px-6">
         <p class="section-eyebrow" data-reveal>
           {index}
@@ -137,12 +123,10 @@ const defaultTab = tabs[0]?.key ?? 'apps';
                     <button
                       type="button"
                       data-project-prev
-                      aria-label={t.prev}
+                      aria-label={ui.previousProjects}
                       class="flex size-10 items-center justify-center border border-hairline-strong bg-surface-1 text-ink transition-colors duration-200 hover:border-primary hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-40"
                     >
-                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="size-5">
-                        <path d="M14.5 18.25L8.25 12L14.5 5.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
-                      </svg>
+                      <Icon name="chevronLeft" class="size-5" />
                     </button>
 
                     <p
@@ -155,12 +139,10 @@ const defaultTab = tabs[0]?.key ?? 'apps';
                     <button
                       type="button"
                       data-project-next
-                      aria-label={t.next}
+                      aria-label={ui.nextProjects}
                       class="flex size-10 items-center justify-center border border-hairline-strong bg-surface-1 text-ink transition-colors duration-200 hover:border-primary hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-40"
                     >
-                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="size-5">
-                        <path d="M9.5 18.25L15.75 12L9.5 5.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
-                      </svg>
+                      <Icon name="chevronRight" class="size-5" />
                     </button>
                   </div>
                 )}
@@ -198,7 +180,7 @@ const defaultTab = tabs[0]?.key ?? 'apps';
                           data-card-monogram={initials(entry.data.title)}
                           data-card-repo={entry.data.repo ?? ''}
                           data-card-site={entry.data.url ?? ''}
-                          aria-label={`${t.open} ${entry.data.title}`}
+                          aria-label={`${ui.viewDetailsFor} ${entry.data.title}`}
                         >
                           {/*
                             The square icon, not the horizontal lockup. A lockup is a ~4:1

@@ -1,0 +1,166 @@
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
+
+  /* Omarchy palette contract (source: DESIGN-omarchy.md). Every colour role is
+     a runtime alias onto the generated --t-* tokens in themes.css, so switching
+     palettes is one [data-theme] attribute and no component names a raw colour.
+     omarchy ships two surface steps and two border steps; the old 3/4 surfaces
+     and the tertiary hairline collapse onto the second step on purpose. */
+  --color-canvas: var(--t-bg);
+  --color-canvas-deep: var(--t-bg-deep);
+  --color-surface-1: var(--t-surface);
+  --color-surface-2: var(--t-surface-2);
+  --color-surface-3: var(--t-surface-2);
+  --color-surface-4: var(--t-surface-2);
+  --color-hairline: var(--t-border-subtle);
+  --color-hairline-strong: var(--t-border-strong);
+  --color-hairline-tertiary: var(--t-border-strong);
+
+  --color-ink: var(--t-text);
+  --color-ink-muted: var(--t-text-secondary);
+  --color-ink-subtle: var(--t-text-muted);
+  --color-ink-tertiary: var(--t-text-muted);
+
+  --color-primary: var(--t-brand);
+  --color-primary-hover: color-mix(in oklch, var(--t-brand), white 14%);
+  --color-primary-focus: var(--t-brand);
+  --color-on-primary: var(--t-brand-ink);
+  --color-brand-soft: var(--t-brand-soft);
+  --color-selection: var(--t-selection);
+
+  /* Derived accents. The old build hard-coded Linear's lavender in ~30 places;
+     these express the same tints against --color-primary so the theme switcher
+     reaches every one of them. The per-tech --tag-accent / --card-accent /
+     --cred-accent system is separate and stays as it is. */
+  --color-accent-soft: color-mix(in oklch, var(--color-primary) 10%, transparent);
+  --color-accent-line: color-mix(in oklch, var(--color-primary) 40%, transparent);
+  --color-accent-line-strong: color-mix(in oklch, var(--color-primary) 62%, transparent);
+  --color-accent-glow: color-mix(in oklch, var(--color-primary) 20%, transparent);
+  --color-scrim: color-mix(in oklch, var(--color-canvas) 78%, transparent);
+  --color-ghost: color-mix(in oklch, var(--color-ink) 4%, transparent);
+  --color-hairline-inset: color-mix(in oklch, var(--color-ink) 2.5%, transparent);
+
+  /* Elevation is a 1px white-alpha ring (7% / 13%), never a blurred shadow. */
+  --shadow-elevation: var(--t-elevation);
+  --shadow-elevation-hover: var(--t-elevation-hover);
+
+  /* Omarchy zeroes the radius scale: cards, buttons, inputs and popovers are
+     hard-edged by design. Circles (avatars, the terminal-chip pill) use
+     Tailwind's rounded-full and are deliberately unaffected. */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+
+  /*
+   * Type scale (source: DESIGN.md typography canon). Display sizes bake in
+   * weight 600 and aggressive negative tracking; the eyebrow (applied via the
+   * .section-eyebrow component class, not a token) is the only positively
+   * tracked style. Never use weight 700+.
+   */
+  --text-display-xl: clamp(2.5rem, 1.3rem + 4.2vw, 5rem); /* 40 → 80 */
+  --text-display-xl--line-height: 1.05;
+  --text-display-xl--letter-spacing: -0.03em;
+  --text-display-xl--font-weight: 600;
+
+  --text-display-lg: clamp(2rem, 1.2rem + 2.8vw, 3.5rem); /* 32 → 56 */
+  --text-display-lg--line-height: 1.1;
+  --text-display-lg--letter-spacing: -0.032em;
+  --text-display-lg--font-weight: 600;
+
+  --text-display-md: clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem); /* 28 → 40 */
+  --text-display-md--line-height: 1.15;
+  --text-display-md--letter-spacing: -0.025em;
+  --text-display-md--font-weight: 600;
+
+  --text-headline: 1.75rem; /* 28 */
+  --text-headline--line-height: 1.2;
+  --text-headline--letter-spacing: -0.021em;
+  --text-headline--font-weight: 600;
+
+  --text-card-title: 1.375rem; /* 22 */
+  --text-card-title--line-height: 1.25;
+  --text-card-title--letter-spacing: -0.018em;
+  --text-card-title--font-weight: 500;
+
+  --text-subhead: 1.25rem; /* 20 */
+  --text-subhead--line-height: 1.4;
+  --text-subhead--letter-spacing: -0.01em;
+
+  --text-body-lg: 1.125rem; /* 18 */
+  --text-body-lg--line-height: 1.5;
+  --text-body-lg--letter-spacing: -0.006em;
+
+  --spacing-section: 96px;
+
+  /* Motion: out-expo for reveals and position changes. */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-canvas);
+    scroll-behavior: smooth;
+  }
+
+  /* Omarchy's voice is mono-first: headlines, labels and controls are the loud
+     channel and body copy is the quiet one. See DESIGN-omarchy.md Typography. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-mono);
+  }
+
+  /* Brand assets ship as dark and light lockups. The palette *kind* on <html>
+     picks one, so a light theme never renders a white wordmark on white. The
+     hidden one is display:none and therefore out of the accessibility tree. */
+  [data-mode='light'] .asset-dark {
+    display: none;
+  }
+
+  [data-mode='dark'] .asset-light {
+    display: none;
+  }
+
+  /* Switcher: the row carries the state in aria-selected, so the check and the
+     active background both follow the attribute instead of a JS-set class. */
+  [data-theme-option] [data-theme-check] {
+    opacity: 0;
+  }
+
+  [data-theme-option][aria-selected='true'] [data-theme-check] {
+    opacity: 1;
+  }
+
+  /* Hide scrollbars everywhere (page + internal deck scroller) while keeping
+     scroll functional. The deck is snap-driven so the visible bar adds nothing;
+     a hidden bar keeps the split layout clean. */
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--color-primary) 35%, transparent);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* Keep the `hidden` attribute winning over layout display utilities (e.g. `md:flex`). */
+  [hidden] {
+    display: none !important;
+  }
+}
