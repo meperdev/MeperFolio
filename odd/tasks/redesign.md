@@ -72,8 +72,8 @@ The parent reviews every worker diff against these specs; impeccable detector + 
 |----|-------|-------|--------|-------------------|
 | T1 | S11-S13 | inline (parent) | done | PRODUCT.md + this document |
 | T2 | S1, S2, S11, S13 | delegated (owner asked for a worker; context backstop) | done | 2fec844 — RED: ui.test missing module, 6 per-locale failures; GREEN 88/88; parent fix: no navigator.language redirect (L8) |
-| T3 | S3, S4, S4b, S8, S9, S10 | delegated (same worker, continued) | in progress | |
-| T4 | S5, S6, S7, S9, S10 | delegated (same worker, continued) | pending | |
+| T3 | S3, S4, S4b, S8, S9, S10 | delegated (same worker, continued) | done | 9ae8b10 — RED: contrast 9 ink-subtle + rose-pine on-primary; shell 5/6 failing; parent review sent 6 blockers (generated themes.css hand-edited, ragged column measure, About count, signature placement, double gutter, nav affordance) all fixed with tests; GREEN 102/102 |
+| T4 | S5, S6, S7, S9, S10 | delegated (same worker, continued) | in progress | |
 | T5 | S9-S13 | parent: detector + finish review + DESIGN.md | pending | |
 
 ## Log
@@ -85,4 +85,5 @@ L4 (2026-12-17, owner, structure approved): "SI, metele lo mas duro OPUS que exi
 L5: Baseline: `tests/visual.test.ts > keeps every project card the same size…` already fails on main (expects "Hogar", content says "MeperHome" since 8e223b8). Known base failure; T4 rewrites that test.
 L7: Impeccable craft floor bans eyebrows/kickers above headings and one-sided bars as state markers, and defaults against section numbers that carry no information. S3/S4 updated: no eyebrows, no 01–04 numbers, nav active state as row tint + brand count. Mono headlines stay: the Omarchy world is pinned by the owner (S1).
 L8: T2 review (parent): dropped the navigator.language redirect from S2 — Googlebot renders JS as en-US and would be bounced from `/` to `/en/`, de-indexing the Spanish page; only a stored explicit choice redirects now.
+L9: T4 decision (parent): tags become monochrome (ink-muted text, hairline border, mono 12px). The per-tech colour tags were the page's second..sixth chromatic accents, broke the one-accent rule of the Omarchy world and fell below AA on light palettes. Category is shown in a meta row AFTER the title, never as a label above it.
 L6: Owner WIP (LocalTrees + Herdr mod entries) committed on this branch as 5dd0907 before any redesign edit. `public/cv/*.pdf` show unrelated local modifications: left untouched, never staged.
