@@ -152,13 +152,15 @@ describe('structural invariants', () => {
     expect(index).not.toContain('#pagemode=thumbs');
   });
 
-  it('splits projects into Apps, Webs and Plugins tabs inside one deck section', () => {
+  it('splits projects into Apps, Webs, Plugins, MCP and Herdr mods tabs inside one deck section', () => {
     expect(projects).toContain('role="tablist"');
     expect(projects).toContain('role="tab"');
     expect(projects).toContain('role="tabpanel"');
     expect(projects).toContain('data-project-tabs');
     expect(projects).toContain('data-project-tab=');
     expect(projects).toContain('data-project-panel=');
+    expect(projects).toContain("key: 'mcps' as const");
+    expect(projects).toContain("key: 'herdr-mods' as const");
     expect(index).not.toContain('id="plugins"');
   });
 

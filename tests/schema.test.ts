@@ -65,12 +65,24 @@ describe('content schemas', () => {
     expect(result.data?.category).toBe('app');
   });
 
-  it('accepts web as a project category and rejects unknown categories', () => {
+  it('accepts web, mcp and herdr-mod project categories and rejects unknown categories', () => {
     const web = projectsSchema.safeParse({
       title: 'A y G Negocios Internacionales',
       description: 'Corporate website',
       category: 'web',
       stack: ['Next.js'],
+    });
+    const mcp = projectsSchema.safeParse({
+      title: 'LocalTrees',
+      description: 'Local hostname routing with an MCP server',
+      category: 'mcp',
+      stack: ['Go', 'MCP'],
+    });
+    const herdrMod = projectsSchema.safeParse({
+      title: 'LocalTrees for Herdr',
+      description: 'Native Herdr App mod for LocalTrees',
+      category: 'herdr-mod',
+      stack: ['Herdr App'],
     });
     const invalid = projectsSchema.safeParse({
       title: 'Invalid',
@@ -81,6 +93,10 @@ describe('content schemas', () => {
 
     expect(web.success).toBe(true);
     expect(web.data?.category).toBe('web');
+    expect(mcp.success).toBe(true);
+    expect(mcp.data?.category).toBe('mcp');
+    expect(herdrMod.success).toBe(true);
+    expect(herdrMod.data?.category).toBe('herdr-mod');
     expect(invalid.success).toBe(false);
   });
 

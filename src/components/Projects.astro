@@ -10,6 +10,8 @@ interface Props {
   title: string;
   apps: CollectionEntry<'projects'>[];
   webs: CollectionEntry<'projects'>[];
+  mcps: CollectionEntry<'projects'>[];
+  herdrMods: CollectionEntry<'projects'>[];
   plugins: CollectionEntry<'plugins'>[];
   pluginsLabel: string;
   hidden?: boolean;
@@ -17,7 +19,8 @@ interface Props {
   stars?: Record<string, number>;
 }
 
-const { locale, index, title, apps, webs, plugins, pluginsLabel, hidden, stars } = Astro.props;
+const { locale, index, title, apps, webs, mcps, herdrMods, plugins, pluginsLabel, hidden, stars } =
+  Astro.props;
 
 /** Four per page, as requested, behind one static frame. */
 const PER_PAGE = 4;
@@ -47,6 +50,8 @@ const t =
         open: 'Ver detalle de',
         apps: 'Apps',
         webs: 'Webs',
+        mcps: 'MCP',
+        herdrMods: 'Herdr mods',
       }
     : {
         prev: 'Previous projects',
@@ -54,17 +59,23 @@ const t =
         open: 'View details for',
         apps: 'Apps',
         webs: 'Webs',
+        mcps: 'MCP',
+        herdrMods: 'Herdr mods',
       };
 
 const cardGroups = [
   { key: 'apps' as const, label: t.apps, entries: apps, pages: paginate(apps) },
   { key: 'webs' as const, label: t.webs, entries: webs, pages: paginate(webs) },
+  { key: 'mcps' as const, label: t.mcps, entries: mcps, pages: paginate(mcps) },
+  { key: 'herdr-mods' as const, label: t.herdrMods, entries: herdrMods, pages: paginate(herdrMods) },
 ];
 
 const tabs = [
   { key: 'apps' as const, label: t.apps, count: apps.length },
   { key: 'webs' as const, label: t.webs, count: webs.length },
   { key: 'plugins' as const, label: pluginsLabel, count: plugins.length },
+  { key: 'mcps' as const, label: t.mcps, count: mcps.length },
+  { key: 'herdr-mods' as const, label: t.herdrMods, count: herdrMods.length },
 ].filter((tab) => tab.count > 0);
 
 const defaultTab = tabs[0]?.key ?? 'apps';

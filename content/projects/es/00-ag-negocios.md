@@ -8,5 +8,5 @@ stack:
   - PostgreSQL
   - TypeScript
 logo: ag-negocios
-url: https://ag-negocios.mepersoft.app/
+url: https://aygnegocios.mepersoft.app/
 ---

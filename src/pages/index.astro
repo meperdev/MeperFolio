@@ -93,10 +93,14 @@ const sortById = <T extends { id: string }>(entries: T[]): T[] =>
 
 const sortedProjectsEs = sortById(projectsEs);
 const sortedProjectsEn = sortById(projectsEn);
-const appsEs = sortedProjectsEs.filter((entry) => entry.data.category !== 'web');
+const appsEs = sortedProjectsEs.filter((entry) => entry.data.category === 'app');
 const websEs = sortedProjectsEs.filter((entry) => entry.data.category === 'web');
-const appsEn = sortedProjectsEn.filter((entry) => entry.data.category !== 'web');
+const mcpsEs = sortedProjectsEs.filter((entry) => entry.data.category === 'mcp');
+const herdrModsEs = sortedProjectsEs.filter((entry) => entry.data.category === 'herdr-mod');
+const appsEn = sortedProjectsEn.filter((entry) => entry.data.category === 'app');
 const websEn = sortedProjectsEn.filter((entry) => entry.data.category === 'web');
+const mcpsEn = sortedProjectsEn.filter((entry) => entry.data.category === 'mcp');
+const herdrModsEn = sortedProjectsEn.filter((entry) => entry.data.category === 'herdr-mod');
 const sortedPluginsEs = sortById(pluginsEs);
 const sortedPluginsEn = sortById(pluginsEn);
 
@@ -348,6 +352,8 @@ const cvFileEn = en.data.cv?.split('/').pop() ?? '';
               title={es.data.nav.projects}
               apps={appsEs}
               webs={websEs}
+              mcps={mcpsEs}
+              herdrMods={herdrModsEs}
               plugins={sortedPluginsEs}
               pluginsLabel={es.data.nav.plugins}
               stars={starsByRepo}
@@ -360,6 +366,8 @@ const cvFileEn = en.data.cv?.split('/').pop() ?? '';
               title={en.data.nav.projects}
               apps={appsEn}
               webs={websEn}
+              mcps={mcpsEn}
+              herdrMods={herdrModsEn}
               plugins={sortedPluginsEn}
               pluginsLabel={en.data.nav.plugins}
               stars={starsByRepo}
