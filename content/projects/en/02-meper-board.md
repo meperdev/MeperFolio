@@ -9,4 +9,11 @@ stack:
 logo: meperboard
 url: https://board.mepersoft.app
 repo: https://github.com/meperdev/MeperBoard
+gallery:
+  - src: /shots/meperboard/01-board.webp
+    caption: "Kanban board mirroring GitHub issues and PRs alongside offline local cards"
+  - src: /shots/meperboard/02-backlog.webp
+    caption: "Unified backlog filtered by item type, repository, and labels"
+  - src: /shots/meperboard/03-composer.webp
+    caption: "Offline local card composer with live Markdown preview"
 ---

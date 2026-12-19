@@ -251,14 +251,45 @@ const SECTION_ICONS = {
       aria-modal="true"
       aria-labelledby="card-modal-title"
     >
-      <div class="card-modal-cover">
+      <div class="card-modal-cover" data-card-modal-cover>
         <img data-card-modal-img alt="" hidden decoding="async" />
         <span
           class="font-mono text-4xl tracking-[0.1em] text-primary"
           data-card-modal-monogram
           aria-hidden="true"
         ></span>
+        <div
+          class="card-gallery-nav"
+          data-card-gallery-nav
+          role="group"
+          aria-label={ui.galleryRegion}
+          hidden
+        >
+          <button
+            type="button"
+            class="card-gallery-arrow"
+            data-card-gallery-prev
+            aria-label={ui.galleryPrev}
+          >
+            <Icon name="chevronLeft" class="size-5" />
+          </button>
+          <button
+            type="button"
+            class="card-gallery-arrow"
+            data-card-gallery-next
+            aria-label={ui.galleryNext}
+          >
+            <Icon name="chevronRight" class="size-5" />
+          </button>
+        </div>
       </div>
+
+      <div class="card-gallery-meta" data-card-gallery-meta hidden>
+        <p class="card-gallery-caption" data-card-gallery-caption></p>
+        <span class="card-gallery-counter" data-card-gallery-counter></span>
+      </div>
+
+      <div class="card-gallery-thumbs" data-card-gallery-thumbs role="tablist" aria-label={ui.galleryRegion} hidden></div>
 
       <div class="card-modal-body">
         <h3 id="card-modal-title" class="card-modal-title" data-card-modal-title></h3>
@@ -269,11 +300,13 @@ const SECTION_ICONS = {
           <a
             class="card-modal-action card-modal-action-primary"
             data-card-modal-site
+            data-label-site={ui.viewSite}
+            data-label-private={ui.openAppPrivate}
             target="_blank"
             rel="noopener noreferrer"
             hidden
           >
-            {ui.viewSite}
+            <span data-card-modal-site-label>{ui.viewSite}</span>
             <Icon name="external" class="size-3.5" />
           </a>
           <a

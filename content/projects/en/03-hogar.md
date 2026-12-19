@@ -11,4 +11,12 @@ stack:
 logo: hogar
 url: https://home.mepersoft.app/ingresar
 repo: https://github.com/meperdev/hogar-app
+authGated: true
+gallery:
+  - src: /shots/meperhome/01-overview.webp
+    caption: "Mobile-first PWA: monthly obligations, quick purchase, and pet pantry"
+  - src: /shots/meperhome/02-finances.webp
+    caption: "Quick purchase logging and monthly expense breakdown by category in COP"
+  - src: /shots/meperhome/03-balance-pets.webp
+    caption: "Partner balance with voluntary contributions and pet restock tracking"
 ---

@@ -11,4 +11,14 @@ stack:
 logo: meperpos
 url: https://pos.mepersoft.app
 repo: https://github.com/meperdev/MeperPOS
+authGated: true
+gallery:
+  - src: /shots/meperpos/01-pos.webp
+    caption: "POS checkout with active cart, discounts, and cash, card, or transfer payment"
+  - src: /shots/meperpos/02-inventory.webp
+    caption: "Multi-site inventory with COP pricing, promotions, and low-stock alerts"
+  - src: /shots/meperpos/03-reports.webp
+    caption: "Financial reports: sales, margins, cash breakdown, and payment mix"
+  - src: /shots/meperpos/04-sales.webp
+    caption: "Completed sales history filtered by site, period, and split payments"
 ---

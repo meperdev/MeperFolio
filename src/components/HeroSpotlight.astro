@@ -63,6 +63,8 @@ interface SpotlightEntry {
   repo: string;
   marketplace: string;
   stars: string;
+  authGated: boolean;
+  gallery: { src: string; caption: string }[];
 }
 
 const categoryLabelFor = (category: 'app' | 'web' | 'mcp' | 'herdr-mod'): string => {
@@ -100,6 +102,8 @@ const mapProject = (entry: CollectionEntry<'projects'>): SpotlightEntry => {
     repo: entry.data.repo ?? '',
     marketplace: '',
     stars: starVal,
+    authGated: Boolean(entry.data.authGated),
+    gallery: entry.data.gallery ?? [],
   };
 };
 
@@ -121,6 +125,8 @@ const mapPlugin = (entry: CollectionEntry<'plugins'>): SpotlightEntry => {
     repo: entry.data.repo,
     marketplace: entry.data.marketplace ?? '',
     stars: '',
+    authGated: false,
+    gallery: [],
   };
 };
 
@@ -152,6 +158,7 @@ for (const plug of plugins) addIfFound(mapPlugin(plug));
 
 const spotlightItems = preferredOrder.slice(0, 5);
 const initial = spotlightItems[0];
+const initialLeadWithShots = Boolean(initial?.authGated && initial.gallery.length > 0);
 const studioHref = hasStudio
   ? '#studio'
   : `mailto:${email}?subject=${encodeURIComponent(ui.projectSubject)}`;
@@ -304,7 +311,7 @@ const studioHref = hasStudio
                     rel="noopener noreferrer"
                     class="spotlight-btn spotlight-btn-primary"
                     data-spot-site
-                    hidden={!initial.site}
+                    hidden={!initial.site || initialLeadWithShots}
                   >
                     <span>{ui.viewSite}</span>
                     <Icon name="external" class="size-3.5" />
@@ -315,7 +322,7 @@ const studioHref = hasStudio
                     rel="noopener noreferrer"
                     class="spotlight-btn"
                     data-spot-repo
-                    hidden={!initial.repo || Boolean(initial.site)}
+                    hidden={!initial.repo || (Boolean(initial.site) && !initialLeadWithShots)}
                   >
                     <Icon name="githubCircle" class="size-3.5" />
                     <span>GitHub</span>
@@ -333,7 +340,7 @@ const studioHref = hasStudio
                   </a>
                   <button
                     type="button"
-                    class="spotlight-btn"
+                    class:list={['spotlight-btn', { 'spotlight-btn-primary': initialLeadWithShots }]}
                     data-spot-details
                     data-card-open
                     data-card-title={initial.title}
@@ -348,9 +355,13 @@ const studioHref = hasStudio
                     data-card-repo={initial.repo}
                     data-card-site={initial.site}
                     data-card-marketplace={initial.marketplace}
-                    aria-label={`${ui.viewDetailsFor} ${initial.title}`}
+                    data-card-auth-gated={initial.authGated ? 'true' : ''}
+                    data-card-gallery={initial.gallery.length ? JSON.stringify(initial.gallery) : ''}
+                    data-label-details={ui.viewDetails}
+                    data-label-screenshots={ui.viewScreenshots}
+                    aria-label={`${initialLeadWithShots ? ui.viewScreenshots : ui.viewDetailsFor} ${initial.title}`}
                   >
-                    {ui.viewDetails}
+                    {initialLeadWithShots ? ui.viewScreenshots : ui.viewDetails}
                   </button>
                 </div>
               </div>
@@ -384,7 +395,9 @@ const studioHref = hasStudio
                     data-spot-entry-repo={item.repo}
                     data-spot-entry-marketplace={item.marketplace}
                     data-spot-entry-stars={item.stars}
-                    data-spot-entry-details-label={`${ui.viewDetailsFor} ${item.title}`}
+                    data-spot-entry-auth-gated={item.authGated ? 'true' : ''}
+                    data-spot-entry-gallery={item.gallery.length ? JSON.stringify(item.gallery) : ''}
+                    data-spot-entry-details-label={`${item.authGated && item.gallery.length > 0 ? ui.viewScreenshots : ui.viewDetailsFor} ${item.title}`}
                   >
                     <span class="spotlight-segment-track">
                       <span class="spotlight-progress-fill"></span>
