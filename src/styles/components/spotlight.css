@@ -330,8 +330,9 @@
   animation: spotlight-progress-run var(--carousel-duration, 5500ms) linear forwards;
 }
 
-.spotlight-stage[data-autoplay='running']:hover .spotlight-segment[aria-pressed='true'] .spotlight-progress-fill,
-.spotlight-stage[data-autoplay='running']:focus-within .spotlight-segment[aria-pressed='true'] .spotlight-progress-fill {
+.spotlight-stage[data-autoplay='running'][data-pause-reason]
+  .spotlight-segment[aria-pressed='true']
+  .spotlight-progress-fill {
   animation-play-state: paused;
 }
 

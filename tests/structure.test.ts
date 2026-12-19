@@ -214,4 +214,16 @@ describe('appearance invariants', () => {
     expect(projectsCss).not.toMatch(/\.card-badge\s*\{[^}]*backdrop-filter/);
     expect(cardModalCss).not.toContain('backdrop-filter');
   });
+
+  it('isolates theme menu scroll, syncs carousel pause without :focus-within, and removes footer signature', () => {
+    const footer = portfolioPage.slice(
+      portfolioPage.indexOf('<footer class="site-footer">'),
+      portfolioPage.indexOf('</footer>'),
+    );
+    expect(footer).not.toContain('terminal-signature');
+    expect(layoutCss).toMatch(/\.theme-menu\s*\{[^}]*overscroll-behavior:\s*contain/);
+    expect(layoutCss).toMatch(/\.theme-menu-list\s*\{[^}]*overscroll-behavior:\s*contain/);
+    expect(spotlightCss).not.toContain(':focus-within');
+    expect(spotlightCss).toContain("data-pause-reason");
+  });
 });

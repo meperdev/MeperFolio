@@ -88,7 +88,28 @@ if (themeOptions.length > 0) {
   }
 
   window.addEventListener('resize', () => positionThemeMenu(activeThemeToggle));
-  window.addEventListener('scroll', () => positionThemeMenu(activeThemeToggle), { passive: true });
+  window.addEventListener(
+    'scroll',
+    (event) => {
+      if (event.target instanceof Node && themeMenu?.contains(event.target)) return;
+      positionThemeMenu(activeThemeToggle);
+    },
+    { passive: true },
+  );
+
+  const themeMenuList = themeMenu?.querySelector<HTMLElement>('.theme-menu-list') ?? null;
+  themeMenu?.addEventListener(
+    'wheel',
+    (event: WheelEvent) => {
+      if (!themeMenuList) return;
+      const target = event.target as Node | null;
+      if (!target || !themeMenuList.contains(target)) {
+        themeMenuList.scrollTop += event.deltaY;
+        event.preventDefault();
+      }
+    },
+    { passive: false },
+  );
 
   for (const option of themeOptions) {
     option.addEventListener('click', () => {
@@ -377,20 +398,21 @@ if (spotlightStage) {
   const AUTOPLAY_MS = 5500;
   let currentIndex = 0;
   let userPaused = prefersReducedMotion();
-  let hoveredOrFocused = false;
-  let autoplayTimer: number | null = null;
+  let isHovered = false;
+  let isKeyboardFocused = false;
   let swapTimer: number | null = null;
 
   spotlightStage.style.setProperty('--carousel-duration', `${AUTOPLAY_MS}ms`);
 
   const syncAutoplayState = (): void => {
-    if (autoplayTimer !== null) {
-      window.clearInterval(autoplayTimer);
-      autoplayTimer = null;
-    }
     const shouldRun =
       !userPaused && !prefersReducedMotion() && !document.hidden && slideButtons.length > 1;
     spotlightStage.dataset.autoplay = shouldRun ? 'running' : 'paused';
+    if (isHovered || isKeyboardFocused) {
+      spotlightStage.dataset.pauseReason = 'hover';
+    } else {
+      delete spotlightStage.dataset.pauseReason;
+    }
     if (pauseBtn) {
       pauseBtn.setAttribute('aria-pressed', String(userPaused));
       pauseBtn.setAttribute(
@@ -401,11 +423,6 @@ if (spotlightStage) {
       const playIcon = pauseBtn.querySelector<HTMLElement>('.icon-play-state');
       if (pauseIcon) pauseIcon.hidden = userPaused;
       if (playIcon) playIcon.hidden = !userPaused;
-    }
-    if (shouldRun && !hoveredOrFocused) {
-      autoplayTimer = window.setInterval(() => {
-        showSlide(currentIndex + 1, 'next', false);
-      }, AUTOPLAY_MS);
     }
   };
 
@@ -418,11 +435,7 @@ if (spotlightStage) {
     fill.style.animation = '';
   };
 
-  const showSlide = (
-    rawIndex: number,
-    direction: 'next' | 'prev' = 'next',
-    resetTimer = true,
-  ): void => {
+  const showSlide = (rawIndex: number, direction: 'next' | 'prev' = 'next'): void => {
     if (slideButtons.length === 0) return;
     const total = slideButtons.length;
     const targetIndex = ((rawIndex % total) + total) % total;
@@ -526,50 +539,75 @@ if (spotlightStage) {
     }
 
     restartProgressBar();
-    if (resetTimer) syncAutoplayState();
+    syncAutoplayState();
   };
 
-  prevBtn?.addEventListener('click', () => showSlide(currentIndex - 1, 'prev', true));
-  nextBtn?.addEventListener('click', () => showSlide(currentIndex + 1, 'next', true));
-  pauseBtn?.addEventListener('click', () => {
+  prevBtn?.addEventListener('click', (event) => {
+    showSlide(currentIndex - 1, 'prev');
+    if (event.detail > 0) prevBtn.blur();
+  });
+  nextBtn?.addEventListener('click', (event) => {
+    showSlide(currentIndex + 1, 'next');
+    if (event.detail > 0) nextBtn.blur();
+  });
+  pauseBtn?.addEventListener('click', (event) => {
     userPaused = !userPaused;
     syncAutoplayState();
+    if (event.detail > 0) pauseBtn.blur();
   });
 
   slideButtons.forEach((button, idx) => {
-    button.addEventListener('click', () => {
-      if (idx === currentIndex) return;
-      showSlide(idx, idx > currentIndex ? 'next' : 'prev', true);
+    button.addEventListener('click', (event) => {
+      if (idx !== currentIndex) {
+        showSlide(idx, idx > currentIndex ? 'next' : 'prev');
+      }
+      if (event.detail > 0) button.blur();
     });
+  });
+
+  spotlightStage.addEventListener('animationend', (event: AnimationEvent) => {
+    if (event.animationName !== 'spotlight-progress-run') return;
+    if (spotlightStage.dataset.autoplay !== 'running') return;
+    if (spotlightStage.dataset.pauseReason) return;
+    const activeFill = slideButtons[currentIndex]?.querySelector<HTMLElement>(
+      '.spotlight-progress-fill',
+    );
+    if (event.target !== activeFill) return;
+    showSlide(currentIndex + 1, 'next');
   });
 
   spotlightStage.addEventListener('keydown', (event: KeyboardEvent) => {
     if (event.key === 'ArrowRight') {
       event.preventDefault();
-      showSlide(currentIndex + 1, 'next', true);
+      showSlide(currentIndex + 1, 'next');
     } else if (event.key === 'ArrowLeft') {
       event.preventDefault();
-      showSlide(currentIndex - 1, 'prev', true);
+      showSlide(currentIndex - 1, 'prev');
     }
   });
 
-  // Pause autoplay cleanly while hovering, focusing inside, or tab hidden.
+  // Pause autoplay cleanly while hovering, keyboard-focusing inside, or tab hidden.
   spotlightStage.addEventListener('pointerenter', () => {
-    hoveredOrFocused = true;
+    isHovered = true;
     syncAutoplayState();
   });
   spotlightStage.addEventListener('pointerleave', () => {
-    hoveredOrFocused = spotlightStage.contains(document.activeElement);
+    isHovered = false;
     syncAutoplayState();
   });
-  spotlightStage.addEventListener('focusin', () => {
-    hoveredOrFocused = true;
+  spotlightStage.addEventListener('pointerdown', () => {
+    isKeyboardFocused = false;
+    syncAutoplayState();
+  });
+  spotlightStage.addEventListener('focusin', (event) => {
+    const target = event.target as Element | null;
+    isKeyboardFocused = Boolean(target?.matches(':focus-visible'));
     syncAutoplayState();
   });
   spotlightStage.addEventListener('focusout', (event) => {
     const next = event.relatedTarget as Node | null;
     if (!next || !spotlightStage.contains(next)) {
-      hoveredOrFocused = false;
+      isKeyboardFocused = false;
       syncAutoplayState();
     }
   });
@@ -592,7 +630,7 @@ if (spotlightStage) {
       const dx = endX - touchStartX;
       touchStartX = null;
       if (Math.abs(dx) < 40) return;
-      showSlide(currentIndex + (dx < 0 ? 1 : -1), dx < 0 ? 'next' : 'prev', true);
+      showSlide(currentIndex + (dx < 0 ? 1 : -1), dx < 0 ? 'next' : 'prev');
     },
     { passive: true },
   );
