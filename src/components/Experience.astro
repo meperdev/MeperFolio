@@ -1,18 +1,17 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
 import type { Locale } from '../lib/i18n';
-import { tagHue } from '../lib/tags';
+import { getUi } from '../i18n/ui';
+import { formatMonth } from '../lib/dates';
 
 interface Props {
   locale: Locale;
-  index: string;
   title: string;
-  presentLabel: string;
   entries: CollectionEntry<'experience'>[];
-  hidden?: boolean;
 }
 
-const { locale, index, title, presentLabel, entries, hidden } = Astro.props;
+const { locale, title, entries } = Astro.props;
+const ui = getUi(locale);
 
 const rendered = await Promise.all(
   entries.map(async (entry) => ({
@@ -22,49 +21,69 @@ const rendered = await Promise.all(
 );
 
 function period(start: string, end: string | undefined): string {
-  return end ? `${start} — ${end}` : `${start} — ${presentLabel}`;
+  const from = formatMonth(start, locale);
+  const to = end ? formatMonth(end, locale) : ui.present;
+  return `${from} — ${to}`;
 }
 ---
 
 {entries.length > 0 && (
-  <section data-locale={locale} class="py-12 lg:py-section" hidden={hidden || undefined}>
-    <div class="px-6">
-      <div class="max-w-2xl">
-        <p class="section-eyebrow" data-reveal>{index}</p>
-        <h2 class="mt-4 text-display-md text-ink" data-reveal>
+  <section class="section-band">
+    <div class="section-content">
+      <div class="experience-wrap">
+        <h2 class="section-title text-display-md text-ink" data-reveal>
           {title}
         </h2>
-        <ol class="mt-8">
-          {
-            rendered.map(({ entry, Content }) => (
-              <li class="group flex gap-6" data-reveal>
+
+        {entries.length > 1 ? (
+          <ol class="experience-timeline">
+            {rendered.map(({ entry, Content }) => (
+              <li class="experience-timeline-item group flex gap-6" data-reveal>
                 <div class="flex flex-col items-center">
-                  <span class="timeline-dot mt-2 h-2 w-2 shrink-0 rounded-full bg-primary"></span>
+                  <span class="timeline-dot mt-2.5 h-2.5 w-2.5 shrink-0 rounded-full bg-primary"></span>
                   <span class="timeline-line w-px flex-1"></span>
                 </div>
-                <div class="pb-10 group-last:pb-3">
-                  <h3 class="text-card-title text-ink">
-                    {entry.data.role}
-                  </h3>
-                  <p class="mt-1.5 text-sm font-medium text-ink-muted">{entry.data.company}</p>
-                  <p class="mt-1 font-mono text-xs tracking-[0.04em] tabular-nums text-ink-subtle">
-                    {period(entry.data.start, entry.data.end)}
-                  </p>
-                  <div class="rich-text mt-4 text-ink-muted">
+                <article class="experience-card mt-0 mb-6 flex-1 group-last:mb-0">
+                  <div class="experience-head">
+                    <div class="experience-heading">
+                      <h3 class="experience-role">{entry.data.role}</h3>
+                      <span class="experience-company">{entry.data.company}</span>
+                    </div>
+                    <span class="experience-dates">{period(entry.data.start, entry.data.end)}</span>
+                  </div>
+                  <div class="experience-bullets rich-text">
                     <Content />
                   </div>
-                  <ul class="mt-5 flex flex-wrap gap-2">
+                  <ul class="experience-tags">
                     {entry.data.tags.map((tag) => (
-                      <li class="tag" style={`--tag-accent: ${tagHue(tag)}`}>
-                        {tag}
-                      </li>
+                      <li class="tag">{tag}</li>
                     ))}
                   </ul>
-                </div>
+                </article>
               </li>
-            ))
-          }
-        </ol>
+            ))}
+          </ol>
+        ) : (
+          rendered.map(({ entry, Content }) => (
+            <article class="experience-card" data-experience-entry data-reveal>
+              <div class="experience-head">
+                <div class="experience-heading">
+                  <h3 class="experience-role">{entry.data.role}</h3>
+                  <span class="experience-company">{entry.data.company}</span>
+                </div>
+                <span class="experience-dates">{period(entry.data.start, entry.data.end)}</span>
+              </div>
+              <div class="experience-bullets rich-text">
+                <Content />
+              </div>
+              <ul class="experience-tags">
+                {entry.data.tags.map((tag) => (
+                  <li class="tag">{tag}</li>
+                ))}
+              </ul>
+            </article>
+          ))
+        )}
       </div>
     </div>
   </section>

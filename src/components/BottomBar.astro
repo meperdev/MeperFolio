@@ -1,0 +1,41 @@
+---
+import type { Locale } from '../lib/i18n';
+import { getUi } from '../i18n/ui';
+import Icon from './Icon.astro';
+import LanguageToggle from './LanguageToggle.astro';
+
+interface Props {
+  locale: Locale;
+  nextHref: string;
+  nextLocale: Locale;
+}
+
+const { locale, nextHref, nextLocale } = Astro.props;
+const ui = getUi(locale);
+---
+
+<div class="bottom-bar" data-mobile-bar>
+  <button type="button" data-cmdk-open class="bottom-bar-item">
+    <Icon name="search" class="bar-icon" />
+    <span>{ui.commands}</span>
+  </button>
+
+  <LanguageToggle locale={locale} href={nextHref} next={nextLocale} icon class="bottom-bar-item" />
+
+  <button
+    type="button"
+    data-theme-toggle
+    aria-expanded="false"
+    aria-controls="theme-menu"
+    aria-label={ui.theme}
+    class="bottom-bar-item"
+  >
+    <Icon name="theme" class="bar-icon" />
+    <span>{ui.theme}</span>
+  </button>
+
+  <a href="#top" data-scroll-top aria-label={ui.backToTop} class="bottom-bar-item">
+    <Icon name="arrowUp" class="bar-icon" />
+    <span>{ui.topShort}</span>
+  </a>
+</div>

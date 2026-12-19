@@ -1,25 +1,60 @@
 ---
-// Presentational ES/EN switch. The page-level i18n script binds to the
-// `[data-locale-toggle]` button and flips the `[data-locale]` labels below,
-// so this component owns no state and imports no logic.
-//
-// The chrome matches the other page-level controls so it can sit inside the
-// cluster at the top-right of <main>; the caller passes the size it needs.
+// Real language link(s): the desktop segmented switch and the compact mobile
+// link both persist the choice and append the current hash in scripts/app.ts.
+import { SUPPORTED_LOCALES, type Locale } from '../lib/i18n';
+import { getUi } from '../i18n/ui';
+import Icon from './Icon.astro';
+
 interface Props {
+  locale: Locale;
+  href: string;
+  next: Locale;
+  segmented?: boolean;
+  icon?: boolean;
   class?: string;
 }
-const { class: className } = Astro.props;
+
+const { locale, href, next, segmented = false, icon = false, class: className } = Astro.props;
+const ui = getUi(locale);
 ---
 
-<button
-  type="button"
-  data-locale-toggle
-  aria-label="Toggle language"
-  class:list={[
-    'flex items-center justify-center border border-hairline bg-surface-1 px-2 py-1.5 text-xs font-medium text-ink-subtle transition-colors duration-200 hover:border-hairline-strong hover:text-ink lg:px-3',
-    className,
-  ]}
->
-  <span data-locale="es">ES</span>
-  <span data-locale="en" hidden>EN</span>
-</button>
+{
+  segmented ? (
+    <div class="locale-switch" role="group" aria-label={ui.languageSwitch}>
+      {SUPPORTED_LOCALES.map((option) =>
+        option === locale ? (
+          <span class="locale-option locale-current" data-locale-current aria-current="page">
+            {option.toUpperCase()}
+          </span>
+        ) : (
+          <a
+            href={href}
+            hreflang={option}
+            lang={option}
+            data-locale-toggle
+            data-locale-target={href}
+            data-locale-next={option}
+            aria-label={ui.languageSwitch}
+            class="locale-option locale-link"
+          >
+            {option.toUpperCase()}
+          </a>
+        ),
+      )}
+    </div>
+  ) : (
+    <a
+      href={href}
+      hreflang={next}
+      lang={next}
+      data-locale-toggle
+      data-locale-target={href}
+      data-locale-next={next}
+      aria-label={ui.languageSwitch}
+      class:list={['locale-link-compact', className]}
+    >
+      {icon && <Icon name="globe" class="bar-icon" />}
+      <span>{next.toUpperCase()}</span>
+    </a>
+  )
+}

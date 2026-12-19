@@ -1,0 +1,118 @@
+/* ---------------------------------------------------------------------------
+ * Experience: elevated 14px-radius role card; timeline rail activates when
+ * multiple entries are present.
+ * ------------------------------------------------------------------------- */
+.experience-wrap {
+  width: 100%;
+  max-width: 58rem;
+}
+
+.experience-card {
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid color-mix(in oklch, var(--color-hairline-strong) 44%, transparent);
+  border-radius: 14px;
+  background: var(--color-surface-1);
+  box-shadow: var(--shadow-elevation);
+}
+
+.experience-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+
+.experience-heading {
+  min-width: 0;
+}
+
+.experience-role {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-card-title);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.018em;
+  color: var(--color-ink);
+}
+
+.experience-company {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+.experience-dates {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border: 1px solid var(--color-hairline);
+  border-radius: 9999px;
+  background: var(--color-surface-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+
+.experience-bullets {
+  margin-top: 18px;
+}
+
+.experience-bullets > ul,
+.rich-text.experience-bullets > ul {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.experience-bullets > ul > li {
+  position: relative;
+  padding-left: 18px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.62;
+  color: var(--color-ink-muted);
+}
+
+.experience-bullets > ul > li + li {
+  margin-top: 8px;
+}
+
+.experience-bullets > ul > li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.64em;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-primary);
+}
+
+.experience-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.experience-timeline {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 1024px) {
+  .experience-card {
+    padding: 30px 32px;
+  }
+}

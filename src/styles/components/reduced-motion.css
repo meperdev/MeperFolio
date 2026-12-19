@@ -1,0 +1,85 @@
+/* ---------------------------------------------------------------------------
+ * Reduced motion: removes spatial travel and ambient loops while keeping
+ * meaningful opacity/color feedback legible.
+ * ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .js [data-enter] {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    transition-delay: 0ms;
+  }
+
+  .js .github-week {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .floating-nav-indicator {
+    transition-property: opacity;
+  }
+
+  .hero-avatar,
+  .hero-avatar:hover,
+  .exit-button,
+  .exit-button:hover,
+  .exit-button:hover .exit-arrow,
+  .spotlight-btn,
+  .spotlight-btn:hover,
+  .dock-card,
+  .dock-card:hover,
+  .dock-card:hover .dock-thumb-img,
+  .project-card-inner,
+  .project-card:hover .project-card-inner,
+  .project-card:hover .card-cover-art,
+  .project-card:hover .card-cover-preview,
+  .github-day:hover,
+  .github-day:focus-visible {
+    transform: none;
+  }
+
+  .spotlight-stage::before,
+  .project-card-inner::before {
+    display: none;
+  }
+
+  .spotlight-stage.is-swapping .spotlight-plate-img,
+  .spotlight-stage.is-swapping .spotlight-plate-monogram,
+  .spotlight-stage.is-swapping .spotlight-body-inner {
+    animation: modal-fade 160ms ease-out both;
+  }
+
+  .timeline-line,
+  .timeline-dot {
+    transform: none;
+    transition: none;
+  }
+
+  .timeline-line::after,
+  .cursor-block {
+    animation: none;
+  }
+
+  .cv-modal-panel,
+  .card-modal-panel,
+  .cmdk-panel {
+    animation: modal-fade 140ms ease-out;
+  }
+
+  .cv-modal-backdrop,
+  .card-modal-backdrop,
+  .cmdk-backdrop {
+    animation: none;
+  }
+}

@@ -58,10 +58,11 @@ describe('content assets', () => {
     expect(missing).toEqual([]);
   });
 
-  it('gives every project a valid category (app or web)', () => {
+  it('gives every project a valid category (app, web, mcp or herdr-mod)', () => {
+    const valid = new Set(['app', 'web', 'mcp', 'herdr-mod']);
     const bad: string[] = [];
     for (const [path, fm] of entries(projectFiles)) {
-      if (fm.category !== 'app' && fm.category !== 'web') {
+      if (!valid.has(fm.category ?? '')) {
         bad.push(`${path}: ${fm.category ?? 'missing'}`);
       }
     }

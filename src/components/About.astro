@@ -4,12 +4,10 @@ import type { Locale } from '../lib/i18n';
 
 interface Props {
   locale: Locale;
-  index: string;
   entries: CollectionEntry<'about'>[];
-  hidden?: boolean;
 }
 
-const { locale, index, entries, hidden } = Astro.props;
+const { entries } = Astro.props;
 
 const rendered = await Promise.all(
   entries.map(async (entry) => ({
@@ -20,23 +18,35 @@ const rendered = await Promise.all(
 ---
 
 {entries.length > 0 && (
-  <section data-locale={locale} class="py-12 lg:py-section" hidden={hidden || undefined}>
-    <div class="px-6">
-      {
-        rendered.map(({ entry, Content }) => (
-          <div class="max-w-2xl">
-            <p class="section-eyebrow" data-reveal>{index}</p>
-            <h2 class="mt-4 text-display-md text-ink" data-reveal>
+  <section class="section-band">
+    <div class="section-content">
+      {rendered.map(({ entry, Content }) => (
+        <div class="about-layout">
+          <div class="about-copy" data-reveal>
+            <h2 class="section-title text-display-md text-ink">
               {entry.data.title}
             </h2>
-            <p class="mt-6 text-subhead text-ink" data-reveal>{entry.data.lead}</p>
-            <div class="mt-7 h-px w-12 bg-primary" data-reveal></div>
-            <div class="rich-text mt-7 leading-relaxed text-ink-muted" data-reveal>
+            <div class="about-body rich-text">
               <Content />
             </div>
           </div>
-        ))
-      }
+
+          {entry.data.skills && entry.data.skills.length > 0 && (
+            <div class="about-stack" data-about-skills data-reveal>
+              {entry.data.skills.map((skill) => (
+                <article class="stack-card">
+                  <h3 class="stack-group">{skill.group}</h3>
+                  <ul class="stack-items">
+                    {skill.items.map((item) => (
+                      <li class="tag">{item}</li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
     </div>
   </section>
 )}

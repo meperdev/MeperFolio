@@ -1,0 +1,16 @@
+/* ---------------------------------------------------------------------------
+ * Pill chips: subtle tonal tags for stack metadata (>= 12px floor).
+ * ------------------------------------------------------------------------- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid color-mix(in oklch, var(--color-hairline-strong) 55%, transparent);
+  border-radius: 5px;
+  background: var(--color-surface-2);
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--color-ink-muted);
+}

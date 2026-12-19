@@ -65,12 +65,24 @@ describe('content schemas', () => {
     expect(result.data?.category).toBe('app');
   });
 
-  it('accepts web as a project category and rejects unknown categories', () => {
+  it('accepts web, mcp and herdr-mod project categories and rejects unknown categories', () => {
     const web = projectsSchema.safeParse({
       title: 'A y G Negocios Internacionales',
       description: 'Corporate website',
       category: 'web',
       stack: ['Next.js'],
+    });
+    const mcp = projectsSchema.safeParse({
+      title: 'LocalTrees',
+      description: 'Local hostname routing with an MCP server',
+      category: 'mcp',
+      stack: ['Go', 'MCP'],
+    });
+    const herdrMod = projectsSchema.safeParse({
+      title: 'LocalTrees for Herdr',
+      description: 'Native Herdr App mod for LocalTrees',
+      category: 'herdr-mod',
+      stack: ['Herdr App'],
     });
     const invalid = projectsSchema.safeParse({
       title: 'Invalid',
@@ -81,6 +93,10 @@ describe('content schemas', () => {
 
     expect(web.success).toBe(true);
     expect(web.data?.category).toBe('web');
+    expect(mcp.success).toBe(true);
+    expect(mcp.data?.category).toBe('mcp');
+    expect(herdrMod.success).toBe(true);
+    expect(herdrMod.data?.category).toBe('herdr-mod');
     expect(invalid.success).toBe(false);
   });
 
@@ -179,6 +195,38 @@ describe('content schemas', () => {
     });
 
     expect(result.success).toBe(true);
+  });
+
+  it('accepts listed/featured project flags and defaults them', () => {
+    const base = projectsSchema.safeParse({
+      title: 'Portfolio',
+      description: 'Personal site',
+      stack: ['Astro'],
+    });
+    expect(base.success).toBe(true);
+    expect(base.data?.listed).toBe(true);
+    expect(base.data?.featured).toBe(false);
+
+    const flagged = projectsSchema.safeParse({
+      title: 'Studio',
+      description: 'Studio site',
+      stack: ['Astro'],
+      listed: false,
+      featured: true,
+    });
+    expect(flagged.success).toBe(true);
+    expect(flagged.data?.listed).toBe(false);
+    expect(flagged.data?.featured).toBe(true);
+  });
+
+  it('accepts about skills groups', () => {
+    const result = aboutSchema.safeParse({
+      title: 'About',
+      lead: 'Lead',
+      skills: [{ group: 'Frontend', items: ['React', 'TypeScript'] }],
+    });
+    expect(result.success).toBe(true);
+    expect(result.data?.skills).toEqual([{ group: 'Frontend', items: ['React', 'TypeScript'] }]);
   });
 
   it('accepts a valid certification entry', () => {

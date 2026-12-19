@@ -1,76 +1,53 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import type { Locale } from '../lib/i18n';
-import { tagHue } from '../lib/tags';
+import { formatMonth } from '../lib/dates';
+import Icon from './Icon.astro';
 
 interface Props {
   locale: Locale;
-  index: string;
   title: string;
   entries: CollectionEntry<'certifications'>[];
-  hidden?: boolean;
 }
 
-const { locale, index, title, entries, hidden } = Astro.props;
-
-// Ledger mark: issuer initials (or first two letters) for the mono chip.
-function issuerMark(issuer: string): string {
-  const words = issuer.trim().split(/\s+/);
-  const mark = words.length > 1 ? words[0][0] + words[1][0] : issuer.slice(0, 2);
-  return mark.toUpperCase();
-}
+const { locale, title, entries } = Astro.props;
 ---
 
 {entries.length > 0 && (
-  <section data-locale={locale} class="py-12 lg:py-section" hidden={hidden || undefined}>
-    <div class="px-6">
-      <p class="section-eyebrow" data-reveal>{index}</p>
-      <h2 class="mt-4 text-display-md text-ink" data-reveal>
+  <section class="section-band">
+    <div class="section-content">
+      <h2 class="section-title text-display-md text-ink" data-reveal>
         {title}
       </h2>
-      <ul class="cred-list mt-8">
-        {
-          entries.map((entry) => (
-            <li
-              class="cred-row py-4"
-              data-reveal
-              style={`--cred-accent: ${tagHue(entry.data.issuer)}`}
-            >
-              <div class="relative flex items-center gap-4 sm:gap-5">
-                <span class="cred-mark" aria-hidden="true">
-                  {issuerMark(entry.data.issuer)}
+      <ul class="cred-list" data-reveal>
+        {entries.map((entry) => (
+          <li class="cred-row">
+            {entry.data.url ? (
+              <a
+                href={entry.data.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${entry.data.title} — ${entry.data.issuer}`}
+                class="cred-row-link"
+              >
+                <span class="cred-main">
+                  <span class="cred-title">{entry.data.title}</span>
+                  <span class="cred-issuer">{entry.data.issuer}</span>
                 </span>
-                <div class="min-w-0 flex-1">
-                  <h3 class="text-base font-medium tracking-[-0.01em] text-ink">{entry.data.title}</h3>
-                  <p class="mt-0.5 text-sm text-ink-subtle">{entry.data.issuer}</p>
-                </div>
-                <span class="cred-date shrink-0">{entry.data.date}</span>
-                {entry.data.url && (
-                  <a
-                    href={entry.data.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${entry.data.title} — ${entry.data.issuer}`}
-                    class="project-link"
-                  >
-                    <svg
-                      class="h-3.5 w-3.5"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M7 17L17 7M9 7h8v8"></path>
-                    </svg>
-                  </a>
-                )}
+                <span class="cred-date">{formatMonth(entry.data.date, locale)}</span>
+                <Icon name="external" class="cred-icon" />
+              </a>
+            ) : (
+              <div class="cred-row-link">
+                <span class="cred-main">
+                  <span class="cred-title">{entry.data.title}</span>
+                  <span class="cred-issuer">{entry.data.issuer}</span>
+                </span>
+                <span class="cred-date">{formatMonth(entry.data.date, locale)}</span>
               </div>
-            </li>
-          ))
-        }
+            )}
+          </li>
+        ))}
       </ul>
     </div>
   </section>

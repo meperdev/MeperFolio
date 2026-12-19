@@ -1,0 +1,196 @@
+/* ---------------------------------------------------------------------------
+ * Hero shared identity primitives: portrait avatar, dual exits, contact row,
+ * and email confirmation state.
+ * ------------------------------------------------------------------------- */
+.hero-avatar {
+  display: block;
+  flex: none;
+  width: 88px;
+  height: 88px;
+  border-radius: 9999px;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 2px solid color-mix(in oklch, var(--color-ink) 18%, transparent);
+  background: var(--color-surface-2);
+  box-shadow:
+    0 1px 0 0 color-mix(in oklch, white 14%, transparent) inset,
+    0 10px 26px -10px color-mix(in oklch, black 46%, transparent);
+  transition:
+    transform 280ms var(--ease-out-expo),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+html[data-mode='light'] .hero-avatar {
+  border-color: color-mix(in oklch, var(--color-ink) 14%, transparent);
+  box-shadow: 0 10px 24px -12px color-mix(in oklch, var(--color-ink) 22%, transparent);
+}
+
+.hero-avatar:hover {
+  transform: scale(1.03);
+  border-color: var(--color-accent-line-strong);
+  box-shadow:
+    0 0 0 4px var(--color-accent-soft),
+    0 12px 28px -10px color-mix(in oklch, black 45%, transparent);
+}
+
+.hero-identity-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.hero-name {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-display-lg);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.hero-role {
+  margin: 10px 0 0;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-ink-muted);
+}
+
+.hero-tagline {
+  margin: 8px 0 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-ink-subtle);
+  overflow-wrap: anywhere;
+}
+
+.hero-exits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.exit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 10px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 180ms var(--ease-out-expo),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.exit-primary {
+  border: 1px solid var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.exit-primary:hover {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary-hover);
+  transform: translateY(-1px);
+}
+
+.exit-secondary {
+  border: 1px solid color-mix(in oklch, var(--color-hairline-strong) 75%, transparent);
+  background: color-mix(in oklch, var(--color-surface-1) 88%, transparent);
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+.exit-secondary:hover {
+  background: var(--color-surface-2);
+  border-color: var(--color-accent-line);
+  transform: translateY(-1px);
+}
+
+.exit-arrow {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  transition: transform 200ms var(--ease-out-expo);
+}
+
+.exit-button:hover .exit-arrow {
+  transform: translateX(2px);
+}
+
+.hero-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  margin-top: 14px;
+}
+
+.contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--color-ink-muted);
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.contact-link:hover {
+  color: var(--color-ink);
+}
+
+.contact-link.is-copied {
+  color: var(--color-primary);
+}
+
+.contact-icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.email-copy-status {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-primary);
+}
+
+@media (min-width: 1024px) {
+  .hero-avatar {
+    width: 108px;
+    height: 108px;
+  }
+
+  .contact-link {
+    min-height: 32px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .hero-avatar {
+    width: 112px;
+    height: 112px;
+  }
+}

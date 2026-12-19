@@ -10,6 +10,15 @@ const optionalUrl = z.string().url().optional();
 export const aboutSchema = z.object({
   title: z.string(),
   lead: z.string(),
+  /** Stack groups shown under the About body paragraph. */
+  skills: z
+    .array(
+      z.object({
+        group: z.string(),
+        items: z.array(z.string()),
+      }),
+    )
+    .optional(),
 });
 
 export const experienceSchema = z.object({
@@ -23,9 +32,21 @@ export const experienceSchema = z.object({
 export const projectsSchema = z.object({
   title: z.string(),
   description: z.string(),
-  category: z.enum(['app', 'web']).default('app'),
+  category: z.enum(['app', 'web', 'mcp', 'herdr-mod']).default('app'),
   stack: z.array(z.string()),
   url: optionalUrl,
+  /** Whether the project appears in the public projects grid and nav count. */
+  listed: z.boolean().default(true),
+  /** Pinned large under Todo until a category filter replaces it. */
+  featured: z.boolean().default(false),
+  /**
+   * Flat background of a wordmark logo. When set, the cover shows the art whole
+   * over this colour instead of cropping it to fill.
+   */
+  coverColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .optional(),
   /**
    * Slug of the app's brand folder under `public/apps/` (see the MeperSoft brand
    * pack). Drives the card cover; omitted when an app has no assets yet, and the
@@ -70,10 +91,19 @@ export const certificationsSchema = z.object({
 export const siteSchema = z.object({
   name: z.string(),
   role: z.string(),
+  /** Optional short stack line shown under the role in the identity column. */
+  tagline: z.string().optional(),
   email: z.string().email(),
   linkedin: z.string().url(),
   github: z.string().url(),
   cv: z.string().optional(),
+  /** Studio behind the commission exit; url stays optional until published. */
+  studio: z
+    .object({
+      name: z.string(),
+      url: optionalUrl,
+    })
+    .optional(),
   nav: z.object({
     about: z.string(),
     experience: z.string(),

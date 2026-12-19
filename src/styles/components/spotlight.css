@@ -1,0 +1,489 @@
+/* ---------------------------------------------------------------------------
+ * Viewport 1 Kinetic Spotlight: asymmetric 5fr / 7fr hero with a full-height
+ * automatic + manual project carousel occupying the entire right column.
+ * ------------------------------------------------------------------------- */
+.spotlight-hero {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding: 28px var(--page-gutter) 20px;
+}
+
+.spotlight-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.spotlight-left {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.spotlight-pulse-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.spotlight-right {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Full-height interactive carousel stage. */
+.spotlight-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklch, var(--color-primary) 28%, var(--color-hairline));
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-1);
+  box-shadow: var(--shadow-stage);
+}
+
+.spotlight-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: var(--spot-opacity, 0);
+  background: radial-gradient(
+    560px circle at var(--spot-x, 50%) var(--spot-y, 20%),
+    color-mix(in oklch, var(--color-primary) 13%, transparent),
+    transparent 62%
+  );
+  transition: opacity 260ms ease;
+}
+
+.spotlight-plate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 248px;
+  flex: none;
+  overflow: hidden;
+  background: var(--color-canvas-deep);
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.spotlight-plate-img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+}
+
+.spotlight-plate.is-wordmark .spotlight-plate-img {
+  object-fit: contain;
+  padding: 32px 44px;
+}
+
+.spotlight-plate.is-icon-mark .spotlight-plate-img {
+  position: relative;
+  inset: auto;
+  width: 220px;
+  height: 220px;
+  object-fit: cover;
+  object-position: center;
+  clip-path: inset(8% round 22%);
+  transform: scale(1.16);
+}
+
+.spotlight-plate-monogram {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(
+      360px circle at 50% 45%,
+      color-mix(in oklch, var(--color-primary) 18%, transparent),
+      transparent 70%
+    ),
+    var(--color-surface-2);
+  font-family: var(--font-mono);
+  font-size: 56px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-primary);
+}
+
+.spotlight-stage.is-swapping-next .spotlight-plate-img,
+.spotlight-stage.is-swapping-next .spotlight-plate-monogram {
+  animation: spotlight-slide-next 280ms var(--ease-out-expo) both;
+}
+
+.spotlight-stage.is-swapping-prev .spotlight-plate-img,
+.spotlight-stage.is-swapping-prev .spotlight-plate-monogram {
+  animation: spotlight-slide-prev 280ms var(--ease-out-expo) both;
+}
+
+.spotlight-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px 22px 16px;
+}
+
+.spotlight-body-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.spotlight-stage.is-swapping-next .spotlight-body-inner {
+  animation: spotlight-copy-next 260ms var(--ease-out-expo) both;
+}
+
+.spotlight-stage.is-swapping-prev .spotlight-body-inner {
+  animation: spotlight-copy-prev 260ms var(--ease-out-expo) both;
+}
+
+.spotlight-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.spotlight-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.024em;
+  color: var(--color-ink);
+}
+
+.spotlight-cat {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border: 1px solid var(--color-accent-line);
+  border-radius: 5px;
+  background: var(--color-accent-soft);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-primary-text);
+  white-space: nowrap;
+}
+
+.spotlight-desc {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.56;
+  color: var(--color-ink-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(1.56em * 3);
+}
+
+.spotlight-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 12px;
+}
+
+.spotlight-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spotlight-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.spotlight-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1px solid color-mix(in oklch, var(--color-hairline-strong) 70%, transparent);
+  border-radius: 8px;
+  background: var(--color-surface-2);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--color-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms var(--ease-out-expo);
+}
+
+.spotlight-btn:hover {
+  border-color: var(--color-accent-line);
+  color: var(--color-primary-text);
+  transform: translateY(-1px);
+}
+
+.spotlight-btn-primary {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+}
+
+.spotlight-btn-primary:hover {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary-hover);
+  color: var(--color-on-primary);
+}
+
+/* Integrated carousel progress + manual controls bar. */
+.spotlight-carousel-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-hairline);
+}
+
+.spotlight-progress {
+  display: grid;
+  grid-template-columns: repeat(var(--slide-count, 5), minmax(0, 1fr));
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.spotlight-segment {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.spotlight-segment-track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in oklch, var(--color-ink) 14%, transparent);
+  transition: background-color 160ms ease;
+}
+
+.spotlight-segment:hover .spotlight-segment-track {
+  background: color-mix(in oklch, var(--color-ink) 26%, transparent);
+}
+
+.spotlight-progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--color-primary);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.spotlight-segment[aria-pressed='true'] .spotlight-progress-fill {
+  transform: scaleX(1);
+}
+
+.spotlight-stage[data-autoplay='running'] .spotlight-segment[aria-pressed='true'] .spotlight-progress-fill {
+  animation: spotlight-progress-run var(--carousel-duration, 5500ms) linear forwards;
+}
+
+.spotlight-stage[data-autoplay='running'][data-pause-reason]
+  .spotlight-segment[aria-pressed='true']
+  .spotlight-progress-fill {
+  animation-play-state: paused;
+}
+
+.spotlight-counter {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-subtle);
+  white-space: nowrap;
+}
+
+.spotlight-carousel-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.spotlight-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid color-mix(in oklch, var(--color-hairline-strong) 65%, transparent);
+  border-radius: 7px;
+  background: var(--color-surface-2);
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.spotlight-ctrl-btn:hover {
+  color: var(--color-ink);
+  border-color: var(--color-primary);
+  background: var(--color-accent-soft);
+}
+
+.spotlight-ctrl-btn[aria-pressed='true'] {
+  color: var(--color-primary-text);
+  border-color: var(--color-accent-line);
+  background: var(--color-accent-soft);
+}
+
+@keyframes spotlight-progress-run {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes spotlight-slide-next {
+  from {
+    opacity: 0.4;
+    transform: translateX(18px) scale(1.02);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes spotlight-slide-prev {
+  from {
+    opacity: 0.4;
+    transform: translateX(-18px) scale(1.02);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes spotlight-copy-next {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes spotlight-copy-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-stage[data-autoplay='running'] .spotlight-segment[aria-pressed='true'] .spotlight-progress-fill {
+    animation: none;
+    transform: scaleX(1);
+  }
+}
+
+@media (min-width: 1024px) {
+  .spotlight-hero {
+    padding: 84px var(--page-gutter) 20px;
+  }
+
+  .spotlight-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 40px;
+    align-items: stretch;
+  }
+
+  .spotlight-left {
+    justify-content: space-between;
+    padding-top: 6px;
+  }
+
+  .spotlight-plate {
+    flex: 1;
+    height: auto;
+    min-height: 360px;
+  }
+
+  .spotlight-plate-monogram {
+    position: absolute;
+    inset: 0;
+  }
+
+  .spotlight-body {
+    flex: none;
+    padding: 24px 26px 16px;
+  }
+
+  .spotlight-title {
+    font-size: 26px;
+  }
+
+  .spotlight-btn {
+    min-height: 38px;
+  }
+
+  .spotlight-ctrl-btn {
+    width: 34px;
+    height: 34px;
+  }
+}

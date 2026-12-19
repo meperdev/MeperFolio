@@ -1,170 +1,180 @@
 import { describe, expect, it } from 'vitest';
 import projects from '../src/components/Projects.astro?raw';
-import plugins from '../src/components/Plugins.astro?raw';
-import siteNav from '../src/components/SiteNav.astro?raw';
+import projectCard from '../src/components/ProjectCard.astro?raw';
+import about from '../src/components/About.astro?raw';
+import experience from '../src/components/Experience.astro?raw';
+import certifications from '../src/components/Certifications.astro?raw';
+import floatingNav from '../src/components/FloatingNav.astro?raw';
+import bottomBar from '../src/components/BottomBar.astro?raw';
+import heroSpotlight from '../src/components/HeroSpotlight.astro?raw';
+import githubActivity from '../src/components/GithubActivity.astro?raw';
+import studioBand from '../src/components/StudioBand.astro?raw';
+import portfolioPage from '../src/components/PortfolioPage.astro?raw';
 import index from '../src/pages/index.astro?raw';
+import enIndex from '../src/pages/en/index.astro?raw';
 import base from '../src/layouts/Base.astro?raw';
 import appTs from '../src/scripts/app.ts?raw';
-import globalCss from '../src/styles/global.css?raw';
+import baseCss from '../src/styles/base.css?raw';
+import typographyCss from '../src/styles/components/typography.css?raw';
+import cardsCss from '../src/styles/components/cards.css?raw';
+import certificationsCss from '../src/styles/components/certifications.css?raw';
+import aboutCss from '../src/styles/components/about.css?raw';
+import richTextCss from '../src/styles/components/rich-text.css?raw';
+import experienceCss from '../src/styles/components/experience.css?raw';
+import projectsCss from '../src/styles/components/projects.css?raw';
+import heroCss from '../src/styles/components/hero.css?raw';
+import floatingNavCss from '../src/styles/components/floating-nav.css?raw';
+import githubActivityCss from '../src/styles/components/github-activity.css?raw';
+import spotlightCss from '../src/styles/components/spotlight.css?raw';
+import studioCss from '../src/styles/components/studio.css?raw';
+import layoutCss from '../src/styles/layout.css?raw';
+import cardModalCss from '../src/styles/components/card-modal.css?raw';
+import motionCss from '../src/styles/components/motion.css?raw';
+import cvModalCss from '../src/styles/components/cv-modal.css?raw';
+import cmdkCss from '../src/styles/components/cmdk.css?raw';
+import reducedMotionCss from '../src/styles/components/reduced-motion.css?raw';
 import themesCss from '../src/styles/themes.css?raw';
 
-/**
- * Structural and appearance invariants.
- *
- * This is the regression net for the class of bug that unit tests did not catch
- * this session. Every one of these broke once, was found by hand in a browser,
- * and is invisible to a build: a build log looks identical whether the paged
- * frame overlaps or stacks, whether the nav is centred, or whether an icon points
- * at a file that no longer exists.
- *
- * Assertions run against the sources rather than rendered output on purpose: no
- * browser dependency, no CI cost, and they pin the structural or token decision
- * instead of its pixel result. What they still cannot see is the computed
- * geometry and colour of the built page; that needs a headless browser in the
- * suite and is a dependency decision of its own.
- */
+const globalCss = [
+  baseCss,
+  typographyCss,
+  cardsCss,
+  certificationsCss,
+  aboutCss,
+  richTextCss,
+  experienceCss,
+  projectsCss,
+  heroCss,
+  floatingNavCss,
+  githubActivityCss,
+  spotlightCss,
+  studioCss,
+  layoutCss,
+  cardModalCss,
+  motionCss,
+  cvModalCss,
+  cmdkCss,
+  reducedMotionCss,
+].join('\n');
+
 describe('structural invariants', () => {
-  it('keeps the paged frames overlapping in one grid cell', () => {
-    // Dropping `col-start-1 row-start-1` turns the pages into separate grid rows.
-    // Because the inactive page is hidden with `visibility` it still occupies
-    // layout, so page 1 hugged the top and page 2 was pushed to the bottom. The
-    // frame-stability check passed anyway: page1+page2 is stable too.
-    for (const [name, source] of [['Projects', projects], ['Plugins', plugins]] as const) {
-      expect(source, `${name} must keep every page in the same grid cell`).toContain('col-start-1 row-start-1');
-      expect(source).toContain('data-project-pages');
-      expect(source).toContain('data-project-page=');
+  it('composes both locale pages from the shared PortfolioPage component', () => {
+    expect(index).toMatch(/<PortfolioPage\s+locale="es"\s*\/>/);
+    expect(enIndex).toMatch(/<PortfolioPage\s+locale="en"\s*\/>/);
+    expect(portfolioPage).toContain("redirectToEnglish={locale === 'es'}");
+  });
+
+  it('uses natural document scroll without locking the desktop body viewport', () => {
+    expect(base).not.toContain('lg:overflow-hidden');
+    expect(base).not.toContain('lg:h-screen');
+  });
+
+  it('keeps desktop floating pill navigation and mobile bottom bar controls', () => {
+    expect(portfolioPage).toContain('<FloatingNav');
+    expect(portfolioPage).toContain('<BottomBar');
+    expect(floatingNav).toContain('data-floating-header');
+    expect(floatingNav).toContain('data-nav-indicator');
+    expect(floatingNav).toContain('data-cmdk-open');
+    expect(floatingNav).toContain('<LanguageToggle');
+    expect(floatingNav).toContain('data-theme-toggle');
+    expect(bottomBar).toContain('data-cmdk-open');
+    expect(bottomBar).toContain('<LanguageToggle');
+    expect(bottomBar).toContain('data-theme-toggle');
+    expect(bottomBar).toContain('data-scroll-top');
+  });
+
+  it('keeps the Kinetic Spotlight hero with real avatar, dual exits, GitHub activity, and full-height carousel', () => {
+    expect(portfolioPage).toContain('<HeroSpotlight');
+    expect(heroSpotlight).toContain('src="/avatar.jpeg"');
+    expect(heroSpotlight).toContain('data-hire-me');
+    expect(heroSpotlight).toContain('data-cv-open');
+    expect(heroSpotlight).toContain('data-spotlight-stage');
+    expect(heroSpotlight).toContain('data-spotlight-slide');
+    expect(heroSpotlight).toContain('data-spotlight-prev');
+    expect(heroSpotlight).toContain('data-spotlight-next');
+    expect(heroSpotlight).toContain('data-spotlight-pause');
+    expect(heroSpotlight).not.toContain('spotlight-dock');
+    expect(heroSpotlight).toContain('<GithubActivity');
+    expect(githubActivity).toContain('data-github-activity');
+    expect(githubActivity).toContain('data-heatmap-range="6m"');
+    expect(githubActivity).toContain('data-heatmap-range="1y"');
+    expect(githubActivity).toContain('data-heatmap-tooltip');
+  });
+
+  it('orders deck sections with About and Experience breathing between Hero Spotlight and Projects', () => {
+    for (const [name, source] of [
+      ['Projects', projects],
+      ['Studio', studioBand],
+      ['About', about],
+      ['Experience', experience],
+      ['Certifications', certifications],
+    ] as const) {
+      expect(source, `${name} must not render an eyebrow kicker`).not.toContain('section-eyebrow');
     }
+    const positions = ['about', 'experience', 'projects', 'studio', 'certifications'].map((id) =>
+      portfolioPage.indexOf(`id="${id}"`),
+    );
+    expect(positions.every((position) => position > 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
   });
 
-  it('never hides a page with display:none', () => {
-    // `display: none` removes the page from layout, it stops contributing height,
-    // and the static frame collapses - which is the jumping the frame exists to
-    // prevent. The hiding lives in global.css as visibility + opacity.
-    expect(globalCss).toContain(".project-page[data-active='false']");
-    expect(globalCss).toMatch(/\[data-active='false'\][\s\S]{0,120}visibility: hidden/);
+  it('renders MeperSoft studio context from content with dark/light lockups and commission exit', () => {
+    expect(studioBand).toContain('lockup-dark.png');
+    expect(studioBand).toContain('lockup-light.png');
+    expect(studioBand).toContain('data-project-exit');
+    expect(studioBand).toContain('data-email-copy');
   });
 
-  it('references project icons by their real extension', () => {
-    // The originals are png in the brand pack and the shipped files are webp.
-    // Pointing at the wrong extension renders a broken cover with no build error.
-    expect(projects).not.toMatch(/\/apps\/\$\{[^}]+\}\/icon\.png/);
-    expect(projects).toContain('/icon.webp');
-  });
-
-  it('keeps the control cluster reachable while scrolling', () => {
-    // Absolute positioning scrolled the theme switch and the back-to-top away
-    // with the page, which is exactly when you need them. Below lg the offsets
-    // put the cluster in the strip the content leaves free: 4px off the right
-    // edge (10px from sm up) and 56px off the floor, so it clears both the cards
-    // and the footer instead of hugging the corner or sitting over text.
-    expect(index).toMatch(/fixed[^"]*bottom-14 right-1/);
-    expect(index).toContain('data-theme-toggle');
-    expect(index).toContain('data-scroll-top');
-    // One column on the narrow layout, one row on lg: in a row the four controls
-    // ate most of a 390px reading width.
-    expect(index).toMatch(/fixed[^"]*flex-col[^"]*lg:flex-row/);
-  });
-
-  it('centres the horizontal section nav instead of leaving it left-aligned', () => {
-    // The nav row hugged the left while everything above it was centred.
-    expect(siteNav).toMatch(/overflow-x-auto[\s\S]{0,200}mx-auto flex w-max/);
+  it('keeps the asset dark/light swap outside @layer base so component display rules never show both', () => {
+    expect(baseCss).toMatch(/html\[data-mode='light'\]\s*\.asset-dark[\s\S]{0,60}display:\s*none\s*!important/);
   });
 
   it('keeps the palette keyboard-driven with no text input', () => {
-    // A text field in the panel made the browser offer its password manager on
-    // every open, for a filter that seven fixed rows never needed. Removing it
-    // moves the arrow keys off the input, so the two halves are pinned together:
-    // no field in the markup, and the key handling bound to the palette itself.
-    const palette = index.slice(index.indexOf('data-cmdk hidden'));
+    const palette = portfolioPage.slice(portfolioPage.indexOf('data-cmdk hidden'));
     expect(palette).not.toContain('<input');
     expect(appTs).not.toContain('data-cmdk-input');
-    expect(appTs).not.toContain('applyFilter');
-    // The panel must be focusable, or nothing ever receives the arrows.
     expect(palette).toMatch(/data-cmdk-panel[\s\S]{0,120}tabindex="-1"/);
     expect(appTs).toMatch(/cmdkRoot\.addEventListener\('keydown'/);
     expect(appTs).toContain('panel?.focus()');
   });
 
-  it('keeps every page-level control in the one cluster', () => {
-    // The palette trigger and the language switch used to sit at the top of the
-    // identity column, which left two control groups on the same band. They belong
-    // to the cluster at the top-right of <main>, which is also the only one that
-    // escapes the column's overflow clipping.
-    const from = index.indexOf('bottom-14 right-1');
-    const to = index.indexOf('data-theme-menu');
-    expect(from, 'the cluster must exist').toBeGreaterThan(0);
-    expect(to, 'the theme menu must exist').toBeGreaterThan(from);
-
-    const cluster = index.slice(from, to);
-    expect(cluster).toContain('data-cmdk-open');
-    expect(cluster).toMatch(/<LanguageToggle/);
-
-    // And nothing above the cluster - that is, inside the identity column - may
-    // hold them again.
-    const column = index.slice(index.indexOf('<aside'), from);
-    expect(column).not.toMatch(/data-cmdk-open|<LanguageToggle/);
+  it('keeps catalog filters visible in SSR with FLIP animation and balanced desktop grid', () => {
+    expect(projects).toContain('data-project-filters');
+    expect(projects).not.toMatch(/data-project-filters[\s\S]{0,80}\bhidden\b/);
+    expect(projects).toContain('data-filter-mode="all"');
+    expect(projectCard).toContain('data-card-open');
+    expect(projectCard).toContain('project-card-inner');
+    expect(projectsCss).toMatch(/data-filter-mode='all'[\s\S]{0,160}grid-column:\s*span 2/);
   });
 
-  it('keeps the card buttons the only modal trigger', () => {
-    // The palette rows and the cards are activated by delegation, so nothing may
-    // nest an interactive element inside a card button.
-    expect(projects).toContain('data-card-open');
-    expect(projects).not.toMatch(/data-card-open[\s\S]{0,600}<a\s/);
-  });
-
-  it('reserves the room every project card needs to be the same height', () => {
-    // The measured version of this lives in visual.test.ts. These are the cheap
-    // tripwires: a full-height column, a two-row chip gutter, a one-line title
-    // and a two-line description floor. Drop one and the grid goes ragged again
-    // with nothing in the build log to show it.
-    expect(projects).toContain('flex h-full flex-col');
-    expect(projects).toContain('min-h-[60px]');
-    expect(projects).toContain('line-clamp-1');
-    expect(projects).toContain('min-h-[46px]');
-  });
-
-  it('keeps a marketplace redirect on the plugin cards', () => {
-    // Every plugin is published in the Omarchy Plugin Marketplace, so the card's
-    // modal carries the redirect: the payload from the card, the action in the
-    // modal, and the wiring that fills its href. assets.test.ts pins the URL
-    // format against each entry's own manifest id.
-    expect(plugins).toContain('data-card-marketplace');
-    expect(index).toContain('data-card-modal-marketplace');
-    expect(appTs).toContain('cardMarketplace');
-  });
-
-  it('keeps the experience timeline in motion', () => {
-    // The rail draws in on reveal (the entrance) and then carries a slow accent
-    // sheen, which is the "sensation of movement" the owner asked for. Both the
-    // keyframes and the reduced-motion switch-off are pinned, because an
-    // infinite animation that survives prefers-reduced-motion is a bug.
-    expect(globalCss).toContain('@keyframes timeline-sheen');
-    expect(globalCss).toMatch(/\.timeline-line::after[\s\S]{0,400}animation: timeline-sheen/);
-    expect(globalCss).toMatch(/prefers-reduced-motion[\s\S]{0,900}\.timeline-line::after\s*\{\s*animation: none/);
+  it('removes global ArrowUp/ArrowDown/j/k scroll hijacking while preserving carousel arrow nav', () => {
+    expect(appTs).not.toMatch(/key === 'j'|key === 'k'/);
+    expect(appTs).toContain('spotlightStage');
   });
 
   it('opens the CV preview without the pages panel', () => {
-    // The panel is the viewer's own sidebar: it narrows the page and the owner
-    // wants the page itself to open, with the panel out of the way. `pagemode`
-    // was read the wrong way round once ("oculto" came through as "culto"), so
-    // both halves are pinned: no thumbs mode, and navpanes off.
-    expect(index.match(/#pagemode=none&navpanes=0/g)?.length).toBe(2);
-    expect(index).not.toContain('#pagemode=thumbs');
+    expect(portfolioPage.match(/#pagemode=none&navpanes=0/g)?.length).toBe(1);
+    expect(portfolioPage).not.toContain('#pagemode=thumbs');
   });
 
-  it('splits projects into Apps, Webs and Plugins tabs inside one deck section', () => {
-    expect(projects).toContain('role="tablist"');
-    expect(projects).toContain('role="tab"');
-    expect(projects).toContain('role="tabpanel"');
-    expect(projects).toContain('data-project-tabs');
-    expect(projects).toContain('data-project-tab=');
-    expect(projects).toContain('data-project-panel=');
-    expect(index).not.toContain('id="plugins"');
+  it('makes tags monochrome and keeps experience timeline sheen for multi-entry future roles', () => {
+    expect(cardsCss).toContain('.tag');
+    expect(cardsCss).toContain('color: var(--color-ink-muted)');
+    expect(globalCss).not.toContain('--tag-accent');
+    expect(globalCss).not.toContain('--cred-accent');
+    expect(globalCss).toContain('@keyframes timeline-sheen');
+    expect(experience).toContain('entries.length > 1');
+    expect(experience).toContain('experience-card');
   });
 
-  it('advertises the browser identity assets in the head', () => {
-    // The tab showed a blank globe because nothing in the head pointed at the
-    // brand pack's MeperFolio icons; a missing favicon is invisible in a build.
+  it('keeps About stack cards and clean certification rows', () => {
+    expect(about).toContain('data-about-skills');
+    expect(about).toContain('stack-card');
+    expect(certifications).toContain('cred-row-link');
+    expect(certifications).not.toContain('cred-mark');
+  });
+
+  it('advertises browser identity assets in the head', () => {
     expect(base).toContain('rel="icon" href="/favicon.ico"');
     expect(base).toContain('/icons/MeperFolio/icon-32.png');
     expect(base).toContain('rel="apple-touch-icon"');
@@ -173,41 +183,47 @@ describe('structural invariants', () => {
 });
 
 describe('appearance invariants', () => {
-  it('keeps the radius ladder at zero', () => {
-    // Omarchy's hard-edged surfaces are the system's identity. The library radii
-    // are zeroed in global.css while rounded-full circles stay available, so a
-    // soft radius creeping back into the ladder is a theme regression.
-    for (const token of ['sm', 'md', 'lg', 'xl']) {
-      expect(globalCss, `--radius-${token} must stay 0px`).toContain(`--radius-${token}: 0px`);
-    }
+  it('keeps the refined modern radius ladder and Geist display typography', () => {
+    expect(baseCss).toContain('--radius-xs: 3px');
+    expect(baseCss).toContain('--radius-sm: 8px');
+    expect(baseCss).toContain('--radius-md: 12px');
+    expect(baseCss).toContain('--radius-lg: 16px');
+    expect(baseCss).toMatch(/h1,\s*h2,\s*h3,\s*h4\s*\{[^}]*font-family:\s*var\(--font-sans\)/);
   });
 
-  it('expresses depth as a ring, not a blurred shadow', () => {
-    // Depth is a 1px white-alpha ring. The floating panels take the ring token, so
-    // a literal blurred shadow would mean the rule was replaced by hand.
-    expect(globalCss).toContain('--shadow-elevation: var(--t-elevation)');
-    expect(globalCss).toMatch(/\.card-modal-panel[\s\S]{0,300}var\(--shadow-elevation-hover\)/);
-    expect(globalCss).not.toMatch(/\.card-modal-panel[\s\S]{0,300}\d+px\s+\d+px\s+rgba/);
+  it('maps the GitHub heatmap ramp strictly onto theme --t-field-* tokens', () => {
+    expect(baseCss).toContain('--heatmap-0: var(--t-field-bg)');
+    expect(baseCss).toContain('--heatmap-4: var(--t-field-crest)');
   });
 
-  it('keeps both palettes and their selector specificity intact', () => {
-    // The cascade bug: a bare `[data-theme=x]` ties with `:root`, so the minifier
-    // could pin every theme to the fallback. themes.test.ts owns the detail; this
-    // is the cheap tripwire next to the other appearance rules.
+  it('keeps all 22 palettes with element+attribute specificity intact', () => {
     expect(themesCss).toContain('html[data-theme="tokyo-night"]');
     expect(themesCss.match(/^:root\s*\{/gm)?.length).toBe(1);
   });
 
-  it('ships the checkerboard cover for plugins without a screenshot', () => {
-    // The registry look depends on the grid field existing as a class, not only on
-    // the utility being applied inline.
-    expect(globalCss).toContain('.theme-grid');
-    expect(plugins).toContain('theme-grid');
+  it('keeps theme switcher checkmark wired to aria-selected', () => {
+    expect(globalCss).toContain("[data-theme-option][aria-selected='true'] [data-theme-check]");
   });
 
-  it('keeps the swatch dot and the active check wired to the palette state', () => {
-    // The check follows `aria-selected` through CSS rather than a JS-set class, so
-    // the rule has to exist for the active palette to be readable.
-    expect(globalCss).toContain("[data-theme-option][aria-selected='true'] [data-theme-check]");
+  it('prevents heatmap hover jitter, anchors the signature, uses crisp chips, and skips heavy modal blur', () => {
+    expect(githubActivityCss).not.toMatch(/\.github-day:hover[\s\S]{0,160}transform:\s*scale\(/);
+    expect(githubActivityCss).toContain("data-active-range='6m'");
+    expect(githubActivity).toContain('terminal-signature');
+    expect(cardsCss).not.toMatch(/\.tag\s*\{[^}]*border-radius:\s*9999px/);
+    expect(projectsCss).not.toMatch(/\.project-filter\s*\{[^}]*border-radius:\s*9999px/);
+    expect(projectsCss).not.toMatch(/\.card-badge\s*\{[^}]*backdrop-filter/);
+    expect(cardModalCss).not.toContain('backdrop-filter');
+  });
+
+  it('isolates theme menu scroll, syncs carousel pause without :focus-within, and removes footer signature', () => {
+    const footer = portfolioPage.slice(
+      portfolioPage.indexOf('<footer class="site-footer">'),
+      portfolioPage.indexOf('</footer>'),
+    );
+    expect(footer).not.toContain('terminal-signature');
+    expect(layoutCss).toMatch(/\.theme-menu\s*\{[^}]*overscroll-behavior:\s*contain/);
+    expect(layoutCss).toMatch(/\.theme-menu-list\s*\{[^}]*overscroll-behavior:\s*contain/);
+    expect(spotlightCss).not.toContain(':focus-within');
+    expect(spotlightCss).toContain("data-pause-reason");
   });
 });

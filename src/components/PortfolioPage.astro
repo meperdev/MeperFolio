@@ -1,0 +1,403 @@
+---
+import Base from '../layouts/Base.astro';
+import FloatingNav from './FloatingNav.astro';
+import HeroSpotlight from './HeroSpotlight.astro';
+import Projects from './Projects.astro';
+import StudioBand from './StudioBand.astro';
+import About from './About.astro';
+import Experience from './Experience.astro';
+import Certifications from './Certifications.astro';
+import BottomBar from './BottomBar.astro';
+import Icon from './Icon.astro';
+import { getUi } from '../i18n/ui';
+import { localePath, toggleLocale, type Locale } from '../lib/i18n';
+import { loadPageData } from '../lib/page-data';
+import { THEMES } from '../lib/themes';
+import { MODE_LABELS, THEME_DESCRIPTIONS } from '../lib/theme-copy';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const data = await loadPageData(locale);
+const ui = getUi(locale);
+const nextLocale = toggleLocale(locale);
+const nextHref = localePath(nextLocale);
+
+const {
+  site,
+  about,
+  experience,
+  studio,
+  projects,
+  plugins,
+  certifications,
+  navSections,
+  stars,
+  contributions,
+  cvFile,
+  year,
+  hasAbout,
+  hasExperience,
+  hasProjects,
+  hasStudio,
+  hasCertifications,
+} = data;
+
+const title = `${site.name} — ${site.role}`;
+const description = site.role;
+const projectHref =
+  site.studio?.url ?? `mailto:${site.email}?subject=${encodeURIComponent(ui.projectSubject)}`;
+
+const SECTION_ICONS = {
+  about: 'home',
+  projects: 'folder',
+  studio: 'layers',
+  experience: 'briefcase',
+  certifications: 'award',
+} as const;
+---
+
+<Base locale={locale} title={title} description={description} redirectToEnglish={locale === 'es'}>
+  <FloatingNav
+    locale={locale}
+    nextHref={nextHref}
+    nextLocale={nextLocale}
+    labels={site.nav}
+    items={navSections}
+  />
+
+  <main id="top" class="site-shell">
+    <HeroSpotlight
+      locale={locale}
+      name={site.name}
+      role={site.role}
+      tagline={site.tagline}
+      email={site.email}
+      linkedin={site.linkedin}
+      github={site.github}
+      cv={site.cv}
+      studioName={site.studio?.name}
+      hasStudio={hasStudio}
+      projects={projects}
+      plugins={plugins}
+      stars={stars}
+      contributions={contributions}
+    />
+
+    {hasAbout && (
+      <div id="about" data-section>
+        <About locale={locale} entries={about} />
+      </div>
+    )}
+
+    {hasExperience && (
+      <div id="experience" data-section>
+        <Experience locale={locale} title={site.nav.experience} entries={experience} />
+      </div>
+    )}
+
+    {hasProjects && (
+      <div id="projects" data-section>
+        <Projects
+          locale={locale}
+          title={site.nav.projects}
+          apps={projects.apps}
+          webs={projects.webs}
+          mcps={projects.mcps}
+          herdrMods={projects.herdrMods}
+          plugins={plugins}
+          pluginsLabel={site.nav.plugins}
+          stars={stars}
+        />
+      </div>
+    )}
+
+    {hasStudio && studio && (
+      <div id="studio" data-section>
+        <StudioBand
+          locale={locale}
+          studio={studio}
+          email={site.email}
+          studioUrl={site.studio?.url}
+        />
+      </div>
+    )}
+
+    {hasCertifications && (
+      <div id="certifications" data-section>
+        <Certifications locale={locale} title={site.nav.certifications} entries={certifications} />
+      </div>
+    )}
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <p class="font-mono text-xs text-ink-subtle">
+            © {year} {site.name}
+          </p>
+        </div>
+
+        <div class="footer-right">
+          <div class="footer-links">
+            <a href={site.linkedin} target="_blank" rel="noopener noreferrer" class="footer-link">
+              LinkedIn
+            </a>
+            <a href={site.github} target="_blank" rel="noopener noreferrer" class="footer-link">
+              GitHub
+            </a>
+            <a href={`mailto:${site.email}`} class="footer-link">
+              Email
+            </a>
+          </div>
+
+          <button type="button" data-cmdk-open class="footer-cmdk-btn">
+            <kbd>Ctrl+K</kbd>
+            <span>{ui.commands}</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <BottomBar locale={locale} nextHref={nextHref} nextLocale={nextLocale} />
+
+  {site.cv && (
+    <div data-cv-modal class="cv-modal" hidden>
+      <div class="cv-modal-backdrop" data-cv-close></div>
+      <div class="cv-modal-panel" role="dialog" aria-modal="true" aria-label={ui.cvTitle}>
+        <div class="cv-modal-titlebar">
+          <span class="cv-modal-file">{cvFile}</span>
+          <div class="cv-modal-actions">
+            <a href={site.cv} download data-cv-download class="cv-modal-action">
+              <Icon name="download" class="size-4" />
+              <span>{ui.downloadCv}</span>
+            </a>
+            <a href={`mailto:${site.email}`} data-cv-email class="cv-modal-action">
+              <Icon name="mail" class="size-4" />
+              <span>{ui.emailMe}</span>
+            </a>
+            <button
+              type="button"
+              data-cv-close
+              aria-label={ui.closeCvPreview}
+              class="cv-modal-close"
+            >
+              <Icon name="xRound" class="size-4" />
+            </button>
+          </div>
+        </div>
+        <iframe
+          src={`${site.cv}#pagemode=none&navpanes=0&view=FitH`}
+          title={ui.cvTitle}
+          class="cv-modal-frame"
+          loading="lazy"
+        ></iframe>
+      </div>
+    </div>
+  )}
+
+  <div id="theme-menu" data-theme-menu hidden class="theme-menu">
+    <div class="theme-menu-heading">
+      <span>{ui.themePalettes}</span>
+      <span class="theme-menu-count">{THEMES.length}</span>
+    </div>
+    <ul role="listbox" aria-label={ui.theme} class="theme-menu-list">
+      {THEMES.map((theme) => {
+        const copy = THEME_DESCRIPTIONS[theme.name]?.[locale] ?? '';
+        const mode = MODE_LABELS[theme.mode]?.[locale] ?? '';
+        return (
+          <li role="presentation">
+            <button
+              type="button"
+              role="option"
+              aria-selected="false"
+              data-theme-option={theme.name}
+              class="theme-option-btn"
+            >
+              <span
+                aria-hidden="true"
+                class="theme-swatch-tile"
+                style={`background:${theme.bg}`}
+              >
+                <span class="theme-swatch-accent" style={`background:${theme.brand}`}></span>
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="theme-option-name">{theme.label}</span>
+                <span class="theme-option-copy">{copy}</span>
+              </span>
+              <span class="theme-mode-badge" title={mode}>
+                <Icon name={theme.mode === 'light' ? 'sun' : 'moon'} class="size-3.5" />
+                <span class="sr-only">{mode}</span>
+              </span>
+              <Icon
+                name="check"
+                themeCheck
+                class="size-4 shrink-0 text-primary transition-opacity duration-150"
+              />
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+
+  <div class="card-modal" data-card-modal hidden>
+    <div class="card-modal-backdrop" data-card-modal-close></div>
+    <div
+      class="card-modal-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="card-modal-title"
+    >
+      <div class="card-modal-cover">
+        <img data-card-modal-img alt="" hidden decoding="async" />
+        <span
+          class="font-mono text-4xl tracking-[0.1em] text-primary"
+          data-card-modal-monogram
+          aria-hidden="true"
+        ></span>
+      </div>
+
+      <div class="card-modal-body">
+        <h3 id="card-modal-title" class="card-modal-title" data-card-modal-title></h3>
+        <p class="card-modal-desc" data-card-modal-desc></p>
+        <ul class="card-modal-stack" data-card-modal-stack></ul>
+
+        <div class="card-modal-foot">
+          <a
+            class="card-modal-action card-modal-action-primary"
+            data-card-modal-site
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+          >
+            {ui.viewSite}
+            <Icon name="external" class="size-3.5" />
+          </a>
+          <a
+            class="card-modal-action"
+            data-card-modal-repo
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+          >
+            <Icon name="githubCircle" class="size-3.5" />
+            GitHub
+          </a>
+          <a
+            class="card-modal-action"
+            data-card-modal-marketplace
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+          >
+            <Icon name="marketplace" class="size-3.5" />
+            Marketplace
+          </a>
+          <span
+            class="inline-flex items-center gap-1.5 font-mono text-xs text-ink-subtle"
+            data-card-modal-stars
+            hidden
+          >
+            <Icon name="star" class="size-3.5" />
+            <span data-card-modal-stars-count></span>
+          </span>
+          <button
+            type="button"
+            class="card-modal-action card-modal-action-ghost ml-auto"
+            data-card-modal-close
+          >
+            {ui.close}
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="card-modal-x" data-card-modal-close aria-label={ui.close}>
+        <Icon name="xRound" class="size-4" />
+      </button>
+    </div>
+  </div>
+
+  <div class="cmdk" data-cmdk hidden>
+    <div class="cmdk-backdrop" data-cmdk-close></div>
+    <div
+      class="cmdk-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-label={ui.commandPalette}
+      data-cmdk-panel
+      tabindex="-1"
+    >
+      <ul class="cmdk-list" data-cmdk-list role="listbox" aria-label={ui.commands}>
+        <li role="presentation">
+          <button
+            type="button"
+            class="cmdk-item"
+            role="option"
+            data-cmdk-item
+            data-cmdk-action="top"
+          >
+            <Icon name="home" />
+            <span class="flex-1 text-left">{ui.navHome}</span>
+          </button>
+        </li>
+        {navSections.map((section) => (
+          <li role="presentation">
+            <button
+              type="button"
+              class="cmdk-item"
+              role="option"
+              data-cmdk-item
+              data-cmdk-goto={section.id}
+            >
+              <Icon name={SECTION_ICONS[section.key]} />
+              <span class="flex-1 text-left">
+                {section.key === 'studio' ? ui.navStudio : site.nav[section.key]}
+              </span>
+            </button>
+          </li>
+        ))}
+        <li role="presentation">
+          <button
+            type="button"
+            class="cmdk-item"
+            role="option"
+            data-cmdk-item
+            data-cmdk-action="contact"
+            data-cmdk-email={site.email}
+            data-cmdk-copied={ui.copied}
+          >
+            <Icon name="mail" />
+            <span class="flex-1 text-left">{ui.copyEmail}</span>
+            <span class="cmdk-num" data-cmdk-contact-note></span>
+          </button>
+        </li>
+        <li role="presentation">
+          <button
+            type="button"
+            class="cmdk-item"
+            role="option"
+            data-cmdk-item
+            data-cmdk-action="cv"
+          >
+            <Icon name="cvOutline" />
+            <span class="flex-1 text-left">{ui.cmdkHire}</span>
+          </button>
+        </li>
+        <li role="presentation">
+          <a class="cmdk-item" role="option" data-cmdk-item href={projectHref}>
+            <Icon name="arrowRight" />
+            <span class="flex-1 text-left">{ui.startProject}</span>
+          </a>
+        </li>
+      </ul>
+      <div class="cmdk-footer" aria-hidden="true">
+        <span><kbd>↑↓</kbd> {ui.cmdkNavigate}</span>
+        <span><kbd>↵</kbd> {ui.cmdkOpen}</span>
+        <span><kbd>esc</kbd> {ui.cmdkClose}</span>
+      </div>
+    </div>
+  </div>
+</Base>

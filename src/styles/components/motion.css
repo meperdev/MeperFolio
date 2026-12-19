@@ -1,0 +1,63 @@
+/* ---------------------------------------------------------------------------
+ * Authored motion accents: experience timeline sheen and terminal caret.
+ * ------------------------------------------------------------------------- */
+.timeline-line {
+  position: relative;
+  overflow: hidden;
+  transform: scaleY(0);
+  transform-origin: top;
+  background: linear-gradient(to bottom, var(--color-hairline-strong), var(--color-hairline));
+  transition: transform 0.7s var(--ease-out-expo) 0.2s;
+}
+
+[data-reveal].is-visible .timeline-line {
+  transform: scaleY(1);
+}
+
+.timeline-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 25%,
+    color-mix(in oklch, var(--color-primary) 80%, var(--color-ink)) 50%,
+    transparent 75%
+  );
+  transform: translateY(-100%);
+  animation: timeline-sheen 4.5s cubic-bezier(0.45, 0, 0.35, 1) 1.1s infinite;
+}
+
+@keyframes timeline-sheen {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+.timeline-dot {
+  transform: scale(0);
+  box-shadow: 0 0 0 4px var(--color-accent-soft);
+  transition: transform 0.35s var(--ease-out-expo) 0.15s;
+}
+
+[data-reveal].is-visible .timeline-dot {
+  transform: scale(1);
+}
+
+/* Blinking block caret beside print("I love cats"). */
+.cursor-block {
+  display: inline-block;
+  width: 0.52em;
+  height: 1em;
+  margin-left: 0.18em;
+  vertical-align: -0.14em;
+  border-radius: 1px;
+  background: var(--color-primary);
+  animation: cursor-blink 1.1s steps(2, start) infinite;
+}
+
+@keyframes cursor-blink {
+  to {
+    visibility: hidden;
+  }
+}

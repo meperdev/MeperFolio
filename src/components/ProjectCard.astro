@@ -1,0 +1,112 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { Locale } from '../lib/i18n';
+import { getUi } from '../i18n/ui';
+import { filterCategory, firstSentence, initials } from '../lib/projects';
+
+interface Props {
+  locale: Locale;
+  kind: 'project' | 'plugin';
+  entry: CollectionEntry<'projects'> | CollectionEntry<'plugins'>;
+  stars?: Record<string, number>;
+}
+
+const { locale, kind, entry, stars } = Astro.props;
+const ui = getUi(locale);
+const project = kind === 'project' ? (entry as CollectionEntry<'projects'>) : null;
+const plugin = kind === 'plugin' ? (entry as CollectionEntry<'plugins'>) : null;
+
+const title = entry.data.title;
+const description = entry.data.description;
+const category = project ? filterCategory(project.data.category) : 'plugin';
+const categoryBadge = project
+  ? {
+      app: ui.categoryApp,
+      web: ui.categoryWeb,
+      mcp: ui.categoryMcp,
+      'herdr-mod': ui.categoryHerdrMod,
+    }[project.data.category]
+  : ui.categoryPlugin;
+const summary = firstSentence(description);
+const cover = project
+  ? project.data.logo
+    ? `/apps/${project.data.logo}/icon.webp`
+    : ''
+  : plugin!.data.preview ?? '';
+const coverMode = cover ? 'single' : 'none';
+const isIconMark = Boolean(project && !project.data.coverColor && project.data.category === 'mcp');
+const repo = project ? project.data.repo ?? '' : plugin!.data.repo;
+const site = project ? project.data.url ?? '' : plugin!.data.url ?? '';
+const marketplace = plugin ? plugin.data.marketplace ?? '' : undefined;
+const starsValue =
+  project && project.data.repo && stars?.[project.data.repo] !== undefined
+    ? String(stars[project.data.repo])
+    : '';
+const allTags = project ? project.data.stack : [`v${plugin!.data.version}`, plugin!.data.kind];
+const visibleTags = allTags.slice(0, 3);
+const extraCount = Math.max(0, allTags.length - visibleTags.length);
+const modalMeta = allTags.join(' · ');
+const monogram = initials(title);
+---
+
+<button
+  type="button"
+  class="project-card"
+  data-card-open
+  data-project-card
+  data-project-category={category}
+  data-featured={project?.data.featured ? 'true' : undefined}
+  data-card-title={title}
+  data-card-desc={description}
+  data-card-meta={modalMeta}
+  data-card-stars={starsValue}
+  data-card-cover={cover}
+  data-card-cover-mode={coverMode}
+  data-card-cover-color={project?.data.coverColor ?? ''}
+  data-card-icon-mark={isIconMark ? 'true' : ''}
+  data-card-monogram={monogram}
+  data-card-repo={repo}
+  data-card-site={site}
+  data-card-marketplace={marketplace}
+  aria-label={`${ui.viewDetailsFor} ${title}`}
+>
+  <div class="project-card-inner" data-specular>
+    <div
+      class:list={[
+        'card-cover',
+        { 'is-wordmark': Boolean(project?.data.coverColor), 'is-icon-mark': isIconMark },
+      ]}
+      style={project?.data.coverColor ? `background-color:${project.data.coverColor}` : undefined}
+    >
+      {plugin?.data.preview ? (
+        <img src={plugin.data.preview} alt="" loading="eager" decoding="async" class="card-cover-preview" />
+      ) : project?.data.logo ? (
+        <img
+          src={`/apps/${project.data.logo}/icon.webp`}
+          alt={`${title} logo`}
+          loading="eager"
+          decoding="async"
+          class="card-cover-art"
+        />
+      ) : (
+        <span class="card-cover-monogram" aria-hidden="true">{monogram}</span>
+      )}
+      <span class="card-badge">{categoryBadge}</span>
+    </div>
+
+    <div class="card-body">
+      <div class="card-title-row">
+        <h3 class="card-title">{title}</h3>
+      </div>
+      <p class="card-summary">{summary}</p>
+      {visibleTags.length > 0 && (
+        <ul class="card-tags">
+          {visibleTags.map((tech) => (
+            <li class="card-tag-pill">{tech}</li>
+          ))}
+          {extraCount > 0 && <li class="card-tag-pill">+{extraCount}</li>}
+        </ul>
+      )}
+    </div>
+  </div>
+</button>

@@ -1,0 +1,89 @@
+---
+import type { Locale } from '../lib/i18n';
+import type { NavSection } from '../lib/page-data';
+import { getUi } from '../i18n/ui';
+import Icon from './Icon.astro';
+import LanguageToggle from './LanguageToggle.astro';
+
+export interface FloatingNavLabels {
+  about: string;
+  experience: string;
+  projects: string;
+  certifications: string;
+}
+
+interface Props {
+  locale: Locale;
+  nextHref: string;
+  nextLocale: Locale;
+  labels: FloatingNavLabels;
+  items: NavSection[];
+}
+
+const { locale, nextHref, nextLocale, labels, items } = Astro.props;
+const ui = getUi(locale);
+
+const navItems = [
+  { id: 'top', label: ui.navHome, isTop: true },
+  ...items.map((item) => ({
+    id: item.id,
+    label: item.key === 'studio' ? ui.navStudio : labels[item.key],
+    isTop: false,
+  })),
+];
+---
+
+<header class="floating-nav-wrap" data-floating-header>
+  <nav data-split-nav data-floating-nav class="floating-nav" aria-label={ui.navPrimary}>
+    <span class="floating-nav-indicator" data-nav-indicator aria-hidden="true"></span>
+    <ul class="floating-nav-list">
+      {navItems.map((item, idx) => (
+        <li
+          data-nav-item={item.id}
+          class:list={['floating-nav-item', { 'is-active': idx === 0 }]}
+        >
+          <a
+            href={`#${item.id}`}
+            data-scroll-to={item.isTop ? undefined : item.id}
+            data-scroll-top={item.isTop ? '' : undefined}
+            class="floating-nav-link"
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <div class="floating-tools">
+    <button
+      type="button"
+      data-cmdk-open
+      aria-label={ui.commandPaletteShortcut}
+      title="Ctrl K"
+      class="floating-tool-btn"
+    >
+      <Icon name="search" class="size-3.5" />
+      <kbd class="floating-kbd">Ctrl K</kbd>
+    </button>
+
+    <span class="tool-divider" aria-hidden="true"></span>
+
+    <LanguageToggle locale={locale} href={nextHref} next={nextLocale} segmented />
+
+    <span class="tool-divider" aria-hidden="true"></span>
+
+    <button
+      type="button"
+      data-theme-toggle
+      aria-expanded="false"
+      aria-controls="theme-menu"
+      aria-label={ui.theme}
+      class="floating-tool-btn floating-theme-btn"
+    >
+      <span class="theme-swatch" aria-hidden="true"></span>
+      <span data-theme-current class="floating-theme-name">{ui.theme}</span>
+      <Icon name="chevronDown" class="size-3.5 shrink-0" />
+    </button>
+  </div>
+</header>

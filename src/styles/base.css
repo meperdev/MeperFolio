@@ -1,0 +1,210 @@
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
+
+  /* Omarchy runtime palette contract: every color role aliases onto the
+     generated --t-* tokens in themes.css so switching palettes updates the
+     entire site with one [data-theme] attribute. */
+  --color-canvas: var(--t-bg);
+  --color-canvas-deep: var(--t-bg-deep);
+  --color-surface-1: var(--t-surface);
+  --color-surface-2: var(--t-surface-2);
+  --color-surface-3: var(--t-surface-2);
+  --color-surface-4: var(--t-surface-2);
+  --color-hairline: var(--t-border-subtle);
+  --color-hairline-strong: var(--t-border-strong);
+  --color-hairline-tertiary: var(--t-border-strong);
+
+  --color-ink: var(--t-text);
+  --color-ink-muted: var(--t-text-secondary);
+  --color-ink-subtle: var(--t-text-muted);
+  --color-ink-tertiary: var(--t-text-muted);
+
+  --color-primary: var(--t-brand);
+  --color-primary-text: var(--t-brand);
+  --color-primary-hover: color-mix(in oklch, var(--t-brand), var(--t-text) 14%);
+  --color-primary-focus: var(--t-brand);
+  --color-on-primary: var(--t-brand-ink);
+  --color-brand-soft: var(--t-brand-soft);
+  --color-selection: var(--t-selection);
+
+  /* Palette-adaptive derived accents & depth tokens */
+  --color-accent-soft: color-mix(in oklch, var(--color-primary) 11%, transparent);
+  --color-accent-line: color-mix(in oklch, var(--color-primary) 34%, transparent);
+  --color-accent-line-strong: color-mix(in oklch, var(--color-primary) 58%, transparent);
+  --color-accent-glow: color-mix(in oklch, var(--color-primary) 18%, transparent);
+  --color-scrim: color-mix(in oklch, var(--color-canvas-deep) 74%, transparent);
+  --color-ghost: color-mix(in oklch, var(--color-ink) 4.5%, transparent);
+  --color-hairline-inset: color-mix(in oklch, var(--color-ink) 6%, transparent);
+
+  /* Contribution heatmap ramp directly from the active palette */
+  --heatmap-0: var(--t-field-bg);
+  --heatmap-1: var(--t-field-dim);
+  --heatmap-2: var(--t-field-mid);
+  --heatmap-3: var(--t-field-lit);
+  --heatmap-4: var(--t-field-crest);
+
+  /* Refined Kinetic Spotlight radius scale */
+  --radius-xs: 3px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  /* Modern layered shadows & specular edges (overridden cleanly for light mode) */
+  --shadow-elevation:
+    0 1px 0 0 color-mix(in oklch, white 5%, transparent) inset,
+    0 10px 30px -14px color-mix(in oklch, black 46%, transparent);
+  --shadow-elevation-hover:
+    0 1px 0 0 color-mix(in oklch, white 9%, transparent) inset,
+    0 22px 48px -18px color-mix(in oklch, black 58%, transparent);
+  --shadow-pill:
+    0 1px 0 0 color-mix(in oklch, white 7%, transparent) inset,
+    0 14px 36px -12px color-mix(in oklch, black 52%, transparent);
+  --shadow-stage:
+    0 1px 0 0 color-mix(in oklch, white 8%, transparent) inset,
+    0 28px 64px -22px color-mix(in oklch, black 60%, transparent);
+
+  /* Type scale: Geist Variable display & body, tight tracking, calm weight steps */
+  --text-display-xl: clamp(2.5rem, 1.4rem + 3.4vw, 4.25rem);
+  --text-display-xl--line-height: 1.04;
+  --text-display-xl--letter-spacing: -0.035em;
+  --text-display-xl--font-weight: 600;
+
+  --text-display-lg: clamp(2.25rem, 1.5rem + 2.2vw, 3.25rem);
+  --text-display-lg--line-height: 1.04;
+  --text-display-lg--letter-spacing: -0.035em;
+  --text-display-lg--font-weight: 600;
+
+  --text-display-md: clamp(1.75rem, 1.35rem + 1.2vw, 2.35rem);
+  --text-display-md--line-height: 1.12;
+  --text-display-md--letter-spacing: -0.028em;
+  --text-display-md--font-weight: 600;
+
+  --text-headline: 1.625rem;
+  --text-headline--line-height: 1.18;
+  --text-headline--letter-spacing: -0.024em;
+  --text-headline--font-weight: 600;
+
+  --text-card-title: 1.25rem;
+  --text-card-title--line-height: 1.24;
+  --text-card-title--letter-spacing: -0.018em;
+  --text-card-title--font-weight: 600;
+
+  --text-subhead: 1.125rem;
+  --text-subhead--line-height: 1.4;
+  --text-subhead--letter-spacing: -0.01em;
+
+  --text-body-lg: 1.0625rem;
+  --text-body-lg--line-height: 1.55;
+  --text-body-lg--letter-spacing: -0.008em;
+
+  --spacing-section: 88px;
+
+  /* Motion curve: confident exponential deceleration */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-canvas-deep);
+    scroll-behavior: smooth;
+    caret-color: var(--color-primary);
+  }
+
+  /* Light-mode surface shadows remain crisp and quiet without dark muddiness. */
+  html[data-mode='light'] {
+    --color-primary-text: color-mix(in oklch, var(--t-brand), black 26%);
+    --color-primary-hover: color-mix(in oklch, var(--t-brand), black 12%);
+    --color-scrim: color-mix(in oklch, var(--color-canvas-deep) 68%, transparent);
+    --color-hairline-inset: color-mix(in oklch, var(--color-ink) 8%, transparent);
+    --shadow-elevation:
+      0 1px 0 0 color-mix(in oklch, white 72%, transparent) inset,
+      0 6px 20px -10px color-mix(in oklch, var(--color-ink) 12%, transparent);
+    --shadow-elevation-hover:
+      0 1px 0 0 color-mix(in oklch, white 82%, transparent) inset,
+      0 16px 36px -14px color-mix(in oklch, var(--color-ink) 16%, transparent);
+    --shadow-pill:
+      0 1px 0 0 color-mix(in oklch, white 86%, transparent) inset,
+      0 12px 30px -12px color-mix(in oklch, var(--color-ink) 16%, transparent);
+    --shadow-stage:
+      0 1px 0 0 color-mix(in oklch, white 84%, transparent) inset,
+      0 24px 56px -22px color-mix(in oklch, var(--color-ink) 18%, transparent);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-sans);
+    text-wrap: balance;
+  }
+
+  /* Theme switcher checkmark tracks aria-selected without extra classes. */
+  [data-theme-option] [data-theme-check] {
+    opacity: 0;
+  }
+
+  [data-theme-option][aria-selected='true'] [data-theme-check] {
+    opacity: 1;
+  }
+
+  ::selection {
+    background: var(--color-selection);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* Unified arrow-free scrollbar across the page, theme menu, and matrices. */
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  *::-webkit-scrollbar-track,
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: color-mix(in oklch, var(--color-ink) 20%, transparent);
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklch, var(--color-ink) 38%, transparent);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--t-scroll-thumb) transparent;
+    }
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* Brand lockups swap cleanly via data-mode set pre-paint on <html>. Kept
+   outside @layer base so unlayered component display rules never reveal both. */
+html[data-mode='light'] .asset-dark,
+html[data-mode='dark'] .asset-light {
+  display: none !important;
+}

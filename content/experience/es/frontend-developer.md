@@ -1,5 +1,5 @@
 ---
-role: Junior .NET Full-Stack Developer | Blazor
+role: Software Developer | .NET & Blazor
 company: Control Online International
 start: "2026-05"
 end: "Actualmente"
