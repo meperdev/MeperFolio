@@ -7,11 +7,16 @@ import {
   getProjects,
   getSite,
 } from './content';
+import {
+  extractGithubUsername,
+  fetchGithubContributions,
+  type GithubContributions,
+} from './github-contributions';
 import type { Locale } from './i18n';
 
 export interface NavSection {
   id: string;
-  key: 'about' | 'experience' | 'projects' | 'certifications';
+  key: 'about' | 'experience' | 'projects' | 'studio' | 'certifications';
   count?: number;
 }
 
@@ -20,6 +25,7 @@ export interface PageData {
   site: CollectionEntry<'site'>['data'];
   about: CollectionEntry<'about'>[];
   experience: CollectionEntry<'experience'>[];
+  studio: CollectionEntry<'projects'> | null;
   projects: {
     apps: CollectionEntry<'projects'>[];
     webs: CollectionEntry<'projects'>[];
@@ -30,11 +36,13 @@ export interface PageData {
   certifications: CollectionEntry<'certifications'>[];
   navSections: NavSection[];
   stars: Record<string, number>;
+  contributions: GithubContributions | null;
   cvFile: string;
   year: number;
   hasAbout: boolean;
   hasExperience: boolean;
   hasProjects: boolean;
+  hasStudio: boolean;
   hasCertifications: boolean;
 }
 
@@ -106,28 +114,38 @@ export async function loadPageData(locale: Locale): Promise<PageData> {
 
   const sortedProjects = sortById(projects);
   const sortedPlugins = sortById(plugins);
-  const stars = await loadStars(
-    sortedProjects
-      .map((entry) => entry.data.repo)
-      .filter((repo): repo is string => typeof repo === 'string'),
-  );
+  const githubUsername = extractGithubUsername(site.data.github);
+  const [stars, contributions] = await Promise.all([
+    loadStars(
+      sortedProjects
+        .map((entry) => entry.data.repo)
+        .filter((repo): repo is string => typeof repo === 'string'),
+    ),
+    fetchGithubContributions(githubUsername),
+  ]);
+
+  const studio =
+    sortedProjects.find(
+      (entry) => entry.data.listed === false && entry.data.logo === 'mepersoft',
+    ) ?? null;
 
   const hasAbout = about.length > 0;
   const hasExperience = experience.length > 0;
   const hasProjects = sortedProjects.length > 0 || sortedPlugins.length > 0;
+  const hasStudio = studio !== null;
   const hasCertifications = certifications.length > 0;
   const listedProjects = sortedProjects.filter((entry) => entry.data.listed !== false);
 
-  // S4 order: About, Projects, Experience, Certifications. Counts follow the
-  // same listed-only rule for projects plus published plugins; About has none.
+  // Work-first Kinetic Spotlight order: Projects, Studio, About, Experience, Certifications.
   const navCandidates: (NavSection & { available: boolean })[] = [
-    { id: 'about', key: 'about', available: hasAbout },
     {
       id: 'projects',
       key: 'projects',
       count: listedProjects.length + sortedPlugins.length,
       available: hasProjects,
     },
+    { id: 'studio', key: 'studio', available: hasStudio },
+    { id: 'about', key: 'about', available: hasAbout },
     {
       id: 'experience',
       key: 'experience',
@@ -150,6 +168,7 @@ export async function loadPageData(locale: Locale): Promise<PageData> {
     site: site.data,
     about,
     experience,
+    studio,
     projects: {
       apps: sortedProjects.filter((entry) => entry.data.category === 'app'),
       webs: sortedProjects.filter((entry) => entry.data.category === 'web'),
@@ -160,11 +179,13 @@ export async function loadPageData(locale: Locale): Promise<PageData> {
     certifications,
     navSections,
     stars,
+    contributions,
     cvFile: site.data.cv?.split('/').pop() ?? '',
     year: new Date().getFullYear(),
     hasAbout,
     hasExperience,
     hasProjects,
+    hasStudio,
     hasCertifications,
   };
 }
