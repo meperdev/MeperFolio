@@ -39,8 +39,8 @@ A working developer's portfolio that is itself a product of his own studio: the 
 ## Brand Commitments
 
 - Name: Santiago Villabona; studio: MeperSoft.
-- Visual world: the Omarchy-derived system documented in `DESIGN-omarchy.md` (terminal voice, mono-first headlines, zero radius, ring elevation, single accent per palette, 22 palettes). The owner asked to keep this intent and type of design.
-- Cat mascots in the MeperSoft project covers; the `print("I love cats")` terminal line is a personal signature.
+- Visual world: The **Kinetic Spotlight** modern gallery built on top of the 22 runtime Omarchy colour palettes (`src/styles/themes.css` + `src/styles/contrast-overrides.css`), single chromatic accent per palette, refined radii, `Geist Variable` display/UI typography, and restrained `JetBrains Mono Variable` for telemetry/data. Less literal terminal chrome, same palette-switching DNA.
+- Real portrait photo (`/avatar.jpeg`) in the hero, cat mascots in the MeperSoft project covers, real build-time GitHub contributions (`@meperdev`), and `print("I love cats")` as a personal signature.
 
 ## Evidence on Hand
 

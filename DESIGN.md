@@ -1,8 +1,9 @@
 ---
 name: MeperFolio
-description: A hard-edged, mono-voiced portfolio on the Omarchy palette contract, with two fixed exits and a scrolling deck of work.
+description: A modern Kinetic Spotlight portfolio powered by 22 interchangeable Omarchy palettes, Geist display typography, live GitHub activity, and an interactive work stage.
 colors:
   canvas: "#1a1b26"
+  canvas-deep: "#13141c"
   surface-1: "#1f2230"
   surface-2: "#24283b"
   hairline: "#24283b"
@@ -14,59 +15,62 @@ colors:
   on-primary: "#0c0e10"
 typography:
   display-lg:
-    fontFamily: "JetBrains Mono Variable, ui-monospace, monospace"
-    fontSize: "clamp(2rem, 1.2rem + 2.8vw, 3.5rem)"
+    fontFamily: "Geist Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(2.25rem, 1.5rem + 2.2vw, 3.25rem)"
     fontWeight: 600
-    lineHeight: 1.1
-    letterSpacing: "-0.032em"
+    lineHeight: 1.04
+    letterSpacing: "-0.035em"
   display-md:
-    fontFamily: "JetBrains Mono Variable, ui-monospace, monospace"
+    fontFamily: "Geist Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem)"
     fontWeight: 600
     lineHeight: 1.15
-    letterSpacing: "-0.025em"
-  monogram:
-    fontFamily: "JetBrains Mono Variable, ui-monospace, monospace"
-    fontSize: "28px"
-    letterSpacing: "0.08em"
+    letterSpacing: "-0.028em"
+  spotlight-title:
+    fontFamily: "Geist Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "26px"
+    fontWeight: 600
+    lineHeight: 1.18
+    letterSpacing: "-0.024em"
   card-title:
-    fontFamily: "JetBrains Mono Variable, ui-monospace, monospace"
-    fontSize: "1.375rem"
-    fontWeight: 500
-    lineHeight: 1.25
-    letterSpacing: "-0.018em"
-  title-sm:
-    fontFamily: "JetBrains Mono Variable, ui-monospace, monospace"
-    fontSize: "16px"
-    fontWeight: 500
-    lineHeight: 1.3
+    fontFamily: "Geist Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 600
+    lineHeight: 1.28
+    letterSpacing: "-0.015em"
   body-lg:
-    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontFamily: "Geist Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 400
-    lineHeight: 1.5
+    lineHeight: 1.62
     letterSpacing: "-0.006em"
   body:
-    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontFamily: "Geist Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "15px"
     fontWeight: 400
-    lineHeight: 1.6
+    lineHeight: 1.56
   body-sm:
-    fontFamily: "Geist Variable, system-ui, sans-serif"
-    fontSize: "14px"
-    fontWeight: 400
-    lineHeight: 1.2
-  control:
-    fontFamily: "Geist Variable, system-ui, sans-serif"
-    fontSize: "13px"
-    fontWeight: 400
+    fontFamily: "Geist Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "13.5px"
+    fontWeight: 500
+    lineHeight: 1.25
+  metric:
+    fontFamily: "JetBrains Mono Variable, ui-monospace, monospace"
+    fontSize: "26px"
+    fontWeight: 600
+    lineHeight: 1
+    letterSpacing: "-0.03em"
   meta:
     fontFamily: "JetBrains Mono Variable, ui-monospace, monospace"
     fontSize: "12px"
-    fontWeight: 400
-    lineHeight: 1.4
+    fontWeight: 500
+    lineHeight: 1.3
 rounded:
-  none: "0px"
+  xs: "3px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "20px"
   full: "9999px"
 spacing:
   xs: "8px"
@@ -74,160 +78,88 @@ spacing:
   md: "16px"
   lg: "24px"
   xl: "32px"
-  section: "96px"
+  section: "88px"
 components:
+  floating-nav:
+    backgroundColor: "color-mix(in oklch, var(--color-surface-1) 82%, transparent)"
+    rounded: "{rounded.full}"
+    height: "48px"
   exit-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
-    typography: "{typography.body}"
-    rounded: "{rounded.none}"
-    padding: "0 16px"
-    height: "48px"
+    rounded: "10px"
+    minHeight: "46px"
+    padding: "0 20px"
   exit-secondary:
+    backgroundColor: "color-mix(in oklch, var(--color-surface-1) 88%, transparent)"
     textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.none}"
-    padding: "0 16px"
-    height: "48px"
-  nav-row:
-    textColor: "{colors.ink-muted}"
-    typography: "{typography.body}"
-    padding: "0 12px"
-    height: "40px"
-  nav-row-active:
-    backgroundColor: "{colors.surface-2}"
-    textColor: "{colors.ink}"
+    rounded: "10px"
+    minHeight: "46px"
+    padding: "0 20px"
+  github-pulse:
+    backgroundColor: "{colors.surface-1}"
+    rounded: "14px"
+    padding: "18px 18px 16px"
+  spotlight-stage:
+    backgroundColor: "{colors.surface-1}"
+    rounded: "{rounded.lg}"
+  dock-card:
+    backgroundColor: "{colors.surface-1}"
+    rounded: "{rounded.md}"
+    minHeight: "118px"
   project-card:
     backgroundColor: "{colors.surface-1}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.lg}"
   tag:
+    backgroundColor: "{colors.surface-2}"
     textColor: "{colors.ink-muted}"
     typography: "{typography.meta}"
-    rounded: "{rounded.none}"
-    padding: "4px 8px"
+    rounded: "{rounded.full}"
 ---
 
 # Design System: MeperFolio
 
 ## Overview
 
-The site speaks in a terminal voice without dressing up as a terminal. Headlines are monospaced and loud, prose is quiet Geist, every edge is square, and one accent per palette does all the pointing. The world comes from Omarchy; its full analysis lives in `DESIGN-omarchy.md`. This file describes what MeperFolio builds with it.
-
-Two audiences share the page equally, recruiters and clients, so the identity column always shows two exits: hire, or commission a project. Everything else is evidence.
-
-**Key Characteristics:**
-
-- A fixed identity column beside a scrolling deck of sections.
-- 22 interchangeable palettes behind one token contract.
-- Zero radius, 1px hairlines, no blurred shadows.
-- Full-bleed project art as the only other source of colour.
+MeperFolio uses a **Kinetic Spotlight** gallery architecture designed for equal clarity between recruiters and prospective MeperSoft clients. It replaces literal terminal chrome with modern layered dark/light surfaces, `Geist Variable` display typography, refined radii, and purposeful 60fps motion — while preserving the signature 22-palette Omarchy token engine, single-accent discipline, cat mascots, and `print("I love cats")` personal note.
 
 ## Colors
 
-The frontmatter holds Tokyo Night, the reference palette. At runtime every role is an alias onto a `--t-*` token in `src/styles/themes.css`, re-pointed by `html[data-theme]`.
+The frontmatter lists Tokyo Night (reference dark palette). At runtime, every role aliases onto `--t-*` tokens in generated `src/styles/themes.css`, switched instantaneously via `html[data-theme]` and `html[data-mode="dark"|"light"]`.
 
-### Primary
-
-- **Accent** (`--color-primary`): the hire button, the active row's count, the featured project's site link, focus rings and the caret.
-
-### Neutral
-
-- **Canvas, surface-1, surface-2:** page, panel, and active or hovered state.
-- **Hairline, hairline-strong:** separation, and interactive borders.
-- **Ink, ink-muted, ink-subtle:** titles, prose, metadata.
-
-### Named Rules
-
-**The One Accent Rule.** A palette has one accent. Technologies, categories and issuers never get a colour of their own.
-
-**The Generated File Rule.** `themes.css` is generated and never edited by hand. Contrast corrections live in `src/styles/contrast-overrides.css`.
-
-**The AA Everywhere Rule.** Text reaches 4.5:1 on canvas, surface-1 and surface-2 in all 22 palettes. `tests/contrast.test.ts` measures tokens; `tests/visual.test.ts` measures rendered cards.
+- **Single Accent Rule:** Each palette supplies one `--color-primary` driving CTAs, active dock/filter indicators, focus rings, the heatmap crest, and the caret.
+- **Generated File Rule:** Never hand-edit `src/styles/themes.css`; place palette-derived WCAG AA corrections in `src/styles/contrast-overrides.css`.
+- **Heatmap Ramp:** GitHub contribution levels `0–4` map strictly onto `--t-field-bg`, `--t-field-dim`, `--t-field-mid`, `--t-field-lit`, and `--t-field-crest`, so every dark and light palette stays cohesive.
+- **AA Everywhere Rule:** `tests/contrast.test.ts` enforces >= 4.5:1 on all 22 palettes + `:root`.
 
 ## Typography
 
-**Display and Label Font:** JetBrains Mono Variable. **Body Font:** Geist Variable.
+- **Display, Navigation, Controls & Prose:** `Geist Variable` (weight `600` for headings with tight `-0.035em` display tracking).
+- **Telemetry & Data Only:** `JetBrains Mono Variable` for contribution totals, `@meperdev`, dates, stack pills, `kbd`, and `print("I love cats")`.
+- **Twelve Pixel Floor:** No visible text renders below `12px`.
+- **No Kicker Rule:** Headings carry no eyebrow labels or chapter numbers.
 
-### Hierarchy
+## Layout & Topology
 
-- **Display large:** the name, at most two lines on desktop.
-- **Display medium:** section headings.
-- **Card title:** the featured project and the role in Experience. **Title small:** grid cards.
-- **Body large:** the About paragraph, up to 62ch. **Body:** descriptions, navigation and buttons.
-- **Body small and control:** contact links, secondary actions, toolbar.
-- **Meta:** categories, counts and dates, with tabular numerals.
+- **Natural document scroll:** No locked `100vh` outer container or trapped inner scroller.
+- **Desktop (`>= 1024px`):** Centered floating pill header (`FloatingNav`) above an asymmetric `5fr / 7fr` hero (`HeroSpotlight`):
+  - Left column: real `/avatar.jpeg` portrait (`108–112px` circular frame), name, role/stack, dual hire/MeperSoft exits, contact links, live `GithubActivity` pulse card, and `print("I love cats")`.
+  - Right column: interactive Spotlight Stage above a tall 5-card artwork dock (`min-height: 118px`).
+- **Below the fold:** `Projects` (balanced `4×3` grid in `Todo` view via `span 2` featured card, SSR-visible filter pills, FLIP transitions) → `MeperSoft` Studio commission band (dark/light lockup swap) → `About` (`5fr / 7fr` prose + 2×2 stack cards) → `Experience` (elevated card; timeline sheen for multi-entry roles) → `Certifications` → Footer colophon.
+- **Mobile (`< 1024px`):** Sticky horizontal section nav + fixed `56px` frosted `BottomBar` (`44px+` touch targets, theme menu opening upward, footer clearance).
 
-### Named Rules
+## Motion & Interaction
 
-**The Twelve Pixel Floor.** No visible text renders below 12px.
-
-**The No Kicker Rule.** Headings carry no eyebrow and no number. Category and dates go in a meta row after the title.
-
-## Layout
-
-- **1024px and up:** two columns inside 80rem. The identity column is fixed with a 400px measure shared by exits, links and navigation. Only the deck scrolls; the document never does.
-- **Below 1024px:** one column. Section navigation sticks to the top and a 56px bar, plus the safe area, holds commands, language, theme and back-to-top.
-- **640 to 1023px:** identity and exits sit side by side.
-- **Gutters:** 24px on phones, 32px from 640px, 40px on desktop. Identity, navigation, sections and footer share the same left edge.
-- **Section rhythm:** 96px above and 32px below on desktop, 64px and 24px below that.
-- **Short screens:** the avatar shrinks at 800px of height and disappears at 700px, so both exits always fit.
-
-Projects respond to the deck's width through container queries: compact rows below 480px, two columns from 480px, and a side-by-side featured panel from 560px.
-
-## Elevation & Depth
-
-Depth is tonal: canvas, surface-1, surface-2. Panels use a 1px hairline or the palette's ring token (`--t-elevation`). There are no blurred shadows, glows or gradients. Edge masks appear only where a horizontal row has more items to the right.
-
-## Shapes
-
-Every corner is square. Circles are reserved for the avatar and the theme swatches. Covers run flush to the card's edges, with no inner frame.
-
-## Components
-
-### Exits
-
-The primary fills with the accent and opens the CV dialog, which offers download and email. The secondary is outlined, names MeperSoft below its label, and hovers to surface-2.
-
-### Navigation and Filters
-
-Both use one grammar: the active item takes a surface-2 row, ink text and an accent count. Counts appear only where they inform. Filters are `aria-pressed` buttons on a single line that scrolls when it does not fit.
-
-### Project Cards
-
-One button per card opens the detail dialog. Order: cover, title, one-line meta, one-sentence summary. Meta shows whole words only and folds the rest into `+N`.
-
-Illustrations fill the cover. Wordmarks must stay whole: set `coverColor` in the project's frontmatter to the logo's flat background, and the art is contained over it.
-
-### Featured Project
-
-One project carries `featured: true`. It shows its full description and a direct link to the live site.
-
-### Toolbar
-
-Commands, language and theme form one joined 40px group above the deck. Language order is always ES, EN.
-
-### Signature
-
-`print("I love cats")` types itself at the foot of the identity column, or in the footer below 1024px. It stays small and muted, and is hidden on short screens.
-
-### Motion
-
-One authored moment: the identity column staggers in on load. Section reveals stay within 8px and 300ms. Reduced motion disables both, and content is visible without JavaScript.
+- **Focal entrance:** Short staggered hero arrival + column-wave reveal on the visible `6m` GitHub heatmap (settled under `~700ms`).
+- **Continuity:** GPU-translated sliding pill indicator in `FloatingNav`, `260ms–280ms` plate/copy swap on Spotlight dock selection, FLIP (`Web Animations API`) glide on catalog filtering, instant fade on `1a` heatmap switch.
+- **Feedback:** Inner-surface hover lift (stationary button hit target), rAF-throttled pointer specular sheen on fine pointers, non-clipping keyboard/hover tooltips on GitHub day cells.
+- **Reduced motion:** `prefers-reduced-motion: reduce` collapses spatial movement while keeping state changes legible.
+- **Keyboard discipline:** No global scroll-hijacking arrow keys; `ArrowLeft`/`ArrowRight` are scoped strictly to the Spotlight Dock and heatmap grid; `Ctrl/Cmd+K` opens the zero-`<input>` command palette; `Escape` closes active overlays.
 
 ## Do's and Don'ts
 
-### Do:
-
-- **Do** keep both exits visible at every desktop size, down to 1024×640.
-- **Do** put interface strings in `src/i18n/ui.ts` and everything else in `content/`.
-- **Do** keep touch targets at 44px or more below 1024px.
-- **Do** check a light and a dark palette before shipping a visual change.
-
-### Don't:
-
-- **Don't** name a raw colour in a component. `coverColor` is the only exception, because it belongs to the artwork.
-- **Don't** mark state with a bar on one side of an element.
-- **Don't** crop a wordmark or cut a technology name mid-word.
-- **Don't** float controls over content.
-- **Don't** add availability, location or metrics the owner has not confirmed.
+- **Do** derive shadows, tints, and borders via `color-mix(in oklch, ...)` from semantic tokens so all 17 dark and 5 light palettes adapt automatically.
+- **Do** keep `html[data-mode]` `.asset-dark`/`.asset-light` rules outside `@layer base` so component `display` rules cannot reveal both lockups.
+- **Don't** hardcode raw hex colours outside project frontmatter `coverColor`.
+- **Don't** shrink the Spotlight Dock cards below `108px` or replace `/avatar.jpeg` with initials.
+- **Don't** fabricate availability, location, testimonials, or unverified metrics.
