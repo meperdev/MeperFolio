@@ -1,0 +1,98 @@
+/* ---------------------------------------------------------------------------
+ * MeperSoft Studio Commission Band: elevated showcase panel with dark/light
+ * brand lockup and dual client exits.
+ * ------------------------------------------------------------------------- */
+.studio-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  overflow: hidden;
+  padding: 28px 24px;
+  border: 1px solid color-mix(in oklch, var(--color-primary) 28%, var(--color-hairline));
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(
+      560px 320px at 90% 10%,
+      color-mix(in oklch, var(--color-primary) 12%, transparent),
+      transparent 72%
+    ),
+    var(--color-surface-1);
+  box-shadow: var(--shadow-stage);
+}
+
+.studio-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas-deep);
+}
+
+.studio-lockup {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  object-fit: contain;
+}
+
+.studio-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.studio-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-display-md);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.028em;
+  color: var(--color-ink);
+}
+
+.studio-desc {
+  margin: 0;
+  max-width: 60ch;
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+}
+
+.studio-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+@media (min-width: 1024px) {
+  .studio-panel {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: 40px;
+    padding: 40px;
+  }
+
+  .studio-brand {
+    min-height: 196px;
+    padding: 32px;
+  }
+}

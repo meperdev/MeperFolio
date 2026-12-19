@@ -1,62 +1,67 @@
 /* ---------------------------------------------------------------------------
- * Identity block: avatar, name, role, stack tagline, exits and contacts.
+ * Hero shared identity primitives: portrait avatar, dual exits, contact row,
+ * and email confirmation state.
  * ------------------------------------------------------------------------- */
-.identity-grid {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: 100%;
-}
-
-.identity-main {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.avatar,
-.identity-avatar {
+.hero-avatar {
   display: block;
   flex: none;
-  width: 72px;
-  height: 72px;
+  width: 88px;
+  height: 88px;
   border-radius: 9999px;
   object-fit: cover;
-  outline: 1px solid var(--color-hairline-strong);
-  outline-offset: -1px;
+  object-position: center 20%;
+  border: 2px solid color-mix(in oklch, var(--color-ink) 18%, transparent);
+  background: var(--color-surface-2);
+  box-shadow:
+    0 1px 0 0 color-mix(in oklch, white 14%, transparent) inset,
+    0 10px 26px -10px color-mix(in oklch, black 46%, transparent);
   transition:
-    transform 0.3s var(--ease-out-expo),
-    outline-color 0.3s ease;
+    transform 280ms var(--ease-out-expo),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
 }
 
-.avatar:hover {
+html[data-mode='light'] .hero-avatar {
+  border-color: color-mix(in oklch, var(--color-ink) 14%, transparent);
+  box-shadow: 0 10px 24px -12px color-mix(in oklch, var(--color-ink) 22%, transparent);
+}
+
+.hero-avatar:hover {
   transform: scale(1.03);
-  outline-color: color-mix(in oklch, var(--color-primary) 50%, transparent);
+  border-color: var(--color-accent-line-strong);
+  box-shadow:
+    0 0 0 4px var(--color-accent-soft),
+    0 12px 28px -10px color-mix(in oklch, black 45%, transparent);
 }
 
-.identity-name {
-  margin: 24px 0 0;
-  max-width: 100%;
-  font-family: var(--font-mono);
+.hero-identity-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.hero-name {
+  margin: 0;
+  font-family: var(--font-sans);
   font-size: var(--text-display-lg);
   font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.032em;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: var(--color-ink);
   overflow-wrap: anywhere;
 }
 
-.identity-role {
-  margin: 12px 0 0;
+.hero-role {
+  margin: 10px 0 0;
   font-family: var(--font-sans);
-  font-size: var(--text-body-lg);
-  line-height: 1.5;
-  letter-spacing: -0.006em;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
   color: var(--color-ink-muted);
 }
 
-.identity-tagline {
+.hero-tagline {
   margin: 8px 0 0;
   font-family: var(--font-mono);
   font-size: 13px;
@@ -65,167 +70,127 @@
   overflow-wrap: anywhere;
 }
 
-.identity-actions {
+.hero-exits {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: 100%;
-  min-width: 0;
-}
-
-.identity-exits {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  max-width: 360px;
-  margin-top: 32px;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
 }
 
 .exit-button {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  height: 48px;
-  padding: 0 16px;
-  border-radius: 0;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 10px;
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 14px;
+  font-weight: 600;
   line-height: 1.2;
-  text-align: left;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
   transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
+    transform 180ms var(--ease-out-expo),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
 }
 
 .exit-primary {
   border: 1px solid var(--color-primary);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  font-weight: 500;
 }
 
 .exit-primary:hover {
   border-color: var(--color-primary-hover);
   background: var(--color-primary-hover);
+  transform: translateY(-1px);
 }
 
 .exit-secondary {
-  border: 1px solid var(--color-hairline-strong);
-  background: transparent;
+  border: 1px solid color-mix(in oklch, var(--color-hairline-strong) 75%, transparent);
+  background: color-mix(in oklch, var(--color-surface-1) 88%, transparent);
   color: var(--color-ink);
+  font-weight: 500;
 }
 
 .exit-secondary:hover {
   background: var(--color-surface-2);
-}
-
-.exit-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.exit-label {
-  font-size: 15px;
-}
-
-.exit-sub {
-  font-size: 12px;
-  line-height: 1.1;
-  color: var(--color-ink-muted);
+  border-color: var(--color-accent-line);
+  transform: translateY(-1px);
 }
 
 .exit-arrow {
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
+  transition: transform 200ms var(--ease-out-expo);
 }
 
-.identity-contacts {
+.exit-button:hover .exit-arrow {
+  transform: translateX(2px);
+}
+
+.hero-contacts {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 20px;
-  margin-top: 24px;
+  gap: 6px 18px;
+  margin-top: 14px;
 }
 
 .contact-link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   min-height: 44px;
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--color-ink-muted);
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color 160ms ease;
 }
 
 .contact-link:hover {
   color: var(--color-ink);
 }
 
+.contact-link.is-copied {
+  color: var(--color-primary);
+}
+
 .contact-icon {
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
 }
 
 .email-copy-status {
-  font-family: var(--font-sans);
+  font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.4;
-  color: var(--color-ink-subtle);
-}
-
-/* 640–1023px: identity block becomes a two-column grid. */
-@media (min-width: 640px) and (max-width: 1023.98px) {
-  .identity-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 32px;
-    align-items: start;
-  }
-
-  .identity-exits {
-    margin-top: 0;
-  }
+  color: var(--color-primary);
 }
 
 @media (min-width: 1024px) {
+  .hero-avatar {
+    width: 108px;
+    height: 108px;
+  }
+
   .contact-link {
-    min-height: 24px;
+    min-height: 32px;
   }
 }
 
-/* Short viewports compress the identity block. */
-@media (max-height: 800px) {
-  .identity-avatar {
-    width: 56px;
-    height: 56px;
-  }
-
-  .identity-name {
-    font-size: var(--text-display-md);
-    line-height: 1.15;
-    letter-spacing: -0.025em;
-  }
-}
-
-@media (max-height: 699px) {
-  .identity-avatar {
-    display: none;
-  }
-
-  .identity-name {
-    margin-top: 0;
+@media (min-width: 1280px) {
+  .hero-avatar {
+    width: 112px;
+    height: 112px;
   }
 }

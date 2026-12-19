@@ -1,5 +1,6 @@
 /* ---------------------------------------------------------------------------
- * Reduced motion: every animated system above flattens to its final state.
+ * Reduced motion: removes spatial travel and ambient loops while keeping
+ * meaningful opacity/color feedback legible.
  * ------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -19,34 +20,44 @@
     transition-delay: 0ms;
   }
 
-  .card,
-  .card:hover {
+  .js .github-week {
+    animation: none;
+    opacity: 1;
     transform: none;
-    transition-property: background-color, border-color;
   }
 
-  .avatar,
-  .avatar:hover {
-    transform: none;
-    transition: none;
+  .floating-nav-indicator {
+    transition-property: opacity;
   }
 
+  .hero-avatar,
+  .hero-avatar:hover,
   .exit-button,
-  .site-nav-link,
-  .bottom-bar-item,
-  .locale-option,
-  .deck-toolbar,
-  .project-filter,
-  .featured-action,
-  .project-card,
-  .cred-row-link {
-    transition: none;
+  .exit-button:hover,
+  .exit-button:hover .exit-arrow,
+  .spotlight-btn,
+  .spotlight-btn:hover,
+  .dock-card,
+  .dock-card:hover,
+  .dock-card:hover .dock-thumb-img,
+  .project-card-inner,
+  .project-card:hover .project-card-inner,
+  .project-card:hover .card-cover-art,
+  .project-card:hover .card-cover-preview,
+  .github-day:hover,
+  .github-day:focus-visible {
+    transform: none;
   }
 
-  .project-card .card-cover-art,
-  .project-card:hover .card-cover-art {
-    transform: none;
-    transition: none;
+  .spotlight-stage::before,
+  .project-card-inner::before {
+    display: none;
+  }
+
+  .spotlight-stage.is-swapping .spotlight-plate-img,
+  .spotlight-stage.is-swapping .spotlight-plate-monogram,
+  .spotlight-stage.is-swapping .spotlight-body-inner {
+    animation: modal-fade 160ms ease-out both;
   }
 
   .timeline-line,
@@ -55,17 +66,19 @@
     transition: none;
   }
 
-  .timeline-line::after {
-    animation: none;
-  }
-
+  .timeline-line::after,
   .cursor-block {
     animation: none;
   }
 
   .cv-modal-panel,
+  .card-modal-panel,
+  .cmdk-panel {
+    animation: modal-fade 140ms ease-out;
+  }
+
   .cv-modal-backdrop,
-  .cmdk-panel,
+  .card-modal-backdrop,
   .cmdk-backdrop {
     animation: none;
   }

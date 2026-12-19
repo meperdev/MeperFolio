@@ -1,13 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
-import Hero from './Hero.astro';
-import SiteNav from './SiteNav.astro';
-import Toolbar from './Toolbar.astro';
-import BottomBar from './BottomBar.astro';
+import FloatingNav from './FloatingNav.astro';
+import HeroSpotlight from './HeroSpotlight.astro';
+import Projects from './Projects.astro';
+import StudioBand from './StudioBand.astro';
 import About from './About.astro';
 import Experience from './Experience.astro';
-import Projects from './Projects.astro';
 import Certifications from './Certifications.astro';
+import BottomBar from './BottomBar.astro';
 import Icon from './Icon.astro';
 import { getUi } from '../i18n/ui';
 import { localePath, toggleLocale, type Locale } from '../lib/i18n';
@@ -29,16 +29,19 @@ const {
   site,
   about,
   experience,
+  studio,
   projects,
   plugins,
   certifications,
   navSections,
   stars,
+  contributions,
   cvFile,
   year,
   hasAbout,
   hasExperience,
   hasProjects,
+  hasStudio,
   hasCertifications,
 } = data;
 
@@ -46,111 +49,119 @@ const title = `${site.name} — ${site.role}`;
 const description = site.role;
 const projectHref =
   site.studio?.url ?? `mailto:${site.email}?subject=${encodeURIComponent(ui.projectSubject)}`;
+
 const SECTION_ICONS = {
   about: 'home',
   projects: 'folder',
+  studio: 'layers',
   experience: 'briefcase',
   certifications: 'award',
 } as const;
 ---
 
 <Base locale={locale} title={title} description={description} redirectToEnglish={locale === 'es'}>
-  <main class="site-shell">
-    <aside class="identity-col" data-identity-column>
-      <div class="identity-block" data-identity-block>
-        <Hero
+  <FloatingNav
+    locale={locale}
+    nextHref={nextHref}
+    nextLocale={nextLocale}
+    labels={site.nav}
+    items={navSections}
+  />
+
+  <main id="top" class="site-shell">
+    <HeroSpotlight
+      locale={locale}
+      name={site.name}
+      role={site.role}
+      tagline={site.tagline}
+      email={site.email}
+      linkedin={site.linkedin}
+      github={site.github}
+      cv={site.cv}
+      studioName={site.studio?.name}
+      hasStudio={hasStudio}
+      projects={projects}
+      plugins={plugins}
+      stars={stars}
+      contributions={contributions}
+    />
+
+    {hasProjects && (
+      <div id="projects" data-section>
+        <Projects
           locale={locale}
-          name={site.name}
-          role={site.role}
-          tagline={site.tagline}
+          title={site.nav.projects}
+          apps={projects.apps}
+          webs={projects.webs}
+          mcps={projects.mcps}
+          herdrMods={projects.herdrMods}
+          plugins={plugins}
+          pluginsLabel={site.nav.plugins}
+          stars={stars}
+        />
+      </div>
+    )}
+
+    {hasStudio && studio && (
+      <div id="studio" data-section>
+        <StudioBand
+          locale={locale}
+          studio={studio}
           email={site.email}
-          linkedin={site.linkedin}
-          github={site.github}
-          cv={site.cv}
-          studioName={site.studio?.name}
           studioUrl={site.studio?.url}
         />
       </div>
+    )}
 
-      <SiteNav locale={locale} labels={site.nav} items={navSections} />
-
-      <div class="signature-wrap">
-        <p class="terminal-signature signature-column">
-          <span class="terminal-text" data-terminal-text='print("I love cats")'></span><span class="cursor-block" aria-hidden="true"></span>
-        </p>
+    {hasAbout && (
+      <div id="about" data-section>
+        <About locale={locale} entries={about} />
       </div>
-    </aside>
+    )}
 
-    <div class="deck-col">
-      <Toolbar locale={locale} nextHref={nextHref} nextLocale={nextLocale} />
-
-      <div data-scroll-root class="split-scroller deck-scroller">
-        {hasAbout && (
-          <div id="about" data-section class="deck-section">
-            <About locale={locale} entries={about} />
-          </div>
-        )}
-
-        {hasProjects && (
-          <div id="projects" data-section class="deck-section">
-            <Projects
-              locale={locale}
-              title={site.nav.projects}
-              apps={projects.apps}
-              webs={projects.webs}
-              mcps={projects.mcps}
-              herdrMods={projects.herdrMods}
-              plugins={plugins}
-              pluginsLabel={site.nav.plugins}
-              stars={stars}
-            />
-          </div>
-        )}
-
-        {hasExperience && (
-          <div id="experience" data-section class="deck-section">
-            <Experience
-              locale={locale}
-              title={site.nav.experience}
-              entries={experience}
-            />
-          </div>
-        )}
-
-        {hasCertifications && (
-          <div id="certifications" data-section class="deck-section">
-            <Certifications
-              locale={locale}
-              title={site.nav.certifications}
-              entries={certifications}
-            />
-          </div>
-        )}
-
-        <!-- Colophon: closes the page; not a snap point, so it can never trap
-              the end of the deck. -->
-        <footer class="site-footer">
-          <div class="footer-inner flex items-center justify-between gap-4 border-t border-hairline py-6">
-            <div class="footer-left flex flex-col gap-1.5">
-              <p class="terminal-signature signature-footer">
-                <span class="terminal-text" data-terminal-text='print("I love cats")'></span><span class="cursor-block" aria-hidden="true"></span>
-              </p>
-              <p class="font-mono text-xs text-ink-subtle">
-                © {year} {site.name}
-              </p>
-            </div>
-            <button
-              type="button"
-              data-cmdk-open
-              class="hidden items-center gap-2 font-mono text-xs text-ink-subtle lg:inline-flex transition-colors duration-200 hover:text-primary"
-            >
-              <kbd class="border border-hairline bg-surface-1 px-1.5 py-0.5 text-xs text-ink-tertiary">Ctrl+K</kbd>
-              <span>{ui.commands}</span>
-            </button>
-          </div>
-        </footer>
+    {hasExperience && (
+      <div id="experience" data-section>
+        <Experience locale={locale} title={site.nav.experience} entries={experience} />
       </div>
-    </div>
+    )}
+
+    {hasCertifications && (
+      <div id="certifications" data-section>
+        <Certifications locale={locale} title={site.nav.certifications} entries={certifications} />
+      </div>
+    )}
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <p class="terminal-signature">
+            <span class="terminal-text" data-terminal-text='print("I love cats")'></span><span class="cursor-block" aria-hidden="true"></span>
+          </p>
+          <p class="font-mono text-xs text-ink-subtle">
+            © {year} {site.name}
+          </p>
+        </div>
+
+        <div class="footer-right">
+          <div class="footer-links">
+            <a href={site.linkedin} target="_blank" rel="noopener noreferrer" class="footer-link">
+              LinkedIn
+            </a>
+            <a href={site.github} target="_blank" rel="noopener noreferrer" class="footer-link">
+              GitHub
+            </a>
+            <a href={`mailto:${site.email}`} class="footer-link">
+              Email
+            </a>
+          </div>
+
+          <button type="button" data-cmdk-open class="footer-cmdk-btn">
+            <kbd>Ctrl+K</kbd>
+            <span>{ui.commands}</span>
+          </button>
+        </div>
+      </div>
+    </footer>
   </main>
 
   <BottomBar locale={locale} nextHref={nextHref} nextLocale={nextLocale} />
@@ -158,7 +169,7 @@ const SECTION_ICONS = {
   {site.cv && (
     <div data-cv-modal class="cv-modal" hidden>
       <div class="cv-modal-backdrop" data-cv-close></div>
-      <div class="cv-modal-panel">
+      <div class="cv-modal-panel" role="dialog" aria-modal="true" aria-label={ui.cvTitle}>
         <div class="cv-modal-titlebar">
           <span class="cv-modal-file">{cvFile}</span>
           <div class="cv-modal-actions">
@@ -170,8 +181,13 @@ const SECTION_ICONS = {
               <Icon name="mail" class="size-4" />
               <span>{ui.emailMe}</span>
             </a>
-            <button type="button" data-cv-close aria-label={ui.closeCvPreview} class="cv-modal-close">
-              <Icon name="xRound" class="h-3.5 w-3.5" />
+            <button
+              type="button"
+              data-cv-close
+              aria-label={ui.closeCvPreview}
+              class="cv-modal-close"
+            >
+              <Icon name="xRound" class="size-4" />
             </button>
           </div>
         </div>
@@ -185,64 +201,45 @@ const SECTION_ICONS = {
     </div>
   )}
 
-  <!--
-    Palette panel. Fixed so the identity column clip cannot cut it off; app.ts
-    opens it upward from the bottom bar on mobile and anchors it to the toolbar
-    trigger on desktop.
-  -->
-  <div
-    id="theme-menu"
-    data-theme-menu
-    hidden
-    class="theme-menu fixed z-[55] flex w-80 flex-col border border-hairline-strong bg-surface-1 shadow-elevation-hover"
-  >
-    <p class="border-b border-hairline px-3 py-2 font-mono text-xs uppercase tracking-[0.14em] text-ink-tertiary">
-      {ui.themePalettes}
-    </p>
-    <ul role="listbox" aria-label={ui.theme} class="min-h-0 flex-1 overflow-y-auto p-1.5">
-      {
-        THEMES.map((theme) => {
-          const copy = THEME_DESCRIPTIONS[theme.name]?.[locale] ?? '';
-          const mode = MODE_LABELS[theme.mode]?.[locale] ?? '';
-          return (
-            <li role="presentation">
-              <button
-                type="button"
-                role="option"
-                aria-selected="false"
-                data-theme-option={theme.name}
-                class="flex w-full items-center gap-3 px-2.5 py-2 text-left transition-colors duration-150 hover:bg-surface-2 aria-selected:bg-surface-2"
-              >
-                <span
-                  aria-hidden="true"
-                  class="size-3 shrink-0 rounded-full ring-1 ring-hairline-strong"
-                  style={`background:${theme.brand}`}
-                />
-                <span class="min-w-0 flex-1">
-                  <span class="block truncate text-[13px] font-medium text-ink">{theme.label}</span>
-                  <span class="mt-0.5 block truncate text-xs text-ink-muted">{copy}</span>
-                </span>
-                <span class="shrink-0 font-mono text-xs uppercase tracking-[0.1em] text-ink-tertiary">
-                  {mode}
-                </span>
-                <Icon
-                  name="check"
-                  themeCheck
-                  class="size-3.5 shrink-0 text-primary transition-opacity duration-150"
-                />
-              </button>
-            </li>
-          );
-        })
-      }
+  <div id="theme-menu" data-theme-menu hidden class="theme-menu">
+    <p class="theme-menu-heading">{ui.themePalettes}</p>
+    <ul role="listbox" aria-label={ui.theme} class="theme-menu-list">
+      {THEMES.map((theme) => {
+        const copy = THEME_DESCRIPTIONS[theme.name]?.[locale] ?? '';
+        const mode = MODE_LABELS[theme.mode]?.[locale] ?? '';
+        return (
+          <li role="presentation">
+            <button
+              type="button"
+              role="option"
+              aria-selected="false"
+              data-theme-option={theme.name}
+              class="theme-option-btn"
+            >
+              <span
+                aria-hidden="true"
+                class="theme-option-swatch"
+                style={`background:${theme.brand}`}
+              />
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-[13px] font-medium text-ink">{theme.label}</span>
+                <span class="mt-0.5 block truncate text-xs text-ink-muted">{copy}</span>
+              </span>
+              <span class="shrink-0 font-mono text-xs text-ink-subtle">
+                {mode}
+              </span>
+              <Icon
+                name="check"
+                themeCheck
+                class="size-3.5 shrink-0 text-primary transition-opacity duration-150"
+              />
+            </button>
+          </li>
+        );
+      })}
     </ul>
   </div>
 
-  <!--
-    Card detail modal. ONE instance serves every project and plugin card: each
-    card carries its payload in data attributes and scripts/app.ts fills this in,
-    so the page does not ship a modal per entry.
-  -->
   <div class="card-modal" data-card-modal hidden>
     <div class="card-modal-backdrop" data-card-modal-close></div>
     <div
@@ -254,19 +251,28 @@ const SECTION_ICONS = {
       <div class="card-modal-cover">
         <img data-card-modal-img alt="" hidden />
         <span
-          class="font-mono text-4xl tracking-[0.1em] text-ink-tertiary"
+          class="font-mono text-4xl tracking-[0.1em] text-primary"
           data-card-modal-monogram
           aria-hidden="true"
-        >
-        </span>
+        ></span>
       </div>
 
       <div class="card-modal-body">
-        <h3 id="card-modal-title" class="text-2xl text-ink" data-card-modal-title></h3>
-        <p class="mt-4 text-sm leading-relaxed text-ink-muted" data-card-modal-desc></p>
-        <ul class="mt-6 flex flex-wrap gap-1.5" data-card-modal-stack></ul>
+        <h3 id="card-modal-title" class="card-modal-title" data-card-modal-title></h3>
+        <p class="card-modal-desc" data-card-modal-desc></p>
+        <ul class="card-modal-stack" data-card-modal-stack></ul>
 
-        <div class="mt-8 flex flex-wrap items-center gap-3 border-t border-hairline pt-5">
+        <div class="card-modal-foot">
+          <a
+            class="card-modal-action card-modal-action-primary"
+            data-card-modal-site
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+          >
+            {ui.viewSite}
+            <Icon name="external" class="size-3.5" />
+          </a>
           <a
             class="card-modal-action"
             data-card-modal-repo
@@ -278,7 +284,7 @@ const SECTION_ICONS = {
             GitHub
           </a>
           <a
-            class="card-modal-action card-modal-action-ghost"
+            class="card-modal-action"
             data-card-modal-marketplace
             target="_blank"
             rel="noopener noreferrer"
@@ -288,22 +294,13 @@ const SECTION_ICONS = {
             Marketplace
           </a>
           <span
-            class="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-ink-tertiary"
+            class="inline-flex items-center gap-1.5 font-mono text-xs text-ink-subtle"
             data-card-modal-stars
             hidden
           >
             <Icon name="star" class="size-3.5" />
             <span data-card-modal-stars-count></span>
           </span>
-          <a
-            class="card-modal-action card-modal-action-ghost"
-            data-card-modal-site
-            target="_blank"
-            rel="noopener noreferrer"
-            hidden
-          >
-            {ui.viewSite}
-          </a>
           <button
             type="button"
             class="card-modal-action card-modal-action-ghost ml-auto"
@@ -315,7 +312,7 @@ const SECTION_ICONS = {
       </div>
 
       <button type="button" class="card-modal-x" data-card-modal-close aria-label={ui.close}>
-        <Icon name="xSquare" class="size-3.5" />
+        <Icon name="xRound" class="size-4" />
       </button>
     </div>
   </div>
@@ -331,6 +328,18 @@ const SECTION_ICONS = {
       tabindex="-1"
     >
       <ul class="cmdk-list" data-cmdk-list role="listbox" aria-label={ui.commands}>
+        <li role="presentation">
+          <button
+            type="button"
+            class="cmdk-item"
+            role="option"
+            data-cmdk-item
+            data-cmdk-action="top"
+          >
+            <Icon name="home" />
+            <span class="flex-1 text-left">{ui.navHome}</span>
+          </button>
+        </li>
         {navSections.map((section) => (
           <li role="presentation">
             <button
@@ -341,7 +350,9 @@ const SECTION_ICONS = {
               data-cmdk-goto={section.id}
             >
               <Icon name={SECTION_ICONS[section.key]} />
-              <span class="flex-1 text-left">{site.nav[section.key]}</span>
+              <span class="flex-1 text-left">
+                {section.key === 'studio' ? ui.navStudio : site.nav[section.key]}
+              </span>
             </button>
           </li>
         ))}
@@ -377,18 +388,6 @@ const SECTION_ICONS = {
             <Icon name="arrowRight" />
             <span class="flex-1 text-left">{ui.startProject}</span>
           </a>
-        </li>
-        <li role="presentation">
-          <button
-            type="button"
-            class="cmdk-item"
-            role="option"
-            data-cmdk-item
-            data-cmdk-action="top"
-          >
-            <Icon name="arrowUp" />
-            <span class="flex-1 text-left">{ui.backToTop}</span>
-          </button>
         </li>
       </ul>
       <div class="cmdk-footer" aria-hidden="true">

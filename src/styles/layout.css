@@ -1,44 +1,154 @@
 /* ---------------------------------------------------------------------------
- * Shell layout: fixed identity column + scrolling deck on lg+, stacked sticky
- * nav + bottom bar below lg. The deck scroller extends through the right gutter.
+ * Kinetic Spotlight shell: natural document scroll, subtle palette-tinted
+ * ambient aura, clean section rhythm, footer colophon, and mobile bar padding.
  * ------------------------------------------------------------------------- */
 body {
-  padding-bottom: calc(56px + env(safe-area-inset-bottom));
+  position: relative;
+  min-height: 100vh;
+  background-color: var(--color-canvas-deep);
+  background-image:
+    radial-gradient(
+      900px 560px at 74% 26%,
+      color-mix(in oklch, var(--color-primary) 10%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      700px 480px at 14% 72%,
+      color-mix(in oklch, var(--color-primary) 5%, transparent),
+      transparent 72%
+    );
+  background-repeat: no-repeat;
+  padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  overflow-x: clip;
+}
+
+html[data-mode='light'] body {
+  background-image:
+    radial-gradient(
+      900px 560px at 74% 26%,
+      color-mix(in oklch, var(--color-primary) 8%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      700px 480px at 14% 72%,
+      color-mix(in oklch, var(--color-primary) 4%, transparent),
+      transparent 72%
+    );
 }
 
 .site-shell {
-  --page-gutter: 1.5rem;
+  --page-gutter: 1.25rem;
+  --shell-max: 84rem;
+  position: relative;
   display: block;
+  width: 100%;
 }
 
-.identity-col {
-  display: contents;
-}
-
-.identity-block {
-  padding: 2rem var(--page-gutter) 1.5rem;
+.section-band {
+  padding-top: 64px;
+  padding-bottom: 12px;
+  scroll-margin-top: 72px;
 }
 
 .section-content,
 .site-footer {
+  width: 100%;
+  max-width: var(--shell-max);
+  margin-inline: auto;
   padding-inline: var(--page-gutter);
 }
 
-.signature-wrap {
-  display: none;
-  padding: 0;
-}
-
-.signature-column {
-  display: none;
-}
-
-.signature-footer {
+.section-head {
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.site-footer {
+  margin-top: 84px;
+  padding-bottom: 24px;
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding-block: 28px 8px;
+  border-top: 1px solid var(--color-hairline);
+}
+
+.footer-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--color-ink-muted);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.footer-link:hover {
+  color: var(--color-ink);
+}
+
+.footer-cmdk-btn {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-hairline);
+  border-radius: 9999px;
+  background: color-mix(in oklch, var(--color-surface-1) 80%, transparent);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  transition:
+    color 0.18s ease,
+    border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.footer-cmdk-btn:hover {
+  color: var(--color-ink);
+  border-color: var(--color-hairline-strong);
+  background: var(--color-surface-2);
+}
+
+.footer-cmdk-btn kbd {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-ink-tertiary);
 }
 
 .terminal-signature {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   margin: 0;
   font-family: var(--font-mono);
@@ -47,58 +157,77 @@ body {
   color: var(--color-ink-subtle);
 }
 
-.deck-col {
-  display: block;
-  container-type: inline-size;
-}
-
-.deck-toolbar {
-  display: none;
-}
-
-/* Positioned so absolute descendants (the sr-only live region) are clipped by
-   the scroller instead of stretching the document behind it. */
-.deck-scroller {
-  position: relative;
-  padding: 0 0 1.5rem;
-}
-
+/* Theme palette popover (anchored fixed by app.ts). */
 .theme-menu {
+  position: fixed;
+  z-index: 65;
+  display: flex;
+  flex-direction: column;
+  width: min(20rem, calc(100vw - 16px));
   max-height: min(70vh, calc(100dvh - 96px));
+  overflow: hidden;
+  border: 1px solid var(--color-hairline-strong);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklch, var(--color-surface-1) 94%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-elevation-hover);
 }
 
-.deck-section + .deck-section {
-  margin-top: 0;
+.theme-menu-heading {
+  margin: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-hairline);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-ink-subtle);
 }
 
-.section-band {
-  padding-top: 64px;
-  padding-bottom: 24px;
+.theme-menu-list {
+  min-height: 0;
+  flex: 1;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  overflow-y: auto;
 }
 
-@media (min-width: 640px) {
-  .site-shell {
-    --page-gutter: 2rem;
-  }
+.theme-option-btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
 }
 
-@media (max-height: 699px) {
-  .signature-wrap,
-  .signature-footer {
-    display: none;
-  }
+.theme-option-btn:hover,
+.theme-option-btn[aria-selected='true'] {
+  background: var(--color-surface-2);
 }
 
-/* ---------------------------------------------------------------------------
- * Scroll reveal choreography (driven by src/scripts/app.ts). Short and subtle;
- * the hidden initial state is gated behind html.js so no-JS content is visible.
- * ------------------------------------------------------------------------- */
+.theme-option-swatch {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklch, var(--color-ink) 22%, transparent);
+}
+
+/* Scroll reveals gated behind html.js so no-JS content renders immediately. */
 .js [data-reveal] {
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateY(10px);
   transition:
-    opacity 260ms var(--ease-out-expo),
-    transform 260ms var(--ease-out-expo);
+    opacity 280ms var(--ease-out-expo),
+    transform 280ms var(--ease-out-expo);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
@@ -107,11 +236,10 @@ body {
   transform: none;
 }
 
-/* One authored entrance: the identity elements stagger once on load. */
 @keyframes identity-enter {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -120,386 +248,41 @@ body {
 }
 
 .js [data-enter] {
-  animation: identity-enter 480ms var(--ease-out-expo) both;
-  animation-delay: calc(var(--enter-step, 0) * 40ms);
+  animation: identity-enter 440ms var(--ease-out-expo) both;
+  animation-delay: calc(var(--enter-step, 0) * 55ms);
 }
 
-/* ---------------------------------------------------------------------------
- * Section nav: horizontal sticky row below lg, vertical rows inside the
- * identity column on lg+. Active row uses surface-2 + ink + brand count.
- * ------------------------------------------------------------------------- */
-.site-nav {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
-  background: var(--color-canvas);
-  border-bottom: 1px solid var(--color-hairline);
-}
-
-@media (max-width: 1023.98px) {
-  .site-nav.has-more-right {
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%);
-    mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%);
+@media (min-width: 640px) {
+  .site-shell {
+    --page-gutter: 2rem;
   }
 }
 
-.site-nav-list {
-  display: flex;
-  width: max-content;
-  min-width: 100%;
-  margin: 0;
-  padding: 0 var(--page-gutter);
-  list-style: none;
-}
-
-.site-nav-item {
-  flex: none;
-}
-
-.site-nav-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  height: 48px;
-  padding: 0 12px 0 0;
-  font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.3;
-  color: var(--color-ink-muted);
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    color 0.2s ease,
-    background-color 0.2s ease;
-}
-
-.site-nav-item + .site-nav-item .site-nav-link {
-  padding-left: 16px;
-}
-
-/* The label stays on the page gutter; only its tint reaches past it. */
-@media (max-width: 1023.98px) {
-  .site-nav-item:first-child .site-nav-link {
-    margin-left: -12px;
-    padding-left: 12px;
-  }
-}
-
-.site-nav-link:hover {
-  color: var(--color-ink);
-  background: var(--color-surface-1);
-}
-
-.site-nav-count {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink-tertiary);
-}
-
-.site-nav-item.is-active .site-nav-link {
-  color: var(--color-ink);
-  background: var(--color-surface-2);
-}
-
-.site-nav-item.is-active .site-nav-count {
-  color: var(--color-primary);
-}
-
-/* ---------------------------------------------------------------------------
- * Bottom bar (below lg): four equal 44px+ controls over a 56px bar.
- * ------------------------------------------------------------------------- */
-.bottom-bar {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 40;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding-bottom: env(safe-area-inset-bottom);
-  background: var(--color-surface-1);
-  border-top: 1px solid var(--color-hairline);
-}
-
-.bottom-bar-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-width: 44px;
-  min-height: 56px;
-  padding: 0 4px;
-  border: 0;
-  background: transparent;
-  font-family: var(--font-sans);
-  font-size: 12px;
-  line-height: 1.1;
-  color: var(--color-ink-muted);
-  text-decoration: none;
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.bottom-bar-item:hover,
-.bottom-bar-item:focus-visible {
-  color: var(--color-ink);
-}
-
-.bar-icon {
-  flex: none;
-  width: 18px;
-  height: 18px;
-}
-
-/* ---------------------------------------------------------------------------
- * Desktop split layout (lg+).
- * ------------------------------------------------------------------------- */
 @media (min-width: 1024px) {
   body {
     padding-bottom: 0;
   }
 
   .site-shell {
-    --page-gutter: 2.5rem;
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    column-gap: 5rem;
-    max-width: 80rem;
-    height: 100vh;
-    margin-inline: auto;
-  }
-
-  .identity-col {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    height: 100vh;
-    padding: 2.5rem 2.5rem 2rem;
-    overflow: hidden;
-  }
-
-  .identity-block {
-    width: 100%;
-    max-width: 400px;
-    padding: 0;
-  }
-
-  .identity-exits {
-    max-width: 100%;
-  }
-
-  .signature-wrap {
-    display: block;
-    width: 100%;
-    max-width: 400px;
-    margin-top: auto;
-    padding: 1rem 0 0;
-  }
-
-  .signature-column {
-    display: flex;
-  }
-
-  .signature-footer {
-    display: none;
-  }
-
-  .section-content,
-  .site-footer {
-    padding-inline: 0;
-  }
-
-  .deck-col {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 0;
-    height: 100vh;
-  }
-
-  .deck-toolbar {
-    display: flex;
-    flex: none;
-    justify-content: flex-end;
-    padding: 1.5rem 2.5rem 0;
-    background: transparent;
-    border-bottom: 1px solid transparent;
-    transition:
-      background-color 0.2s ease,
-      border-color 0.2s ease;
-  }
-
-  .deck-toolbar.is-scrolled {
-    background: var(--color-canvas);
-    border-bottom-color: var(--color-hairline);
-  }
-
-  .toolbar-group {
-    display: flex;
-    align-items: stretch;
-    height: 40px;
-    border: 1px solid var(--color-hairline);
-    background: var(--color-surface-1);
-  }
-
-  .toolbar-group > * {
-    min-width: 0;
-  }
-
-  .toolbar-group > * + * {
-    border-left: 1px solid var(--color-hairline);
-  }
-
-  .toolbar-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    height: 100%;
-    padding: 0 12px;
-    border: 0;
-    background: transparent;
-    font-family: var(--font-sans);
-    font-size: 13px;
-    color: var(--color-ink-subtle);
-    cursor: pointer;
-    transition:
-      color 0.2s ease,
-      background-color 0.2s ease;
-  }
-
-  .toolbar-button:hover {
-    color: var(--color-ink);
-    background: var(--color-surface-2);
-  }
-
-  .toolbar-kbd {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--color-ink-tertiary);
-  }
-
-  .locale-switch {
-    display: flex;
-    align-items: stretch;
-    height: 100%;
-  }
-
-  .locale-option {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 40px;
-    height: 100%;
-    padding: 0 10px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--color-ink-subtle);
-    text-decoration: none;
-    transition:
-      color 0.2s ease,
-      background-color 0.2s ease;
-  }
-
-  .locale-option + .locale-option {
-    border-left: 1px solid var(--color-hairline);
-  }
-
-  .locale-current {
-    background: var(--color-surface-2);
-    color: var(--color-ink);
-  }
-
-  a.locale-link:hover {
-    color: var(--color-ink);
-    background: var(--color-surface-2);
-  }
-
-  .toolbar-theme {
-    padding-right: 10px;
-  }
-
-  .theme-swatch {
-    flex: none;
-    width: 10px;
-    height: 10px;
-    border-radius: 9999px;
-    background: var(--color-primary);
-  }
-
-  .toolbar-theme-name {
-    max-width: 9rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 13px;
-    color: var(--color-ink);
-  }
-
-  .bottom-bar {
-    display: none;
-  }
-
-  .site-nav {
-    position: relative;
-    top: auto;
-    z-index: auto;
-    flex: none;
-    width: 100%;
-    max-width: 400px;
-    margin: 2rem 0 0;
-    padding-inline: 0;
-    overflow: visible;
-    background: transparent;
-    border-top: 1px solid var(--color-hairline);
-    border-bottom: 0;
-  }
-
-  .site-nav-list {
-    display: block;
-    width: auto;
-    min-width: 0;
-    padding: 0;
-  }
-
-  .site-nav-item {
-    display: block;
-  }
-
-  .site-nav-link {
-    height: 40px;
-    gap: 12px;
-    padding: 0 12px;
-  }
-
-  .site-nav-item + .site-nav-item .site-nav-link {
-    padding-left: 12px;
+    --page-gutter: 3rem;
   }
 
   .section-band {
-    padding-top: 96px;
-    padding-bottom: 32px;
+    padding-top: 88px;
+    padding-bottom: 16px;
+    scroll-margin-top: 88px;
   }
 
-  .deck-scroller {
-    --deck-gutter: max(0px, calc((100vw - 80rem) / 2));
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    margin-right: calc(var(--deck-gutter) * -1);
-    padding: 0 calc(2.5rem + var(--deck-gutter)) 0 2.5rem;
+  .footer-link {
+    min-height: 32px;
   }
-}
 
-@media (min-width: 1024px) and (max-height: 700px) {
-  .identity-col {
-    padding-top: 1.25rem;
-    padding-bottom: 1rem;
+  .footer-cmdk-btn {
+    display: inline-flex;
+  }
+
+  .site-footer {
+    margin-top: 96px;
+    padding-bottom: 40px;
   }
 }

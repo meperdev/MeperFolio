@@ -1,0 +1,491 @@
+/* ---------------------------------------------------------------------------
+ * Viewport 1 Kinetic Spotlight: asymmetric 5fr / 7fr hero with interactive
+ * Spotlight Stage and taller 5-card artwork dock.
+ * ------------------------------------------------------------------------- */
+.spotlight-hero {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding: 28px var(--page-gutter) 20px;
+}
+
+.spotlight-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.spotlight-left {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.spotlight-pulse-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.spotlight-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Main interactive spotlight showcase stage. */
+.spotlight-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklch, var(--color-primary) 26%, var(--color-hairline));
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-1);
+  box-shadow: var(--shadow-stage);
+}
+
+/* Pointer-aware subtle specular sheen (only painted when pointer moves on fine devices). */
+.spotlight-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: var(--spot-opacity, 0);
+  background: radial-gradient(
+    520px circle at var(--spot-x, 50%) var(--spot-y, 20%),
+    color-mix(in oklch, var(--color-primary) 13%, transparent),
+    transparent 62%
+  );
+  transition: opacity 260ms ease;
+}
+
+.spotlight-plate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 224px;
+  flex: none;
+  overflow: hidden;
+  background: var(--color-canvas-deep);
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.spotlight-plate-img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  transition: transform 380ms var(--ease-out-expo);
+}
+
+.spotlight-plate.is-wordmark .spotlight-plate-img {
+  object-fit: contain;
+  padding: 28px 36px;
+}
+
+.spotlight-plate.is-icon-mark .spotlight-plate-img {
+  width: 196px;
+  height: 196px;
+  min-height: 0;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+  clip-path: inset(8% round 22%);
+  transform: scale(1.16);
+}
+
+.spotlight-plate-monogram {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 224px;
+  background:
+    radial-gradient(
+      360px circle at 50% 45%,
+      color-mix(in oklch, var(--color-primary) 18%, transparent),
+      transparent 70%
+    ),
+    var(--color-surface-2);
+  font-family: var(--font-mono);
+  font-size: 48px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-primary);
+}
+
+.spotlight-stage.is-swapping .spotlight-plate-img,
+.spotlight-stage.is-swapping .spotlight-plate-monogram {
+  animation: spotlight-plate-in 280ms var(--ease-out-expo) both;
+}
+
+.spotlight-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 22px 20px;
+}
+
+.spotlight-stage.is-swapping .spotlight-body-inner {
+  animation: spotlight-copy-in 260ms var(--ease-out-expo) both;
+}
+
+.spotlight-body-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.spotlight-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.spotlight-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.024em;
+  color: var(--color-ink);
+}
+
+.spotlight-cat {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid var(--color-accent-line);
+  border-radius: 9999px;
+  background: var(--color-accent-soft);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-primary-text);
+  white-space: nowrap;
+}
+
+.spotlight-desc {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.56;
+  color: var(--color-ink-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(1.56em * 3);
+}
+
+.spotlight-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-hairline);
+}
+
+.spotlight-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spotlight-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.spotlight-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1px solid color-mix(in oklch, var(--color-hairline-strong) 70%, transparent);
+  border-radius: 9px;
+  background: var(--color-surface-2);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--color-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms var(--ease-out-expo);
+}
+
+.spotlight-btn:hover {
+  border-color: var(--color-accent-line);
+  color: var(--color-primary);
+  transform: translateY(-1px);
+}
+
+.spotlight-btn-primary {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+}
+
+.spotlight-btn-primary:hover {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary-hover);
+  color: var(--color-on-primary);
+}
+
+/* Taller 5-Card Spotlight Dock below the stage. */
+.spotlight-dock {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.spotlight-dock::-webkit-scrollbar {
+  display: none;
+}
+
+.spotlight-dock.has-more-right {
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 36px), transparent 100%);
+  mask-image: linear-gradient(to right, black calc(100% - 36px), transparent 100%);
+}
+
+.dock-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 156px;
+  min-height: 108px;
+  padding: 0;
+  overflow: hidden;
+  scroll-snap-align: start;
+  border: 1px solid color-mix(in oklch, var(--color-hairline-strong) 45%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-1);
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms var(--ease-out-expo);
+}
+
+.dock-card:hover {
+  background: var(--color-surface-2);
+  border-color: color-mix(in oklch, var(--color-primary) 42%, var(--color-hairline-strong));
+  transform: translateY(-2px);
+}
+
+.dock-card[aria-pressed='true'] {
+  background: var(--color-surface-2);
+  border-color: var(--color-primary);
+  box-shadow:
+    0 0 0 3px var(--color-accent-soft),
+    var(--shadow-elevation);
+}
+
+.dock-thumb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 58px;
+  overflow: hidden;
+  background: var(--color-canvas-deep);
+  border-bottom: 1px solid color-mix(in oklch, var(--color-hairline) 80%, transparent);
+}
+
+.dock-thumb-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  transition: transform 260ms var(--ease-out-expo);
+}
+
+.dock-thumb.is-wordmark .dock-thumb-img {
+  object-fit: contain;
+  padding: 8px 10px;
+}
+
+.dock-thumb.is-icon-mark .dock-thumb-img {
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  object-position: center;
+  clip-path: inset(8% round 22%);
+  transform: scale(1.16);
+}
+
+.dock-card:hover .dock-thumb-img {
+  transform: scale(1.04);
+}
+
+.dock-card:hover .dock-thumb.is-icon-mark .dock-thumb-img {
+  transform: scale(1.22);
+}
+
+.dock-thumb-monogram {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.dock-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  padding: 10px 10px 11px;
+}
+
+.dock-title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-ink);
+}
+
+.dock-cat {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--color-ink-muted);
+}
+
+.dock-card[aria-pressed='true'] .dock-cat {
+  color: var(--color-primary-text);
+}
+
+@keyframes spotlight-plate-in {
+  from {
+    opacity: 0.45;
+    transform: scale(1.025);
+    clip-path: inset(2% 0 0 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes spotlight-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .spotlight-hero {
+    padding: 84px var(--page-gutter) 20px;
+  }
+
+  .spotlight-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 40px;
+    align-items: stretch;
+  }
+
+  .spotlight-left {
+    justify-content: space-between;
+    padding-top: 6px;
+  }
+
+  .spotlight-stage {
+    flex: 1;
+  }
+
+  .spotlight-plate {
+    height: 296px;
+    flex: none;
+  }
+
+  .spotlight-plate-monogram {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .spotlight-body {
+    padding: 24px 26px 22px;
+  }
+
+  .spotlight-title {
+    font-size: 26px;
+  }
+
+  .spotlight-btn {
+    min-height: 38px;
+  }
+
+  .spotlight-dock {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    overflow: visible;
+    padding-bottom: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .dock-card {
+    flex: none;
+    min-height: 118px;
+  }
+
+  .dock-thumb {
+    height: 62px;
+  }
+}

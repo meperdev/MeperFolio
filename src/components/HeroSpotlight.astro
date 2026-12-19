@@ -1,0 +1,425 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { GithubContributions } from '../lib/github-contributions';
+import type { Locale } from '../lib/i18n';
+import { getUi } from '../i18n/ui';
+import { initials } from '../lib/projects';
+import GithubActivity from './GithubActivity.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+  name: string;
+  role: string;
+  tagline?: string;
+  email: string;
+  linkedin: string;
+  github: string;
+  cv?: string;
+  studioName?: string;
+  hasStudio: boolean;
+  projects: {
+    apps: CollectionEntry<'projects'>[];
+    webs: CollectionEntry<'projects'>[];
+    mcps: CollectionEntry<'projects'>[];
+    herdrMods: CollectionEntry<'projects'>[];
+  };
+  plugins: CollectionEntry<'plugins'>[];
+  stars: Record<string, number>;
+  contributions: GithubContributions | null;
+}
+
+const {
+  locale,
+  name,
+  role,
+  tagline,
+  email,
+  linkedin,
+  github,
+  studioName,
+  hasStudio,
+  projects,
+  plugins,
+  stars,
+  contributions,
+} = Astro.props;
+
+const ui = getUi(locale);
+
+interface SpotlightEntry {
+  id: string;
+  title: string;
+  shortTitle: string;
+  categoryLabel: string;
+  dockCategory: string;
+  description: string;
+  stack: string[];
+  modalMeta: string;
+  cover: string;
+  coverMode: 'single' | 'none';
+  coverColor: string;
+  isIconMark: boolean;
+  monogram: string;
+  site: string;
+  repo: string;
+  marketplace: string;
+  stars: string;
+}
+
+const shortenTitle = (title: string): string => {
+  const match = /^(.+?)(?:\s+Negocios\b|\s+for\b|\s+[—-]\s+)/i.exec(title);
+  return match ? match[1] : title;
+};
+
+const categoryLabelFor = (category: 'app' | 'web' | 'mcp' | 'herdr-mod'): string => {
+  if (category === 'app') return ui.categoryApp;
+  if (category === 'web') return ui.categoryWeb;
+  if (category === 'mcp') return ui.categoryMcp;
+  return ui.categoryHerdrMod;
+};
+
+const listedProjects = [
+  ...projects.webs,
+  ...projects.apps,
+  ...projects.mcps,
+  ...projects.herdrMods,
+].filter((entry) => entry.data.listed !== false);
+
+const mapProject = (entry: CollectionEntry<'projects'>): SpotlightEntry => {
+  const cover = entry.data.logo ? `/apps/${entry.data.logo}/icon.webp` : '';
+  const catLabel = categoryLabelFor(entry.data.category);
+  const starVal =
+    entry.data.repo && stars[entry.data.repo] !== undefined ? String(stars[entry.data.repo]) : '';
+  return {
+    id: entry.id,
+    title: entry.data.title,
+    shortTitle: shortenTitle(entry.data.title),
+    categoryLabel: entry.data.featured ? `${catLabel} · ${ui.spotlightFeatured}` : catLabel,
+    dockCategory: entry.data.featured ? ui.spotlightFeatured : catLabel,
+    description: entry.data.description,
+    stack: entry.data.stack,
+    modalMeta: entry.data.stack.join(' · '),
+    cover,
+    coverMode: cover ? 'single' : 'none',
+    coverColor: entry.data.coverColor ?? '',
+    isIconMark: !entry.data.coverColor && entry.data.category === 'mcp',
+    monogram: initials(entry.data.title),
+    site: entry.data.url ?? '',
+    repo: entry.data.repo ?? '',
+    marketplace: '',
+    stars: starVal,
+  };
+};
+
+const mapPlugin = (entry: CollectionEntry<'plugins'>): SpotlightEntry => {
+  const cover = entry.data.preview ?? '';
+  return {
+    id: entry.id,
+    title: entry.data.title,
+    shortTitle: shortenTitle(entry.data.title),
+    categoryLabel: `${ui.categoryPlugin} · v${entry.data.version}`,
+    dockCategory: ui.categoryPlugin,
+    description: entry.data.description,
+    stack: [`v${entry.data.version}`, entry.data.kind],
+    modalMeta: `v${entry.data.version} · ${entry.data.kind}`,
+    cover,
+    coverMode: cover ? 'single' : 'none',
+    coverColor: '',
+    isIconMark: false,
+    monogram: initials(entry.data.title),
+    site: entry.data.url ?? '',
+    repo: entry.data.repo,
+    marketplace: entry.data.marketplace ?? '',
+    stars: '',
+  };
+};
+
+// Curated 5-item showcase: featured first, then key studio/tool/plugin highlights,
+// with graceful fallback to any remaining listed items.
+const preferredOrder: SpotlightEntry[] = [];
+const usedIds = new Set<string>();
+
+const addIfFound = (entry: SpotlightEntry | undefined): void => {
+  if (!entry || usedIds.has(entry.id) || preferredOrder.length >= 5) return;
+  usedIds.add(entry.id);
+  preferredOrder.push(entry);
+};
+
+const featuredProj = listedProjects.find((p) => p.data.featured);
+if (featuredProj) addIfFound(mapProject(featuredProj));
+
+const targetLogos = ['meperpos', 'hogar', 'localtrees'];
+for (const logo of targetLogos) {
+  const match = listedProjects.find((p) => p.data.logo === logo);
+  if (match) addIfFound(mapProject(match));
+}
+
+const looknfeelPlugin = plugins.find((p) => (p.data.id ?? p.id).includes('looknfeel')) ?? plugins[0];
+if (looknfeelPlugin) addIfFound(mapPlugin(looknfeelPlugin));
+
+for (const proj of listedProjects) addIfFound(mapProject(proj));
+for (const plug of plugins) addIfFound(mapPlugin(plug));
+
+const spotlightItems = preferredOrder.slice(0, 5);
+const initial = spotlightItems[0];
+const studioHref = hasStudio
+  ? '#studio'
+  : `mailto:${email}?subject=${encodeURIComponent(ui.projectSubject)}`;
+---
+
+<section class="spotlight-hero" aria-label={name}>
+  <div class="spotlight-grid">
+    <div class="spotlight-left" data-hero-identity>
+      <div>
+        <div class="hero-identity-head">
+          <img
+            src="/avatar.jpeg"
+            alt={name}
+            width="1280"
+            height="1163"
+            data-enter
+            style="--enter-step: 0"
+            class="hero-avatar"
+          />
+          <div>
+            <h1 class="hero-name" data-enter style="--enter-step: 1">{name}</h1>
+            <p class="hero-role" data-enter style="--enter-step: 2">
+              {role}{studioName ? ` · ${studioName}` : ''}
+            </p>
+            {tagline && (
+              <p class="hero-tagline" data-enter style="--enter-step: 2">{tagline}</p>
+            )}
+          </div>
+        </div>
+
+        <div class="hero-exits" data-enter style="--enter-step: 3">
+          <button type="button" data-cv-open data-hire-me class="exit-button exit-primary">
+            <span>{ui.hireMe} · {ui.viewCv}</span>
+            <Icon name="arrowRight" class="exit-arrow" />
+          </button>
+          <a
+            href={studioHref}
+            data-scroll-to={hasStudio ? 'studio' : undefined}
+            data-studio-jump={hasStudio ? '' : undefined}
+            class="exit-button exit-secondary"
+          >
+            <span>{studioName ?? ui.startProject}</span>
+            <Icon name="arrowRight" class="exit-arrow" />
+          </a>
+        </div>
+
+        <div class="hero-contacts" data-email-container data-enter style="--enter-step: 3">
+          <a
+            href={linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn"
+            class="contact-link"
+          >
+            <Icon name="linkedin" class="contact-icon" />
+            <span>LinkedIn</span>
+          </a>
+          <a
+            href={github}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+            class="contact-link"
+          >
+            <Icon name="github" class="contact-icon" />
+            <span>GitHub</span>
+          </a>
+          <a
+            href={`mailto:${email}`}
+            data-email-copy
+            data-email={email}
+            data-copied-label={ui.copiedConfirmation}
+            aria-label="Email"
+            class="contact-link"
+          >
+            <Icon name="mail" class="contact-icon" />
+            <span>Email</span>
+          </a>
+          <span data-email-status role="status" aria-live="polite" class="email-copy-status"></span>
+        </div>
+      </div>
+
+      <div class="spotlight-pulse-wrap">
+        {contributions && (
+          <GithubActivity locale={locale} contributions={contributions} />
+        )}
+        <p class="terminal-signature github-signature" data-enter style="--enter-step: 5">
+          <span class="terminal-text" data-terminal-text='print("I love cats")'></span><span class="cursor-block" aria-hidden="true"></span>
+        </p>
+      </div>
+    </div>
+
+    {initial && (
+      <div class="spotlight-right" data-spotlight-column data-enter style="--enter-step: 2">
+        <article
+          class="spotlight-stage"
+          data-spotlight-stage
+          data-specular
+          role="region"
+          aria-label={ui.spotlightRegionLabel}
+        >
+          <div
+            class:list={[
+              'spotlight-plate',
+              { 'is-wordmark': Boolean(initial.coverColor), 'is-icon-mark': initial.isIconMark },
+            ]}
+            style={initial.coverColor ? `background-color:${initial.coverColor}` : undefined}
+            data-spot-plate
+          >
+            <img
+              src={initial.cover || undefined}
+              alt={`${initial.title} preview`}
+              class="spotlight-plate-img"
+              data-spot-img
+              hidden={!initial.cover}
+            />
+            <span
+              class="spotlight-plate-monogram"
+              data-spot-monogram
+              aria-hidden="true"
+              hidden={Boolean(initial.cover)}
+            >
+              {initial.monogram}
+            </span>
+          </div>
+
+          <div class="spotlight-body">
+            <div class="spotlight-body-inner">
+              <div class="spotlight-top">
+                <h2 class="spotlight-title" data-spot-title>{initial.title}</h2>
+                <span class="spotlight-cat" data-spot-cat>{initial.categoryLabel}</span>
+              </div>
+
+              <p class="spotlight-desc" data-spot-desc>{initial.description}</p>
+
+              <div class="spotlight-foot">
+                <ul class="spotlight-tags" data-spot-tags>
+                  {initial.stack.slice(0, 4).map((tech) => (
+                    <li class="tag">{tech}</li>
+                  ))}
+                </ul>
+
+                <div class="spotlight-actions">
+                  <a
+                    href={initial.site || undefined}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="spotlight-btn spotlight-btn-primary"
+                    data-spot-site
+                    hidden={!initial.site}
+                  >
+                    <span>{ui.viewSite}</span>
+                    <Icon name="external" class="size-3.5" />
+                  </a>
+                  <a
+                    href={initial.repo || undefined}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="spotlight-btn"
+                    data-spot-repo
+                    hidden={!initial.repo || Boolean(initial.site)}
+                  >
+                    <Icon name="githubCircle" class="size-3.5" />
+                    <span>GitHub</span>
+                  </a>
+                  <a
+                    href={initial.marketplace || undefined}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="spotlight-btn"
+                    data-spot-marketplace
+                    hidden={!initial.marketplace || Boolean(initial.site)}
+                  >
+                    <Icon name="marketplace" class="size-3.5" />
+                    <span>Marketplace</span>
+                  </a>
+                  <button
+                    type="button"
+                    class="spotlight-btn"
+                    data-spot-details
+                    data-card-open
+                    data-card-title={initial.title}
+                    data-card-desc={initial.description}
+                    data-card-meta={initial.modalMeta}
+                    data-card-stars={initial.stars}
+                    data-card-cover={initial.cover}
+                    data-card-cover-mode={initial.coverMode}
+                    data-card-cover-color={initial.coverColor}
+                    data-card-icon-mark={initial.isIconMark ? 'true' : ''}
+                    data-card-monogram={initial.monogram}
+                    data-card-repo={initial.repo}
+                    data-card-site={initial.site}
+                    data-card-marketplace={initial.marketplace}
+                    aria-label={`${ui.viewDetailsFor} ${initial.title}`}
+                  >
+                    {ui.viewDetails}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <div
+          class="spotlight-dock"
+          data-spotlight-dock
+          role="group"
+          aria-label={ui.spotlightSwitchLabel}
+        >
+          {spotlightItems.map((item, idx) => (
+            <button
+              type="button"
+              class="dock-card"
+              data-dock-item
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              data-spot-entry-title={item.title}
+              data-spot-entry-cat={item.categoryLabel}
+              data-spot-entry-desc={item.description}
+              data-spot-entry-stack={item.stack.slice(0, 4).join('||')}
+              data-spot-entry-meta={item.modalMeta}
+              data-spot-entry-cover={item.cover}
+              data-spot-entry-cover-mode={item.coverMode}
+              data-spot-entry-cover-color={item.coverColor}
+              data-spot-entry-icon-mark={item.isIconMark ? 'true' : ''}
+              data-spot-entry-monogram={item.monogram}
+              data-spot-entry-site={item.site}
+              data-spot-entry-repo={item.repo}
+              data-spot-entry-marketplace={item.marketplace}
+              data-spot-entry-stars={item.stars}
+              data-spot-entry-details-label={`${ui.viewDetailsFor} ${item.title}`}
+            >
+              <span
+                class:list={[
+                  'dock-thumb',
+                  { 'is-wordmark': Boolean(item.coverColor), 'is-icon-mark': item.isIconMark },
+                ]}
+                style={item.coverColor ? `background-color:${item.coverColor}` : undefined}
+              >
+                {item.cover ? (
+                  <img
+                    src={item.cover}
+                    alt=""
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    class="dock-thumb-img"
+                  />
+                ) : (
+                  <span class="dock-thumb-monogram" aria-hidden="true">{item.monogram}</span>
+                )}
+              </span>
+              <span class="dock-copy">
+                <strong class="dock-title">{item.shortTitle}</strong>
+                <span class="dock-cat" data-dock-cat>{item.dockCategory}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    )}
+  </div>
+</section>

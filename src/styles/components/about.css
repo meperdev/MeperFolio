@@ -1,59 +1,82 @@
 /* ---------------------------------------------------------------------------
- * About: body paragraph at reading size plus the stack definition list.
+ * About: balanced 5fr / 7fr split with readable prose and 2x2 stack cards.
  * ------------------------------------------------------------------------- */
-.about-content {
-  container-type: inline-size;
+.about-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.about-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
 }
 
 .about-body {
-  max-width: 62ch;
-  margin-top: 24px;
+  max-width: 60ch;
   font-family: var(--font-sans);
   font-size: var(--text-body-lg);
-  line-height: 1.5;
+  line-height: 1.62;
   letter-spacing: -0.006em;
-  color: var(--color-ink);
-}
-
-.about-stack {
-  max-width: 62ch;
-  margin: 40px 0 0;
-  padding: 0;
-}
-
-.stack-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 4px;
-  padding: 12px 0;
-}
-
-.stack-row + .stack-row {
-  border-top: 1px solid var(--color-hairline);
-}
-
-.stack-group {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-ink-subtle);
-}
-
-.stack-items {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.5;
   color: var(--color-ink-muted);
 }
 
-@container (min-width: 480px) {
-  .stack-row {
-    grid-template-columns: 9rem minmax(0, 1fr);
+.about-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+}
+
+.stack-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid color-mix(in oklch, var(--color-hairline-strong) 42%, transparent);
+  border-radius: 14px;
+  background: var(--color-surface-1);
+  box-shadow: var(--shadow-elevation);
+  transition: border-color 180ms ease;
+}
+
+.stack-card:hover {
+  border-color: color-mix(in oklch, var(--color-primary) 34%, var(--color-hairline-strong));
+}
+
+.stack-group {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+
+.stack-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .about-stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
-    align-items: baseline;
+  }
+}
+
+@media (min-width: 1024px) {
+  .about-layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 44px;
+    align-items: start;
   }
 }

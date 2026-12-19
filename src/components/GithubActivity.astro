@@ -1,0 +1,183 @@
+---
+import type { ContributionWeek, GithubContributions } from '../lib/github-contributions';
+import type { Locale } from '../lib/i18n';
+import { getUi } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+  contributions: GithubContributions;
+}
+
+const { locale, contributions } = Astro.props;
+const ui = getUi(locale);
+
+const totalFormatted = new Intl.NumberFormat(locale, { useGrouping: 'always' }).format(
+  contributions.total,
+);
+const monthFmt = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' });
+const dayFmt = new Intl.DateTimeFormat(locale, {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+function formatMonthLabel(isoDate: string): string {
+  const parsed = new Date(`${isoDate}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return '';
+  const raw = monthFmt.format(parsed).replace(/\.$/, '');
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
+}
+
+function formatDayLabel(isoDate: string): string {
+  const parsed = new Date(`${isoDate}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return isoDate;
+  return dayFmt.format(parsed).replace(/\s+de\s+/g, ' ');
+}
+
+function formatCountLabel(count: number): string {
+  if (count <= 0) return ui.contributionsNone;
+  if (count === 1) return ui.contributionsOne;
+  return ui.contributionsMany.replace('{count}', String(count));
+}
+
+function computeMonthHeaders(weeks: ContributionWeek[]): { col: number; label: string }[] {
+  const markers: { col: number; label: string }[] = [];
+  let prevMonth = -1;
+  for (let i = 0; i < weeks.length; i += 1) {
+    const firstDate = weeks[i]?.[0]?.date;
+    if (!firstDate) continue;
+    const monthIndex = Number.parseInt(firstDate.slice(5, 7), 10) - 1;
+    if (monthIndex !== prevMonth) {
+      prevMonth = monthIndex;
+      markers.push({ col: i + 1, label: formatMonthLabel(firstDate) });
+    }
+  }
+  // Drop a cramped leading label if the next month starts within 2 columns,
+  // and drop the final marker if it sits on the very last column.
+  return markers.filter((marker, idx) => {
+    const next = markers[idx + 1];
+    if (idx === 0 && next && next.col - marker.col < 3) return false;
+    if (marker.col > weeks.length - 1) return false;
+    return true;
+  });
+}
+
+const weeks6m = contributions.weeks.slice(-26);
+const weeks1y = contributions.weeks;
+
+const ranges = [
+  { key: '6m' as const, weeks: weeks6m, months: computeMonthHeaders(weeks6m), hidden: false },
+  { key: '1y' as const, weeks: weeks1y, months: computeMonthHeaders(weeks1y), hidden: true },
+];
+---
+
+<div class="github-pulse" data-github-activity data-enter style="--enter-step: 4">
+  <div class="github-pulse-head">
+    <div class="github-pulse-stat">
+      <span class="github-pulse-num">{totalFormatted}</span>
+      <span class="github-pulse-label">{ui.contributionsLabel}</span>
+    </div>
+
+    <div class="github-pulse-meta">
+      <div class="github-range-toggle" role="group" aria-label={ui.contributionsRangeLabel}>
+        <button
+          type="button"
+          class="github-range-btn"
+          data-heatmap-range="6m"
+          aria-pressed="true"
+        >
+          {ui.contributionsRange6m}
+        </button>
+        <button
+          type="button"
+          class="github-range-btn"
+          data-heatmap-range="1y"
+          aria-pressed="false"
+        >
+          {ui.contributionsRange1y}
+        </button>
+      </div>
+
+      <a
+        href={contributions.profileUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${ui.contributionsProfile} @${contributions.username}`}
+        class="github-profile-link"
+      >
+        <span>@{contributions.username}</span>
+        <Icon name="external" class="size-3.5" />
+      </a>
+    </div>
+  </div>
+
+  <div class="github-heatmap-shell" data-heatmap-shell>
+    <div class="github-heatmap-scroll" data-heatmap-scroll>
+      {ranges.map((range) => (
+        <div
+          class="github-grid-view"
+          data-range-view={range.key}
+          hidden={range.hidden}
+          style={`--week-count: ${range.weeks.length}`}
+        >
+          <div class="github-months" aria-hidden="true">
+            {range.months.map((marker) => (
+              <span
+                class="github-month-cell"
+                style={`grid-row: 1; grid-column: ${marker.col} / span 3`}
+              >
+                {marker.label}
+              </span>
+            ))}
+          </div>
+
+          <div
+            class="github-matrix"
+            role="grid"
+            aria-label={`${ui.contributionsLabel} (${range.key})`}
+          >
+            {range.weeks.map((week, wIdx) => (
+              <div class="github-week" role="row" style={`--col: ${wIdx}`}>
+                {week.map((day, dIdx) => {
+                  const dateLabel = formatDayLabel(day.date);
+                  const countLabel = formatCountLabel(day.count);
+                  const isInitialFocus =
+                    wIdx === range.weeks.length - 1 && dIdx === week.length - 1;
+                  return (
+                    <button
+                      type="button"
+                      class="github-day"
+                      role="gridcell"
+                      tabindex={isInitialFocus ? 0 : -1}
+                      data-level={day.level}
+                      data-week={wIdx}
+                      data-day={dIdx}
+                      data-tooltip={`${countLabel} · ${dateLabel}`}
+                      aria-label={`${countLabel}, ${dateLabel}`}
+                    />
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="github-tooltip" data-heatmap-tooltip role="tooltip" hidden></div>
+  </div>
+
+  <div class="github-pulse-foot" aria-hidden="true">
+    <span>{ui.contributionsLess}</span>
+    <span class="github-legend-swatches">
+      <span class="github-legend-cell" data-level="0"></span>
+      <span class="github-legend-cell" data-level="1"></span>
+      <span class="github-legend-cell" data-level="2"></span>
+      <span class="github-legend-cell" data-level="3"></span>
+      <span class="github-legend-cell" data-level="4"></span>
+    </span>
+    <span>{ui.contributionsMore}</span>
+  </div>
+</div>

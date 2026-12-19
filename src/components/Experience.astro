@@ -36,43 +36,47 @@ function period(start: string, end: string | undefined): string {
         </h2>
 
         {entries.length > 1 ? (
-          <ol class="experience-timeline mt-8">
+          <ol class="experience-timeline">
             {rendered.map(({ entry, Content }) => (
               <li class="experience-timeline-item group flex gap-6" data-reveal>
                 <div class="flex flex-col items-center">
-                  <span class="timeline-dot mt-2 h-2 w-2 shrink-0 rounded-full bg-primary"></span>
+                  <span class="timeline-dot mt-2.5 h-2.5 w-2.5 shrink-0 rounded-full bg-primary"></span>
                   <span class="timeline-line w-px flex-1"></span>
                 </div>
-                <div class="experience-content pb-10 group-last:pb-3">
-                  <h3 class="experience-role text-card-title text-ink">{entry.data.role}</h3>
-                  <div class="experience-meta">
-                    <span class="experience-company">{entry.data.company}</span>
+                <article class="experience-card mt-0 mb-6 flex-1 group-last:mb-0">
+                  <div class="experience-head">
+                    <div class="experience-heading">
+                      <h3 class="experience-role">{entry.data.role}</h3>
+                      <span class="experience-company">{entry.data.company}</span>
+                    </div>
                     <span class="experience-dates">{period(entry.data.start, entry.data.end)}</span>
                   </div>
                   <div class="experience-bullets rich-text">
                     <Content />
                   </div>
-                  <ul class="experience-tags flex flex-wrap gap-2">
+                  <ul class="experience-tags">
                     {entry.data.tags.map((tag) => (
                       <li class="tag">{tag}</li>
                     ))}
                   </ul>
-                </div>
+                </article>
               </li>
             ))}
           </ol>
         ) : (
           rendered.map(({ entry, Content }) => (
-            <article class="experience-card mt-8" data-experience-entry>
-              <h3 class="experience-role text-card-title text-ink">{entry.data.role}</h3>
-              <div class="experience-meta">
-                <span class="experience-company">{entry.data.company}</span>
+            <article class="experience-card" data-experience-entry data-reveal>
+              <div class="experience-head">
+                <div class="experience-heading">
+                  <h3 class="experience-role">{entry.data.role}</h3>
+                  <span class="experience-company">{entry.data.company}</span>
+                </div>
                 <span class="experience-dates">{period(entry.data.start, entry.data.end)}</span>
               </div>
               <div class="experience-bullets rich-text">
                 <Content />
               </div>
-              <ul class="experience-tags flex flex-wrap gap-2">
+              <ul class="experience-tags">
                 {entry.data.tags.map((tag) => (
                   <li class="tag">{tag}</li>
                 ))}

@@ -2,11 +2,9 @@
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
 
-  /* Omarchy palette contract (source: DESIGN-omarchy.md). Every colour role is
-     a runtime alias onto the generated --t-* tokens in themes.css, so switching
-     palettes is one [data-theme] attribute and no component names a raw colour.
-     omarchy ships two surface steps and two border steps; the old 3/4 surfaces
-     and the tertiary hairline collapse onto the second step on purpose. */
+  /* Omarchy runtime palette contract: every color role aliases onto the
+     generated --t-* tokens in themes.css so switching palettes updates the
+     entire site with one [data-theme] attribute. */
   --color-canvas: var(--t-bg);
   --color-canvas-deep: var(--t-bg-deep);
   --color-surface-1: var(--t-surface);
@@ -23,112 +21,130 @@
   --color-ink-tertiary: var(--t-text-muted);
 
   --color-primary: var(--t-brand);
-  --color-primary-hover: color-mix(in oklch, var(--t-brand), white 14%);
+  --color-primary-text: var(--t-brand);
+  --color-primary-hover: color-mix(in oklch, var(--t-brand), var(--t-text) 14%);
   --color-primary-focus: var(--t-brand);
   --color-on-primary: var(--t-brand-ink);
   --color-brand-soft: var(--t-brand-soft);
   --color-selection: var(--t-selection);
 
-  /* Derived accents. The old build hard-coded Linear's lavender in ~30 places;
-     these express the same tints against --color-primary so the theme switcher
-     reaches every one of them. */
-  --color-accent-soft: color-mix(in oklch, var(--color-primary) 10%, transparent);
-  --color-accent-line: color-mix(in oklch, var(--color-primary) 40%, transparent);
-  --color-accent-line-strong: color-mix(in oklch, var(--color-primary) 62%, transparent);
-  --color-accent-glow: color-mix(in oklch, var(--color-primary) 20%, transparent);
-  --color-scrim: color-mix(in oklch, var(--color-canvas) 78%, transparent);
-  --color-ghost: color-mix(in oklch, var(--color-ink) 4%, transparent);
-  --color-hairline-inset: color-mix(in oklch, var(--color-ink) 2.5%, transparent);
+  /* Palette-adaptive derived accents & depth tokens */
+  --color-accent-soft: color-mix(in oklch, var(--color-primary) 11%, transparent);
+  --color-accent-line: color-mix(in oklch, var(--color-primary) 34%, transparent);
+  --color-accent-line-strong: color-mix(in oklch, var(--color-primary) 58%, transparent);
+  --color-accent-glow: color-mix(in oklch, var(--color-primary) 18%, transparent);
+  --color-scrim: color-mix(in oklch, var(--color-canvas-deep) 74%, transparent);
+  --color-ghost: color-mix(in oklch, var(--color-ink) 4.5%, transparent);
+  --color-hairline-inset: color-mix(in oklch, var(--color-ink) 6%, transparent);
 
-  /* Elevation is a 1px white-alpha ring (7% / 13%), never a blurred shadow. */
-  --shadow-elevation: var(--t-elevation);
-  --shadow-elevation-hover: var(--t-elevation-hover);
+  /* Contribution heatmap ramp directly from the active palette */
+  --heatmap-0: var(--t-field-bg);
+  --heatmap-1: var(--t-field-dim);
+  --heatmap-2: var(--t-field-mid);
+  --heatmap-3: var(--t-field-lit);
+  --heatmap-4: var(--t-field-crest);
 
-  /* Omarchy zeroes the radius scale: cards, buttons, inputs and popovers are
-     hard-edged by design. Circles (avatars, the terminal-chip pill) use
-     Tailwind's rounded-full and are deliberately unaffected. */
-  --radius-xs: 0px;
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
-  --radius-xl: 0px;
+  /* Refined Kinetic Spotlight radius scale */
+  --radius-xs: 3px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
 
-  /*
-   * Type scale (source: DESIGN.md typography canon). Display sizes bake in
-   * weight 600 and aggressive negative tracking; the section title is the only
-   * positively tracked style. Never use weight 700+.
-   */
-  --text-display-xl: clamp(2.5rem, 1.3rem + 4.2vw, 5rem); /* 40 → 80 */
-  --text-display-xl--line-height: 1.05;
-  --text-display-xl--letter-spacing: -0.03em;
+  /* Modern layered shadows & specular edges (overridden cleanly for light mode) */
+  --shadow-elevation:
+    0 1px 0 0 color-mix(in oklch, white 5%, transparent) inset,
+    0 10px 30px -14px color-mix(in oklch, black 46%, transparent);
+  --shadow-elevation-hover:
+    0 1px 0 0 color-mix(in oklch, white 9%, transparent) inset,
+    0 22px 48px -18px color-mix(in oklch, black 58%, transparent);
+  --shadow-pill:
+    0 1px 0 0 color-mix(in oklch, white 7%, transparent) inset,
+    0 14px 36px -12px color-mix(in oklch, black 52%, transparent);
+  --shadow-stage:
+    0 1px 0 0 color-mix(in oklch, white 8%, transparent) inset,
+    0 28px 64px -22px color-mix(in oklch, black 60%, transparent);
+
+  /* Type scale: Geist Variable display & body, tight tracking, calm weight steps */
+  --text-display-xl: clamp(2.5rem, 1.4rem + 3.4vw, 4.25rem);
+  --text-display-xl--line-height: 1.04;
+  --text-display-xl--letter-spacing: -0.035em;
   --text-display-xl--font-weight: 600;
 
-  --text-display-lg: clamp(2rem, 1.2rem + 2.8vw, 3.5rem); /* 32 → 56 */
-  --text-display-lg--line-height: 1.1;
-  --text-display-lg--letter-spacing: -0.032em;
+  --text-display-lg: clamp(2.25rem, 1.5rem + 2.2vw, 3.25rem);
+  --text-display-lg--line-height: 1.04;
+  --text-display-lg--letter-spacing: -0.035em;
   --text-display-lg--font-weight: 600;
 
-  --text-display-md: clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem); /* 28 → 40 */
-  --text-display-md--line-height: 1.15;
-  --text-display-md--letter-spacing: -0.025em;
+  --text-display-md: clamp(1.75rem, 1.35rem + 1.2vw, 2.35rem);
+  --text-display-md--line-height: 1.12;
+  --text-display-md--letter-spacing: -0.028em;
   --text-display-md--font-weight: 600;
 
-  --text-headline: 1.75rem; /* 28 */
-  --text-headline--line-height: 1.2;
-  --text-headline--letter-spacing: -0.021em;
+  --text-headline: 1.625rem;
+  --text-headline--line-height: 1.18;
+  --text-headline--letter-spacing: -0.024em;
   --text-headline--font-weight: 600;
 
-  --text-card-title: 1.375rem; /* 22 */
-  --text-card-title--line-height: 1.25;
+  --text-card-title: 1.25rem;
+  --text-card-title--line-height: 1.24;
   --text-card-title--letter-spacing: -0.018em;
-  --text-card-title--font-weight: 500;
+  --text-card-title--font-weight: 600;
 
-  --text-subhead: 1.25rem; /* 20 */
+  --text-subhead: 1.125rem;
   --text-subhead--line-height: 1.4;
   --text-subhead--letter-spacing: -0.01em;
 
-  --text-body-lg: 1.125rem; /* 18 */
-  --text-body-lg--line-height: 1.5;
-  --text-body-lg--letter-spacing: -0.006em;
+  --text-body-lg: 1.0625rem;
+  --text-body-lg--line-height: 1.55;
+  --text-body-lg--letter-spacing: -0.008em;
 
-  --spacing-section: 96px;
+  --spacing-section: 88px;
 
-  /* Motion: out-expo for reveals and position changes. */
-  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Motion curve: confident exponential deceleration */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     color: var(--color-ink);
-    background-color: var(--color-canvas);
+    background-color: var(--color-canvas-deep);
     scroll-behavior: smooth;
     caret-color: var(--color-primary);
-    scrollbar-color: var(--t-scroll-thumb) var(--color-canvas);
+    scrollbar-color: var(--t-scroll-thumb) var(--color-canvas-deep);
   }
 
-  /* Omarchy's voice is mono-first: headlines, labels and controls are the loud
-     channel and body copy is the quiet one. See DESIGN-omarchy.md Typography. */
+  /* Light-mode surface shadows remain crisp and quiet without dark muddiness. */
+  html[data-mode='light'] {
+    --color-primary-text: color-mix(in oklch, var(--t-brand), black 26%);
+    --color-primary-hover: color-mix(in oklch, var(--t-brand), black 12%);
+    --color-scrim: color-mix(in oklch, var(--color-canvas-deep) 68%, transparent);
+    --color-hairline-inset: color-mix(in oklch, var(--color-ink) 8%, transparent);
+    --shadow-elevation:
+      0 1px 0 0 color-mix(in oklch, white 72%, transparent) inset,
+      0 6px 20px -10px color-mix(in oklch, var(--color-ink) 12%, transparent);
+    --shadow-elevation-hover:
+      0 1px 0 0 color-mix(in oklch, white 82%, transparent) inset,
+      0 16px 36px -14px color-mix(in oklch, var(--color-ink) 16%, transparent);
+    --shadow-pill:
+      0 1px 0 0 color-mix(in oklch, white 86%, transparent) inset,
+      0 12px 30px -12px color-mix(in oklch, var(--color-ink) 16%, transparent);
+    --shadow-stage:
+      0 1px 0 0 color-mix(in oklch, white 84%, transparent) inset,
+      0 24px 56px -22px color-mix(in oklch, var(--color-ink) 18%, transparent);
+  }
+
   h1,
   h2,
   h3,
   h4 {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
+    text-wrap: balance;
   }
 
-  /* Brand assets ship as dark and light lockups. The palette *kind* on <html>
-     picks one, so a light theme never renders a white wordmark on white. The
-     hidden one is display:none and therefore out of the accessibility tree. */
-  [data-mode='light'] .asset-dark {
-    display: none;
-  }
-
-  [data-mode='dark'] .asset-light {
-    display: none;
-  }
-
-  /* Switcher: the row carries the state in aria-selected, so the check and the
-     active background both follow the attribute instead of a JS-set class. */
+  /* Theme switcher checkmark tracks aria-selected without extra classes. */
   [data-theme-option] [data-theme-check] {
     opacity: 0;
   }
@@ -137,8 +153,6 @@
     opacity: 1;
   }
 
-  /* Theme browser surfaces: selection tint, brand caret, themed scrollbars and
-     a 2px brand focus ring with offset everywhere. */
   ::selection {
     background: var(--color-selection);
     color: var(--color-ink);
@@ -149,8 +163,30 @@
     outline-offset: 2px;
   }
 
-  /* Keep the `hidden` attribute winning over layout display utilities (e.g. `md:flex`). */
+  /* WebKit scrollbar styling paired with scrollbar-color above. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-canvas-deep);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--t-scroll-thumb);
+    border: 2px solid var(--color-canvas-deep);
+    border-radius: 9999px;
+  }
+
   [hidden] {
     display: none !important;
   }
+}
+
+/* Brand lockups swap cleanly via data-mode set pre-paint on <html>. Kept
+   outside @layer base so unlayered component display rules never reveal both. */
+html[data-mode='light'] .asset-dark,
+html[data-mode='dark'] .asset-light {
+  display: none !important;
 }

@@ -1,6 +1,9 @@
 /* ---------------------------------------------------------------------------
- * Section headings: display-md token, no eyebrow and no chapter number.
+ * Section headings: Geist display-md, balanced, no eyebrows or numbers.
  * ------------------------------------------------------------------------- */
 .section-title {
   margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.028em;
 }

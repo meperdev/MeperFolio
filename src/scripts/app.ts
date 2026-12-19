@@ -1,27 +1,22 @@
-// Client-side DOM behavior:
-//  - page-wide scroll reveals: one IntersectionObserver adds .is-visible per
-//    element as it enters view (works for both the window scroller on mobile
-//    and the deck's internal scroller on lg+), with per-batch stagger delays
-//  - right section deck: active-section tracking for the nav rows
-//  - snappy eased programmatic scrolling for nav anchors and back-to-top
-//  - terminal typewriter, contact copy, CV preview modal, theme menu
-// Motion-heavy effects are gated behind prefers-reduced-motion; the modals,
-// language switching, and scrolling itself always work.
+// Client-side DOM behavior for MeperFolio (Kinetic Spotlight):
+//  - theme switcher (22 runtime palettes synced with data-theme / data-mode)
+//  - FloatingNav active-section tracking + sliding GPU indicator pill
+//  - interactive Spotlight Stage & 5-card dock with keyboard arrows
+//  - interactive GitHub contribution heatmap (6m / 1y toggle, tooltip, roving focus)
+//  - FLIP animated project catalog filtering via Web Animations API
+//  - rAF-throttled pointer specular highlight on fine pointers
+//  - scroll reveals (always visible without JS), terminal typewriter, email copy
+//  - command palette (zero <input>), card detail modal, CV preview modal
 import { THEMES, THEME_NAMES, THEME_STORAGE_KEY } from '../lib/themes';
 import { browserLocaleStorage, isLocale, persistLocale } from '../lib/i18n';
 
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const finePointerQuery = window.matchMedia('(pointer: fine)');
+const prefersReducedMotion = (): boolean => reducedMotionQuery.matches;
 
-// Gates the hidden pre-reveal states in global.css. Base.astro also adds this
-// class inline pre-paint so hidden states never flash before this module runs.
 document.documentElement.classList.add('js');
 
 // --- Theme switcher ---------------------------------------------------------
-// The palette itself is chosen pre-paint by the inline script in Base.astro,
-// which owns the random-on-first-visit draw and the persisted choice. This only
-// exposes that choice, keeps the listbox state honest, and re-syncs the
-// browser-chrome colour. Switching is one attribute write, so it needs no
-// reload and no motion gate.
 const themeToggles = Array.from(document.querySelectorAll<HTMLElement>('[data-theme-toggle]'));
 const themeMenu = document.querySelector<HTMLElement>('[data-theme-menu]');
 const themeCurrents = Array.from(document.querySelectorAll<HTMLElement>('[data-theme-current]'));
@@ -45,13 +40,12 @@ function setTheme(name: string, persist = true): void {
   if (!THEME_NAMES.includes(name)) return;
   const entry = THEMES.find((theme) => theme.name === name);
   document.documentElement.dataset.theme = name;
-  // Mirrors the pre-paint script: CSS uses this to pick light/dark asset variants.
   document.documentElement.dataset.mode = entry?.mode ?? 'dark';
   if (persist) {
     try {
       localStorage.setItem(THEME_STORAGE_KEY, name);
     } catch {
-      /* private mode: the palette still applies for this visit */
+      /* private browsing: palette remains active for this visit */
     }
   }
   for (const option of themeOptions) {
@@ -61,16 +55,13 @@ function setTheme(name: string, persist = true): void {
 }
 
 if (themeOptions.length > 0) {
-  // The menu is `fixed`; this anchors it to whichever toggle is visible: below
-  // the desktop toolbar button, or above the mobile bottom bar when it would
-  // otherwise overflow the viewport.
   const positionThemeMenu = (trigger: HTMLElement | null): void => {
     if (!themeMenu || !trigger || themeMenu.hidden) return;
     const rect = trigger.getBoundingClientRect();
-    const gap = 6;
+    const gap = 8;
     const margin = 8;
-    const width = themeMenu.offsetWidth || 240;
-    const height = themeMenu.offsetHeight || 320;
+    const width = themeMenu.offsetWidth || 300;
+    const height = themeMenu.offsetHeight || 360;
     const maxLeft = window.innerWidth - width - margin;
     themeMenu.style.left = `${Math.max(margin, Math.min(rect.right - width, maxLeft))}px`;
     const below = rect.bottom + gap;
@@ -87,8 +78,6 @@ if (themeOptions.length > 0) {
     if (!open) return;
     activeThemeToggle = visibleThemeToggle(trigger ?? activeThemeToggle);
     positionThemeMenu(activeThemeToggle);
-    // Twenty-two rows do not fit in the panel, so open it showing the palette
-    // that is actually active instead of always starting at the top.
     themeOptions
       .find((option) => option.getAttribute('aria-selected') === 'true')
       ?.scrollIntoView({ block: 'nearest' });
@@ -99,11 +88,7 @@ if (themeOptions.length > 0) {
   }
 
   window.addEventListener('resize', () => positionThemeMenu(activeThemeToggle));
-  // The deck scrolls internally, so a fixed menu has to follow its anchor.
-  window.addEventListener('scroll', () => positionThemeMenu(activeThemeToggle), {
-    passive: true,
-    capture: true,
-  });
+  window.addEventListener('scroll', () => positionThemeMenu(activeThemeToggle), { passive: true });
 
   for (const option of themeOptions) {
     option.addEventListener('click', () => {
@@ -136,29 +121,10 @@ if (themeOptions.length > 0) {
     setMenuOpen(false);
   });
 
-  // The inline head script already set data-theme; this only mirrors it into
-  // the listbox and the meta tag without re-persisting it.
   setTheme(document.documentElement.dataset.theme ?? 'tokyo-night', false);
 }
 
-// --- Desktop deck toolbar scroll state --------------------------------------
-const deckToolbar = document.querySelector<HTMLElement>('[data-deck-toolbar]');
-const deckScroller = document.querySelector<HTMLElement>('[data-scroll-root]');
-if (deckToolbar) {
-  const syncToolbar = (): void => {
-    const scrollsInternally =
-      deckScroller !== null && deckScroller.scrollHeight > deckScroller.clientHeight + 1;
-    const scrolled = scrollsInternally ? deckScroller.scrollTop > 0 : window.scrollY > 0;
-    deckToolbar.classList.toggle('is-scrolled', scrolled);
-  };
-  syncToolbar();
-  deckScroller?.addEventListener('scroll', syncToolbar, { passive: true });
-  window.addEventListener('scroll', syncToolbar, { passive: true });
-}
-
-// --- Language switch link ----------------------------------------------------
-// Real link to the other locale's page: keep the current hash and persist the
-// visitor's choice so the root page redirect follows it.
+// --- Language switch link ---------------------------------------------------
 const localeStorage = browserLocaleStorage();
 for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-locale-toggle]')) {
   const target = link.dataset.localeTarget ?? link.getAttribute('href') ?? '';
@@ -174,18 +140,14 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-locale-to
   });
 }
 
-const deckSections = Array.from(document.querySelectorAll<HTMLElement>('[data-section]'));
-
-// --- Scroll reveals (page-wide, per element) --------------------------------
+// --- Scroll reveals ---------------------------------------------------------
 const revealEls = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
 
-if (!reducedMotion && 'IntersectionObserver' in window) {
+if (!prefersReducedMotion() && 'IntersectionObserver' in window) {
   const revealObserver = new IntersectionObserver(
     (entries) => {
       const revealed = entries.filter((entry) => entry.isIntersecting);
       if (revealed.length === 0) return;
-      // Elements entering together cascade in reading order: sort each batch
-      // top-to-bottom (DOM order as tiebreak) and stagger from there.
       revealed.sort((a, b) => {
         const delta = a.boundingClientRect.top - b.boundingClientRect.top;
         if (delta !== 0) return delta;
@@ -198,23 +160,35 @@ if (!reducedMotion && 'IntersectionObserver' in window) {
         revealObserver.unobserve(el);
       });
     },
-    { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
+    { threshold: 0.01, rootMargin: '0px 0px 120px 0px' },
   );
   revealEls.forEach((el) => revealObserver.observe(el));
+
+  // Sweep elements already at/above the fold so anchor jumps or fast scrolls
+  // never leave sections trapped at opacity: 0.
+  const sweepVisible = (): void => {
+    const cutoff = window.innerHeight + 120;
+    for (const el of revealEls) {
+      if (el.classList.contains('is-visible')) continue;
+      if (el.getBoundingClientRect().top <= cutoff) {
+        el.classList.add('is-visible');
+        revealObserver.unobserve(el);
+      }
+    }
+  };
+  sweepVisible();
+  window.addEventListener('scroll', sweepVisible, { passive: true });
+  window.addEventListener('resize', sweepVisible);
+  window.addEventListener('hashchange', sweepVisible);
 } else {
-  // Reduced motion or no IO support: everything visible immediately.
   revealEls.forEach((el) => el.classList.add('is-visible'));
 }
 
-// --- Section deck: active section + nav rows --------------------------------
+// --- FloatingNav active section + sliding indicator pill --------------------
+const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-section]'));
 const nav = document.querySelector<HTMLElement>('[data-split-nav]');
 const navItems = nav ? Array.from(nav.querySelectorAll<HTMLElement>('[data-nav-item]')) : [];
-
-function getDeckScroller(): HTMLElement | null {
-  const el = document.querySelector<HTMLElement>('[data-scroll-root]');
-  return el && el.scrollHeight > el.clientHeight + 1 ? el : null;
-}
-
+const navIndicator = nav?.querySelector<HTMLElement>('[data-nav-indicator]') ?? null;
 let activeId: string | null = null;
 
 function updateNavOverflow(): void {
@@ -225,133 +199,574 @@ function updateNavOverflow(): void {
   nav.classList.toggle('has-more-right', moreRight);
 }
 
-if (nav) {
-  updateNavOverflow();
-  nav.addEventListener('scroll', updateNavOverflow, { passive: true });
-  window.addEventListener('resize', updateNavOverflow);
-  window.addEventListener('load', updateNavOverflow);
-  document.fonts?.ready.then(updateNavOverflow).catch(() => {});
+function positionNavIndicator(immediate = false): void {
+  if (!nav || !navIndicator) return;
+  if (window.innerWidth < 1024) {
+    navIndicator.classList.remove('is-ready');
+    return;
+  }
+  const activeItem = navItems.find((item) => item.classList.contains('is-active')) ?? navItems[0];
+  if (!activeItem) return;
+  const link = activeItem.querySelector<HTMLElement>('.floating-nav-link') ?? activeItem;
+  const navRect = nav.getBoundingClientRect();
+  const linkRect = link.getBoundingClientRect();
+  const x = linkRect.left - navRect.left;
+  const w = linkRect.width;
+  if (w <= 0) return;
+
+  if (immediate || prefersReducedMotion()) {
+    navIndicator.style.transition = 'none';
+    navIndicator.style.width = `${w}px`;
+    navIndicator.style.transform = `translate3d(${x}px, -50%, 0)`;
+    navIndicator.classList.add('is-ready');
+    void navIndicator.offsetWidth;
+    navIndicator.style.transition = '';
+    return;
+  }
+
+  navIndicator.style.width = `${w}px`;
+  navIndicator.style.transform = `translate3d(${x}px, -50%, 0)`;
+  navIndicator.classList.add('is-ready');
 }
 
-function setActiveSection(section: HTMLElement | null) {
-  const id = section?.id ?? null;
+function setActiveNav(id: string): void {
   if (id === activeId) return;
   activeId = id;
-  for (const s of deckSections) s.classList.toggle('is-active', s === section);
-  for (const item of navItems) item.classList.toggle('is-active', item.dataset.navItem === id);
+  for (const s of sections) s.classList.toggle('is-active', s.id === id);
+  for (const item of navItems) {
+    item.classList.toggle('is-active', item.dataset.navItem === id);
+  }
+  positionNavIndicator(false);
   updateNavOverflow();
-  if (!nav || !id || nav.scrollWidth <= nav.clientWidth + 1) return;
+  if (!nav || nav.scrollWidth <= nav.clientWidth + 1) return;
   navItems
     .find((item) => item.dataset.navItem === id)
     ?.scrollIntoView({
       inline: 'nearest',
       block: 'nearest',
-      behavior: reducedMotion ? 'auto' : 'smooth',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
     });
 }
 
-if (deckSections.length > 0) {
-  // The active section is the last one whose top is above a band at ~25% of the
-  // scrolling viewport. A scroll-position computation (instead of a ratio-based
-  // IntersectionObserver) is deterministic even for sections taller than the
-  // viewport, where a fixed intersection threshold could never be crossed.
-  function computeActive() {
-    const scroller = getDeckScroller();
-    const isWindow = scroller === null;
-    const atBottom = isWindow
-      ? window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
-      : scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
-    if (atBottom) {
-      setActiveSection(deckSections[deckSections.length - 1] ?? null);
-      return;
-    }
-
-    const containerTop = isWindow ? 0 : scroller.getBoundingClientRect().top;
-    const containerHeight = isWindow ? window.innerHeight : scroller.clientHeight;
-    const bandTop = containerHeight * 0.25;
-
-    let current: HTMLElement | null = null;
-    for (const section of deckSections) {
-      // Viewport-relative position of the section top within the scroller.
-      // rect.top alone is scroll-dependent; subtracting containerTop makes the
-      // comparison stable as the deck scrolls.
-      const sectionTop = section.getBoundingClientRect().top - containerTop;
-      if (sectionTop <= bandTop) current = section;
-    }
-    setActiveSection(current ?? deckSections[0]);
+function computeActiveSection(): void {
+  if (sections.length === 0) {
+    setActiveNav('top');
+    return;
   }
+  const atBottom =
+    window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+  if (atBottom) {
+    setActiveNav(sections[sections.length - 1]?.id ?? 'top');
+    return;
+  }
+  const bandTop = window.innerHeight * 0.28;
+  const firstTop = sections[0]?.getBoundingClientRect().top ?? Infinity;
+  if (firstTop > bandTop) {
+    setActiveNav('top');
+    return;
+  }
+  let currentId = 'top';
+  for (const section of sections) {
+    if (section.getBoundingClientRect().top <= bandTop) {
+      currentId = section.id;
+    }
+  }
+  setActiveNav(currentId);
+}
 
+if (nav) {
   let ticking = false;
-  const onScroll = () => {
+  const onScroll = (): void => {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(() => {
-      computeActive();
+      computeActiveSection();
       ticking = false;
     });
   };
-
   window.addEventListener('scroll', onScroll, { passive: true });
-  document.querySelector<HTMLElement>('[data-scroll-root]')?.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  computeActive();
+  window.addEventListener('resize', () => {
+    updateNavOverflow();
+    positionNavIndicator(true);
+    computeActiveSection();
+  });
+  window.addEventListener('load', () => {
+    updateNavOverflow();
+    positionNavIndicator(true);
+  });
+  document.fonts?.ready
+    .then(() => {
+      updateNavOverflow();
+      positionNavIndicator(true);
+    })
+    .catch(() => {});
+  computeActiveSection();
+  positionNavIndicator(true);
 }
 
-// --- Programmatic scrolling --------------------------------------------------
-// Native smooth scrollIntoView takes long, browser-controlled paths that made
-// the deck feel sluggish. These eased rAF scrolls run ~500ms with an out-expo
-// curve: quick departure, gentle landing.
+// --- Smooth programmatic scrolling ------------------------------------------
 const easeOutExpo = (t: number): number => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
 let scrollAnimationFrame: number | null = null;
 
 function animateScrollTo(targetTop: number, duration = 480): void {
-  const deck = getDeckScroller();
-  const from = deck ? deck.scrollTop : window.scrollY;
-  const max = deck
-    ? deck.scrollHeight - deck.clientHeight
-    : document.documentElement.scrollHeight - window.innerHeight;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
   const to = Math.max(0, Math.min(targetTop, max));
 
   if (scrollAnimationFrame !== null) cancelAnimationFrame(scrollAnimationFrame);
-  if (reducedMotion || duration <= 0) {
-    if (deck) deck.scrollTop = to;
-    else window.scrollTo(0, to);
+  if (prefersReducedMotion() || duration <= 0) {
+    window.scrollTo(0, to);
     return;
   }
 
+  const from = window.scrollY;
   const start = performance.now();
   const step = (now: number): void => {
     const progress = Math.min(1, (now - start) / duration);
-    const value = from + (to - from) * easeOutExpo(progress);
-    if (deck) deck.scrollTop = value;
-    else window.scrollTo(0, value);
+    window.scrollTo(0, from + (to - from) * easeOutExpo(progress));
     scrollAnimationFrame = progress < 1 ? requestAnimationFrame(step) : null;
   };
   scrollAnimationFrame = requestAnimationFrame(step);
 }
 
 function scrollToSection(target: HTMLElement): void {
-  const deck = getDeckScroller();
-  // Target position inside whichever container actually scrolls.
-  const top =
-    deck && target.closest('[data-scroll-root]')
-      ? target.getBoundingClientRect().top - deck.getBoundingClientRect().top + deck.scrollTop
-      : target.getBoundingClientRect().top + window.scrollY;
+  const headerOffset = window.innerWidth >= 1024 ? 78 : 56;
+  const top = target.getBoundingClientRect().top + window.scrollY - headerOffset;
   animateScrollTo(top);
 }
 
-// --- Command palette (Ctrl/Cmd+K) --------------------------------------------
-// Keyboard launcher for sections and quick actions. There is no text field and
-// nothing is filtered: the arrows move the selection and Enter runs it.
+for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-scroll-to]')) {
+  link.addEventListener('click', (event) => {
+    const id = link.getAttribute('data-scroll-to');
+    const target = id ? document.getElementById(id) : null;
+    if (!target) return;
+    event.preventDefault();
+    scrollToSection(target);
+  });
+}
+
+for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-scroll-top]')) {
+  link.addEventListener('click', (event) => {
+    event.preventDefault();
+    animateScrollTo(0, 420);
+  });
+}
+
+// --- Interactive Spotlight Stage + 5-Card Dock ------------------------------
+const spotlightStage = document.querySelector<HTMLElement>('[data-spotlight-stage]');
+const spotlightDock = document.querySelector<HTMLElement>('[data-spotlight-dock]');
+
+if (spotlightStage && spotlightDock) {
+  const dockButtons = Array.from(
+    spotlightDock.querySelectorAll<HTMLButtonElement>('[data-dock-item]'),
+  );
+  const plateEl = spotlightStage.querySelector<HTMLElement>('[data-spot-plate]');
+  const imgEl = spotlightStage.querySelector<HTMLImageElement>('[data-spot-img]');
+  const monogramEl = spotlightStage.querySelector<HTMLElement>('[data-spot-monogram]');
+  const titleEl = spotlightStage.querySelector<HTMLElement>('[data-spot-title]');
+  const catEl = spotlightStage.querySelector<HTMLElement>('[data-spot-cat]');
+  const descEl = spotlightStage.querySelector<HTMLElement>('[data-spot-desc]');
+  const tagsEl = spotlightStage.querySelector<HTMLElement>('[data-spot-tags]');
+  const siteLink = spotlightStage.querySelector<HTMLAnchorElement>('[data-spot-site]');
+  const repoLink = spotlightStage.querySelector<HTMLAnchorElement>('[data-spot-repo]');
+  const marketLink = spotlightStage.querySelector<HTMLAnchorElement>('[data-spot-marketplace]');
+  const detailsBtn = spotlightStage.querySelector<HTMLButtonElement>('[data-spot-details]');
+
+  const updateDockOverflow = (): void => {
+    if (window.innerWidth >= 1024) {
+      spotlightDock.classList.remove('has-more-right');
+      return;
+    }
+    const last = dockButtons[dockButtons.length - 1];
+    const dockRect = spotlightDock.getBoundingClientRect();
+    spotlightDock.classList.toggle(
+      'has-more-right',
+      last !== undefined && last.getBoundingClientRect().right > dockRect.right + 1,
+    );
+  };
+
+  let swapTimer: number | null = null;
+  const selectDockItem = (button: HTMLButtonElement): void => {
+    if (button.getAttribute('aria-pressed') === 'true') return;
+    for (const item of dockButtons) {
+      item.setAttribute('aria-pressed', String(item === button));
+    }
+
+    const title = button.dataset.spotEntryTitle ?? '';
+    const cat = button.dataset.spotEntryCat ?? '';
+    const desc = button.dataset.spotEntryDesc ?? '';
+    const stackRaw = button.dataset.spotEntryStack ?? '';
+    const meta = button.dataset.spotEntryMeta ?? '';
+    const cover = button.dataset.spotEntryCover ?? '';
+    const coverMode = button.dataset.spotEntryCoverMode ?? 'none';
+    const coverColor = button.dataset.spotEntryCoverColor ?? '';
+    const iconMark = button.dataset.spotEntryIconMark === 'true';
+    const monogram = button.dataset.spotEntryMonogram ?? '';
+    const site = button.dataset.spotEntrySite ?? '';
+    const repo = button.dataset.spotEntryRepo ?? '';
+    const marketplace = button.dataset.spotEntryMarketplace ?? '';
+    const stars = button.dataset.spotEntryStars ?? '';
+    const detailsLabel = button.dataset.spotEntryDetailsLabel ?? title;
+
+    spotlightStage.classList.remove('is-swapping');
+    void spotlightStage.offsetWidth;
+    spotlightStage.classList.add('is-swapping');
+    if (swapTimer !== null) window.clearTimeout(swapTimer);
+    swapTimer = window.setTimeout(() => {
+      spotlightStage.classList.remove('is-swapping');
+      swapTimer = null;
+    }, 320);
+
+    if (plateEl) {
+      plateEl.classList.toggle('is-wordmark', coverColor !== '');
+      plateEl.classList.toggle('is-icon-mark', iconMark);
+      plateEl.style.backgroundColor = coverColor;
+    }
+    if (imgEl) {
+      if (cover) {
+        imgEl.src = cover;
+        imgEl.alt = `${title} preview`;
+        imgEl.hidden = false;
+      } else {
+        imgEl.removeAttribute('src');
+        imgEl.hidden = true;
+      }
+    }
+    if (monogramEl) {
+      monogramEl.textContent = monogram;
+      monogramEl.hidden = Boolean(cover);
+    }
+    if (titleEl) titleEl.textContent = title;
+    if (catEl) catEl.textContent = cat;
+    if (descEl) descEl.textContent = desc;
+
+    if (tagsEl) {
+      tagsEl.textContent = '';
+      for (const tech of stackRaw.split('||').filter(Boolean)) {
+        const li = document.createElement('li');
+        li.className = 'tag';
+        li.textContent = tech;
+        tagsEl.append(li);
+      }
+    }
+
+    if (siteLink) {
+      siteLink.hidden = !site;
+      if (site) siteLink.href = site;
+    }
+    if (repoLink) {
+      repoLink.hidden = !repo || Boolean(site);
+      if (repo) repoLink.href = repo;
+    }
+    if (marketLink) {
+      marketLink.hidden = !marketplace || Boolean(site);
+      if (marketplace) marketLink.href = marketplace;
+    }
+
+    if (detailsBtn) {
+      detailsBtn.dataset.cardTitle = title;
+      detailsBtn.dataset.cardDesc = desc;
+      detailsBtn.dataset.cardMeta = meta;
+      detailsBtn.dataset.cardStars = stars;
+      detailsBtn.dataset.cardCover = cover;
+      detailsBtn.dataset.cardCoverMode = coverMode;
+      detailsBtn.dataset.cardCoverColor = coverColor;
+      detailsBtn.dataset.cardIconMark = iconMark ? 'true' : '';
+      detailsBtn.dataset.cardMonogram = monogram;
+      detailsBtn.dataset.cardRepo = repo;
+      detailsBtn.dataset.cardSite = site;
+      detailsBtn.dataset.cardMarketplace = marketplace;
+      detailsBtn.setAttribute('aria-label', detailsLabel);
+    }
+
+    button.scrollIntoView({
+      inline: 'nearest',
+      block: 'nearest',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+  };
+
+  for (const button of dockButtons) {
+    button.addEventListener('click', () => selectDockItem(button));
+  }
+
+  spotlightDock.addEventListener('keydown', (event: KeyboardEvent) => {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    const focused = dockButtons.indexOf(document.activeElement as HTMLButtonElement);
+    if (focused < 0) return;
+    event.preventDefault();
+    const step = event.key === 'ArrowRight' ? 1 : -1;
+    const next = dockButtons[(focused + step + dockButtons.length) % dockButtons.length];
+    if (!next) return;
+    next.focus();
+    selectDockItem(next);
+  });
+
+  spotlightDock.addEventListener('scroll', updateDockOverflow, { passive: true });
+  window.addEventListener('resize', updateDockOverflow);
+  updateDockOverflow();
+}
+
+// --- Interactive GitHub Contribution Heatmap --------------------------------
+const githubCard = document.querySelector<HTMLElement>('[data-github-activity]');
+
+if (githubCard) {
+  const rangeButtons = Array.from(
+    githubCard.querySelectorAll<HTMLButtonElement>('[data-heatmap-range]'),
+  );
+  const views = Array.from(githubCard.querySelectorAll<HTMLElement>('[data-range-view]'));
+  const scrollWrap = githubCard.querySelector<HTMLElement>('[data-heatmap-scroll]');
+  const shell = githubCard.querySelector<HTMLElement>('[data-heatmap-shell]');
+  const tooltip = githubCard.querySelector<HTMLElement>('[data-heatmap-tooltip]');
+
+  const updateHeatmapFade = (): void => {
+    if (!scrollWrap) return;
+    const moreLeft = scrollWrap.scrollLeft > 2;
+    const moreRight =
+      scrollWrap.scrollWidth > scrollWrap.clientWidth + 2 &&
+      scrollWrap.scrollLeft + scrollWrap.clientWidth < scrollWrap.scrollWidth - 2;
+    scrollWrap.classList.toggle('has-more-left', moreLeft);
+    scrollWrap.classList.toggle('has-more-right', moreRight);
+  };
+
+  const hideTooltip = (): void => {
+    if (tooltip) tooltip.hidden = true;
+  };
+
+  const showTooltip = (cell: HTMLElement): void => {
+    if (!tooltip || !shell) return;
+    const text = cell.dataset.tooltip ?? '';
+    if (!text) return;
+    tooltip.textContent = text;
+    tooltip.hidden = false;
+    const shellRect = shell.getBoundingClientRect();
+    const cellRect = cell.getBoundingClientRect();
+    const tipWidth = tooltip.offsetWidth || 160;
+    const center = cellRect.left - shellRect.left + cellRect.width / 2;
+    const left = Math.max(8, Math.min(center - tipWidth / 2, shellRect.width - tipWidth - 8));
+    tooltip.style.left = `${left}px`;
+    const above = cellRect.top - shellRect.top - tooltip.offsetHeight - 8;
+    const below = cellRect.bottom - shellRect.top + 8;
+    tooltip.style.top = `${above >= 4 ? above : Math.max(4, below)}px`;
+  };
+
+  const setRange = (key: string): void => {
+    for (const btn of rangeButtons) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.heatmapRange === key));
+    }
+    for (const view of views) {
+      view.hidden = view.dataset.rangeView !== key;
+    }
+    hideTooltip();
+    if (scrollWrap) {
+      scrollWrap.scrollLeft = key === '1y' ? scrollWrap.scrollWidth : 0;
+    }
+    updateHeatmapFade();
+  };
+
+  for (const btn of rangeButtons) {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.heatmapRange;
+      if (key) setRange(key);
+    });
+  }
+
+  githubCard.addEventListener('pointerover', (event) => {
+    const cell = (event.target as Element | null)?.closest<HTMLElement>('.github-day');
+    if (cell) showTooltip(cell);
+  });
+
+  shell?.addEventListener('pointerleave', hideTooltip);
+
+  githubCard.addEventListener('focusin', (event) => {
+    const cell = (event.target as Element | null)?.closest<HTMLElement>('.github-day');
+    if (cell) showTooltip(cell);
+  });
+
+  shell?.addEventListener('focusout', (event) => {
+    const next = event.relatedTarget as Node | null;
+    if (!next || !shell.contains(next)) hideTooltip();
+  });
+
+  githubCard.addEventListener('keydown', (event: KeyboardEvent) => {
+    const current = (event.target as Element | null)?.closest<HTMLButtonElement>('.github-day');
+    if (!current) return;
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    event.preventDefault();
+    const view = current.closest<HTMLElement>('[data-range-view]');
+    if (!view) return;
+    const w = Number(current.dataset.week ?? 0);
+    const d = Number(current.dataset.day ?? 0);
+    const dw = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    const dd = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+    const target = view.querySelector<HTMLButtonElement>(
+      `.github-day[data-week="${w + dw}"][data-day="${d + dd}"]`,
+    );
+    if (!target) return;
+    current.tabIndex = -1;
+    target.tabIndex = 0;
+    target.focus();
+  });
+
+  scrollWrap?.addEventListener('scroll', () => {
+    updateHeatmapFade();
+    hideTooltip();
+  }, { passive: true });
+  window.addEventListener('resize', updateHeatmapFade);
+  updateHeatmapFade();
+}
+
+// --- Pointer-following radial specular sheen (fine pointers only) -----------
+if (finePointerQuery.matches && !prefersReducedMotion()) {
+  const specularNodes = Array.from(document.querySelectorAll<HTMLElement>('[data-specular]'));
+  for (const el of specularNodes) {
+    let rafId: number | null = null;
+    let lastX = 0;
+    let lastY = 0;
+    el.addEventListener('pointermove', (event: PointerEvent) => {
+      if (prefersReducedMotion()) return;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty('--spot-x', `${lastX - rect.left}px`);
+        el.style.setProperty('--spot-y', `${lastY - rect.top}px`);
+        el.style.setProperty('--spot-opacity', '1');
+        rafId = null;
+      });
+    });
+    el.addEventListener('pointerleave', () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      el.style.setProperty('--spot-opacity', '0');
+    });
+  }
+}
+
+// --- FLIP Animated Project Filters ------------------------------------------
+const projectFilters = document.querySelector<HTMLElement>('[data-project-filters]');
+const projectGrid = document.querySelector<HTMLElement>('[data-project-grid]');
+const projectLive = document.querySelector<HTMLElement>('[data-project-live]');
+
+if (projectFilters && projectGrid) {
+  const filterButtons = Array.from(
+    projectFilters.querySelectorAll<HTMLButtonElement>('[data-project-filter]'),
+  );
+  const cards = Array.from(projectGrid.querySelectorAll<HTMLElement>('[data-project-card]'));
+  const categoryFor = (key: string): string => {
+    if (key === 'apps') return 'app';
+    if (key === 'webs') return 'web';
+    if (key === 'plugins') return 'plugin';
+    if (key === 'tools') return 'tool';
+    return 'all';
+  };
+
+  const updateFilterOverflow = (): void => {
+    const last = filterButtons[filterButtons.length - 1];
+    const bar = projectFilters.getBoundingClientRect();
+    projectFilters.classList.toggle(
+      'has-more-right',
+      Boolean(last && last.getBoundingClientRect().right > bar.right + 1),
+    );
+  };
+
+  const announce = (count: number): void => {
+    if (!projectLive) return;
+    const template =
+      count === 1 ? projectLive.dataset.liveOne ?? '' : projectLive.dataset.liveMany ?? '';
+    projectLive.textContent = template.replace('{count}', String(count));
+  };
+
+  const applyProjectFilter = (key: string, animate = true): void => {
+    for (const btn of filterButtons) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.projectFilter === key));
+    }
+
+    const match = categoryFor(key);
+    const shouldAnimate = animate && !prefersReducedMotion();
+    projectGrid.dataset.filterMode = match === 'all' ? 'all' : 'filtered';
+
+    // FLIP First: snapshot visible positions and cancel any running animations.
+    const prevRects = new Map<HTMLElement, DOMRect>();
+    const wasVisible = new Set<HTMLElement>();
+    for (const card of cards) {
+      for (const anim of card.getAnimations()) anim.cancel();
+      if (!card.hidden) {
+        wasVisible.add(card);
+        if (shouldAnimate) prevRects.set(card, card.getBoundingClientRect());
+      }
+    }
+
+    let visibleCount = 0;
+    const entering: HTMLElement[] = [];
+    for (const card of cards) {
+      const show = match === 'all' || card.dataset.projectCategory === match;
+      card.hidden = !show;
+      if (show) {
+        visibleCount += 1;
+        if (shouldAnimate && !wasVisible.has(card)) entering.push(card);
+      }
+    }
+
+    if (shouldAnimate) {
+      const easing = 'cubic-bezier(0.16, 1, 0.3, 1)';
+      for (const card of cards) {
+        if (card.hidden || !wasVisible.has(card)) continue;
+        const first = prevRects.get(card);
+        if (!first) continue;
+        const last = card.getBoundingClientRect();
+        const dx = first.left - last.left;
+        const dy = first.top - last.top;
+        if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+          card.animate(
+            [
+              { transform: `translate(${dx}px, ${dy}px)` },
+              { transform: 'translate(0, 0)' },
+            ],
+            { duration: 280, easing },
+          );
+        }
+      }
+      entering.forEach((card, idx) => {
+        card.animate(
+          [
+            { opacity: 0, transform: 'translateY(10px) scale(0.985)' },
+            { opacity: 1, transform: 'translateY(0) scale(1)' },
+          ],
+          { duration: 260, delay: Math.min(idx * 30, 120), easing, fill: 'backwards' },
+        );
+      });
+    }
+
+    if (animate) announce(visibleCount);
+    updateFilterOverflow();
+  };
+
+  for (const btn of filterButtons) {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.projectFilter;
+      if (key) applyProjectFilter(key, true);
+    });
+  }
+
+  projectFilters.addEventListener('scroll', updateFilterOverflow, { passive: true });
+  window.addEventListener('resize', updateFilterOverflow);
+  updateFilterOverflow();
+}
+
+// --- Command palette (Ctrl/Cmd+K, zero <input>) -----------------------------
 const cmdkRoot = document.querySelector<HTMLElement>('[data-cmdk]');
 let paletteOpen = false;
+let cmdkLastFocus: HTMLElement | null = null;
 
 if (cmdkRoot) {
   const panel = cmdkRoot.querySelector<HTMLElement>('[data-cmdk-panel]');
   const listEl = cmdkRoot.querySelector<HTMLElement>('[data-cmdk-list]');
   const allItems = () => Array.from(listEl?.querySelectorAll<HTMLElement>('[data-cmdk-item]') ?? []);
 
-  const setSelected = (target: HTMLElement | null) => {
+  const setSelected = (target: HTMLElement | null): void => {
     for (const item of allItems()) {
       const on = item === target;
       item.classList.toggle('is-selected', on);
@@ -364,26 +779,25 @@ if (cmdkRoot) {
     }
   };
 
-  function closePalette() {
+  const closePalette = (): void => {
+    if (!paletteOpen) return;
     paletteOpen = false;
-    if (cmdkRoot) cmdkRoot.hidden = true;
-  }
+    cmdkRoot.hidden = true;
+    cmdkLastFocus?.focus();
+    cmdkLastFocus = null;
+  };
 
-  function openPalette() {
+  const openPalette = (): void => {
+    cmdkLastFocus = document.activeElement as HTMLElement | null;
     paletteOpen = true;
-    if (cmdkRoot) cmdkRoot.hidden = false;
-    // Focus goes to the panel, which is what receives the arrow keys. A text
-    // input here also handed the palette to the browser's password manager on
-    // every open, for a filter seven fixed rows never needed.
+    cmdkRoot.hidden = false;
     setSelected(allItems()[0] ?? null);
     panel?.focus();
-  }
+  };
 
-  const executeItem = (item: HTMLElement) => {
+  const executeItem = (item: HTMLElement): void => {
     closePalette();
     if (item instanceof HTMLAnchorElement) {
-      // Programmatic activation keeps the browser's native navigation; the
-      // delegated click handler skips anchors so this cannot recurse.
       item.click();
       return;
     }
@@ -399,10 +813,6 @@ if (cmdkRoot) {
     } else if (action === 'cv') {
       document.querySelector<HTMLButtonElement>('[data-cv-open]')?.click();
     } else if (action === 'contact') {
-      // Copy in-page on purpose. A `mailto:` here hands the click to the OS and
-      // launches whatever the machine has registered for mail, which is not
-      // something a web palette should do. The address stays reachable from the
-      // hero's mail icon, where asking for a mail client is the obvious intent.
       const email = item.dataset.cmdkEmail ?? '';
       const note = item.querySelector<HTMLElement>('[data-cmdk-contact-note]');
       if (!email) return;
@@ -414,10 +824,6 @@ if (cmdkRoot) {
         }, 1800);
       };
       if (navigator.clipboard?.writeText) {
-        // Confirm first, correct later. Waiting on the clipboard promise leaves
-        // the visitor with no feedback at all when the write neither resolves
-        // nor rejects, which is what happens in a headless or permission-gated
-        // context.
         announce(item.dataset.cmdkCopied ?? '');
         navigator.clipboard.writeText(email).catch(() => announce(email));
       } else {
@@ -430,27 +836,18 @@ if (cmdkRoot) {
     trigger.addEventListener('click', openPalette);
   }
 
-  // Rows are activated by click as well as by Enter. Without this delegation a
-  // mouse click on a palette row did nothing at all: the only rows that reacted
-  // were anchors, which followed their own href with no JavaScript involved -
-  // which is exactly how the mailto row ended up handing the click to the OS
-  // mail client while every other row looked inert.
   listEl?.addEventListener('click', (event: MouseEvent) => {
     const item = (event.target as HTMLElement).closest<HTMLElement>('[data-cmdk-item]');
-    if (!item) return;
-    // Anchors are left alone so the browser navigates them natively; nothing
-    // here ever assigns a URL, so there is no redirect to validate.
-    if (item instanceof HTMLAnchorElement) return;
+    if (!item || item instanceof HTMLAnchorElement) return;
     event.preventDefault();
     executeItem(item);
   });
+
   cmdkRoot.querySelector('[data-cmdk-close]')?.addEventListener('click', closePalette);
 
-  // Bound to the root, not to a row: keydown bubbles here from the focused panel
-  // and from any row a click or Tab may have focused.
   cmdkRoot.addEventListener('keydown', (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
-      event.stopPropagation(); // keep the page-level Escape handler out
+      event.stopPropagation();
       closePalette();
       return;
     }
@@ -480,21 +877,25 @@ if (cmdkRoot) {
   });
 }
 
-// --- Contact email copy ------------------------------------------------------
+// --- Contact email copy (scoped per action container) -----------------------
 for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-email-copy]')) {
   link.addEventListener('click', (event) => {
     const email = link.dataset.email ?? '';
     const copied = link.dataset.copiedLabel ?? '';
-    const status = document.querySelector<HTMLElement>('[data-email-status]');
+    const container = link.closest<HTMLElement>('[data-email-container]');
+    const status =
+      container?.querySelector<HTMLElement>('[data-email-status]') ??
+      document.querySelector<HTMLElement>('[data-email-status]');
     if (!email || !navigator.clipboard?.writeText) return;
     event.preventDefault();
     navigator.clipboard
       .writeText(email)
       .then(() => {
-        if (!status) return;
-        status.textContent = copied;
+        link.classList.add('is-copied');
+        if (status) status.textContent = copied;
         window.setTimeout(() => {
-          if (status.textContent === copied) status.textContent = '';
+          link.classList.remove('is-copied');
+          if (status && status.textContent === copied) status.textContent = '';
         }, 1800);
       })
       .catch(() => {
@@ -503,188 +904,33 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-email-cop
   });
 }
 
-for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-scroll-to]')) {
-  link.addEventListener('click', (event) => {
-    const id = link.getAttribute('data-scroll-to');
-    const target = id ? document.getElementById(id) : null;
-    if (!target) return;
-    event.preventDefault();
-    scrollToSection(target);
-  });
-}
-
-for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-scroll-top]')) {
-  link.addEventListener('click', (event) => {
-    event.preventDefault();
-    animateScrollTo(0, 420);
-  });
-}
-
-// --- Keyboard section navigation (ArrowUp/ArrowDown/j/k/Home/End) ------------
-// The deck reads like slides, so the same keys page through sections with the
-// same eased scrolls as the nav. Typing targets and an open CV modal take
-// precedence over page shortcuts.
-const isTypingTarget = (target: EventTarget | null): boolean =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable ||
-    ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
-
-document.addEventListener('keydown', (event: KeyboardEvent) => {
-  if (isTypingTarget(event.target)) return;
-  if (paletteOpen) return; // the palette owns the keyboard while open
-  const key = event.key;
-  const down = key === 'ArrowDown' || key === 'j';
-  const up = key === 'ArrowUp' || key === 'k';
-  const home = key === 'Home';
-  const end = key === 'End';
-  if (!down && !up && !home && !end) return;
-
-  for (const modal of document.querySelectorAll<HTMLElement>('[data-cv-modal]')) {
-    if (!modal.hidden) return; // modal open: it owns the keyboard
-  }
-
-  event.preventDefault();
-
-  if (home) {
-    animateScrollTo(0, 420);
-    return;
-  }
-  if (end) {
-    animateScrollTo(document.documentElement.scrollHeight, 480);
-    return;
-  }
-
-  const currentIndex = deckSections.findIndex((section) => section.id === activeId);
-  const targetSection = down
-    ? currentIndex < 0
-      ? deckSections[0]
-      : deckSections[Math.min(deckSections.length - 1, currentIndex + 1)]
-    : currentIndex <= 0
-      ? deckSections[0]
-      : deckSections[currentIndex - 1];
-  if (!targetSection) return;
-  scrollToSection(targetSection);
-});
-
-// --- Terminal typewriter: types a Python print once on load ----------------
+// --- Terminal typewriter ----------------------------------------------------
 const termEls = Array.from(document.querySelectorAll<HTMLElement>('.terminal-text'));
 const typed = termEls[0]?.dataset.terminalText ?? '';
 if (termEls.length > 0) {
-  if (reducedMotion) {
+  if (prefersReducedMotion()) {
     termEls.forEach((el) => {
       el.textContent = typed;
     });
   } else {
     let index = 0;
-    const typeDelay = 55;
-    const paint = () => {
+    const paint = (): void => {
       termEls.forEach((el) => {
         el.textContent = typed.slice(0, index);
       });
     };
-    const step = () => {
+    const step = (): void => {
       if (index < typed.length) {
         index += 1;
         paint();
-        window.setTimeout(step, typeDelay);
+        window.setTimeout(step, 52);
       }
     };
     step();
   }
 }
 
-// --- Project filters ---------------------------------------------------------
-const projectFilters = document.querySelector<HTMLElement>('[data-project-filters]');
-const projectGrid = document.querySelector<HTMLElement>('[data-project-grid]');
-const featuredCard = document.querySelector<HTMLElement>('[data-featured-card]');
-const featuredTemplate = document.querySelector<HTMLTemplateElement>('[data-featured-card-template]');
-const projectLive = document.querySelector<HTMLElement>('[data-project-live]');
-
-if (projectFilters && projectGrid) {
-  const filterButtons = Array.from(
-    projectFilters.querySelectorAll<HTMLButtonElement>('[data-project-filter]'),
-  );
-  const categoryFor = (key: string): string => {
-    if (key === 'all') return 'all';
-    if (key === 'apps') return 'app';
-    if (key === 'webs') return 'web';
-    if (key === 'plugins') return 'plugin';
-    if (key === 'tools') return 'tool';
-    return 'all';
-  };
-  const featuredCategory = featuredCard?.dataset.featuredCategory ?? '';
-  let featuredRegular: HTMLElement | null = null;
-
-  const updateFilterOverflow = (): void => {
-    const last = filterButtons[filterButtons.length - 1];
-    const bar = projectFilters.getBoundingClientRect();
-    const moreRight = !!last && last.getBoundingClientRect().right > bar.right + 1;
-    projectFilters.classList.toggle('has-more-right', moreRight);
-  };
-
-  const announce = (count: number): void => {
-    if (!projectLive) return;
-    const templateText =
-      count === 1 ? projectLive.dataset.liveOne ?? '' : projectLive.dataset.liveMany ?? '';
-    projectLive.textContent = templateText.replace('{count}', String(count));
-  };
-
-  const ensureFeaturedRegular = (show: boolean): void => {
-    if (!featuredTemplate) return;
-    if (!show) {
-      featuredRegular?.remove();
-      featuredRegular = null;
-      return;
-    }
-    if (featuredRegular) return;
-    const fragment = featuredTemplate.content.cloneNode(true) as DocumentFragment;
-    const node = fragment.firstElementChild as HTMLElement | null;
-    if (!node) return;
-    const firstWeb = projectGrid.querySelector<HTMLElement>(
-      '[data-project-card][data-project-category="web"]',
-    );
-    projectGrid.insertBefore(fragment, firstWeb ?? null);
-    featuredRegular = node;
-  };
-
-  const applyProjectFilter = (key: string, speech = true): void => {
-    for (const button of filterButtons) {
-      button.setAttribute('aria-pressed', String(button.dataset.projectFilter === key));
-    }
-    const match = categoryFor(key);
-    const featuredMatches =
-      match !== 'all' && featuredCategory !== '' && match === featuredCategory;
-    ensureFeaturedRegular(featuredMatches);
-    if (featuredCard) featuredCard.hidden = key !== 'all';
-    let visibleCount = 0;
-    if (key === 'all' && featuredCard) visibleCount += 1;
-    for (const card of Array.from(projectGrid.querySelectorAll<HTMLElement>('[data-project-card]'))) {
-      const show = match === 'all' || card.dataset.projectCategory === match;
-      card.hidden = !show;
-      if (show) visibleCount += 1;
-    }
-    if (speech) announce(visibleCount);
-    updateFilterOverflow();
-  };
-
-  projectFilters.hidden = false;
-  for (const button of filterButtons) {
-    button.addEventListener('click', () => {
-      const key = button.dataset.projectFilter;
-      if (key) applyProjectFilter(key);
-    });
-  }
-  projectFilters.addEventListener('scroll', updateFilterOverflow, { passive: true });
-  window.addEventListener('resize', updateFilterOverflow);
-  window.addEventListener('load', updateFilterOverflow);
-  document.fonts?.ready.then(updateFilterOverflow).catch(() => {});
-  applyProjectFilter('all', false);
-}
-
 // --- Card detail modal ------------------------------------------------------
-// One modal serves every project and plugin card. Cards are buttons carrying
-// their own payload in data attributes, so nothing here hard-codes an entry and
-// no modal markup is duplicated per locale.
 const cardModal = document.querySelector<HTMLElement>('[data-card-modal]');
 if (cardModal) {
   const img = cardModal.querySelector<HTMLImageElement>('[data-card-modal-img]');
@@ -714,9 +960,6 @@ if (cardModal) {
   const fill = (card: HTMLElement): void => {
     const mode = card.dataset.cardCoverMode ?? 'none';
     const base = card.dataset.cardCover ?? '';
-    // The lockup pair ships in dark and light variants; the palette kind decides
-    // which one. Reading it here avoids putting the asset-* classes on this
-    // image, which would hide a single-preview cover on a light palette.
     const light = document.documentElement.dataset.mode === 'light';
     const src = mode === 'lockup' ? `${base}/lockup-${light ? 'light' : 'dark'}.png` : base;
 
@@ -725,12 +968,14 @@ if (cardModal) {
       if (src) img.src = src;
       const cover = img.parentElement;
       const color = card.dataset.cardCoverColor ?? '';
+      const iconMark = card.dataset.cardIconMark === 'true';
       cover?.classList.toggle('is-wordmark', color !== '');
+      cover?.classList.toggle('is-icon-mark', iconMark);
       if (cover) cover.style.backgroundColor = color;
     }
     if (monogram) {
       monogram.hidden = mode !== 'none';
-      monogram.textContent = mode === 'none' ? (card.dataset.cardMonogram ?? '') : '';
+      monogram.textContent = mode === 'none' ? card.dataset.cardMonogram ?? '' : '';
     }
     if (titleEl) titleEl.textContent = card.dataset.cardTitle ?? '';
     if (descEl) descEl.textContent = card.dataset.cardDesc ?? '';
@@ -757,16 +1002,12 @@ if (cardModal) {
       if (site) siteLink.href = site;
     }
 
-    // Plugin cards carry the page of the Omarchy Plugin Marketplace where the
-    // plugin is published; project cards leave it empty and the action is gone.
     const marketplace = card.dataset.cardMarketplace ?? '';
     if (marketplaceLink) {
       marketplaceLink.hidden = !marketplace;
       if (marketplace) marketplaceLink.href = marketplace;
     }
 
-    // Star count is build-time data; absent when the repo is missing, private
-    // or the fetch failed, in which case the label stays hidden entirely.
     const stars = card.dataset.cardStars ?? '';
     if (starsEl) {
       starsEl.hidden = stars === '';
@@ -774,8 +1015,6 @@ if (cardModal) {
     }
   };
 
-  // Delegated so regular cards, the featured detail action and the cloned
-  // featured card all open the same modal.
   document.addEventListener('click', (event) => {
     const target = event.target as Element | null;
     const card = target?.closest<HTMLElement>('[data-card-open]');
@@ -783,8 +1022,6 @@ if (cardModal) {
     lastFocus = card;
     fill(card);
     cardModal.hidden = false;
-    // The first action sits below the fold on phones: focus it without
-    // scrolling the title and close button out of view.
     focusables()[0]?.focus({ preventScroll: true });
     cardModal.querySelector('.card-modal-panel')?.scrollTo(0, 0);
   });
@@ -795,7 +1032,6 @@ if (cardModal) {
 
   document.addEventListener('keydown', (event: KeyboardEvent) => {
     if (event.key === 'Escape' && !cardModal.hidden) closeCardModal();
-    // Keep focus inside the dialog while it is open.
     if (event.key === 'Tab' && !cardModal.hidden) {
       const items = focusables();
       if (items.length === 0) return;
@@ -812,8 +1048,7 @@ if (cardModal) {
   });
 }
 
-// --- CV preview modal ---
-// Focus moves into the dialog and back to its trigger; the page behind is inert.
+// --- CV preview modal -------------------------------------------------------
 let cvLastFocus: HTMLElement | null = null;
 
 function setCvModal(open: boolean): void {
@@ -821,7 +1056,9 @@ function setCvModal(open: boolean): void {
   if (!modal || modal.hidden === !open) return;
   if (open) cvLastFocus = document.activeElement as HTMLElement | null;
   modal.hidden = !open;
-  for (const el of document.querySelectorAll<HTMLElement>('main, [data-mobile-bar]')) {
+  for (const el of document.querySelectorAll<HTMLElement>(
+    'main, [data-floating-header], [data-mobile-bar]',
+  )) {
     el.inert = open;
   }
   if (open) {

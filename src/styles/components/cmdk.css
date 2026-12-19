@@ -1,43 +1,47 @@
 /* ---------------------------------------------------------------------------
- * Command palette (Ctrl/Cmd+K) — searchable launcher, Linear-style
+ * Command palette (Ctrl/Cmd+K): keyboard-only launcher with zero <input>,
+ * elevated 16px-radius panel and frosted backdrop.
  * ------------------------------------------------------------------------- */
 .cmdk {
   position: fixed;
   inset: 0;
-  z-index: 50; /* above grain (41), below nothing else */
+  z-index: 55;
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: 14vh 1.5rem 1.5rem;
+  padding: 14vh 1.25rem 1.5rem;
 }
 
 .cmdk-backdrop {
   position: absolute;
   inset: 0;
   background: var(--color-scrim);
-  animation: cv-fade 0.18s ease-out;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: modal-fade 160ms ease-out;
 }
 
 .cmdk-panel {
   position: relative;
   display: flex;
   flex-direction: column;
-  width: min(560px, 100%);
+  width: min(520px, 100%);
   overflow: hidden;
-  background: var(--color-surface-1);
-  border: 1px solid var(--color-hairline-strong);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-elevation-hover);
-  animation: cv-pop 0.2s var(--ease-out-expo);
+  background: color-mix(in oklch, var(--color-surface-1) 96%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid color-mix(in oklch, var(--color-hairline-strong) 75%, transparent);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-stage);
+  animation: modal-pop 200ms var(--ease-out-expo);
 }
 
-/* The palette opens straight into its list: the rows are the panel's first line.
-   The extra top padding stands in for the space the search field used to occupy. */
 .cmdk-list {
   margin: 0;
-  padding: 12px 8px 8px;
+  padding: 10px 8px 8px;
   list-style: none;
   overflow-y: auto;
+  max-height: min(65vh, 480px);
 }
 
 .cmdk-item {
@@ -45,65 +49,71 @@
   width: 100%;
   align-items: center;
   gap: 12px;
-  border-radius: var(--radius-md);
-  padding: 10px 12px;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-family: var(--font-sans);
   font-size: 14px;
-  color: var(--color-ink-subtle);
+  font-weight: 500;
+  color: var(--color-ink-muted);
   cursor: pointer;
   text-decoration: none;
   transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
+    background-color 140ms ease,
+    color 140ms ease;
 }
 
 .cmdk-item svg {
   flex: none;
   width: 16px;
   height: 16px;
+  opacity: 0.85;
 }
 
-.cmdk-item:hover {
-  background: var(--color-surface-2);
-  color: var(--color-ink);
-}
-
+.cmdk-item:hover,
 .cmdk-item.is-selected {
-  background: var(--color-surface-2);
+  background: var(--color-accent-soft);
   color: var(--color-ink);
+}
+
+.cmdk-item.is-selected svg {
+  color: var(--color-primary);
+  opacity: 1;
 }
 
 .cmdk-num {
   margin-left: auto;
   font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
-  color: var(--color-ink-tertiary);
+  color: var(--color-primary);
 }
 
 .cmdk-footer {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
-  padding: 10px 16px;
+  padding: 10px 14px;
   border-top: 1px solid var(--color-hairline);
+  font-family: var(--font-sans);
   font-size: 12px;
-  color: var(--color-ink-tertiary);
+  color: var(--color-ink-subtle);
 }
 
 .cmdk-footer kbd {
-  margin-right: 2px;
+  margin-right: 4px;
   padding: 2px 6px;
   border: 1px solid var(--color-hairline);
   border-bottom-width: 2px;
-  border-radius: var(--radius-xs);
+  border-radius: 5px;
   background: var(--color-surface-2);
   font-family: var(--font-mono);
   font-size: 12px;
+  color: var(--color-ink-muted);
 }
 
-
-/* The panel takes focus for the arrow keys; the selected row shows it. */
 .cmdk-panel:focus-visible {
   outline: none;
 }

@@ -19,37 +19,35 @@ const { locale, title, entries } = Astro.props;
       <h2 class="section-title text-display-md text-ink" data-reveal>
         {title}
       </h2>
-      <ul class="cred-list mt-8">
-        {
-          entries.map((entry) => (
-            <li class="cred-row">
-              {entry.data.url ? (
-                <a
-                  href={entry.data.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${entry.data.title} — ${entry.data.issuer}`}
-                  class="cred-row-link"
-                >
-                  <span class="cred-main">
-                    <span class="cred-title">{entry.data.title}</span>
-                    <span class="cred-issuer">{entry.data.issuer}</span>
-                  </span>
-                  <span class="cred-date">{formatMonth(entry.data.date, locale)}</span>
-                  <Icon name="external" class="cred-icon" />
-                </a>
-              ) : (
-                <div class="cred-row-link">
-                  <span class="cred-main">
-                    <span class="cred-title">{entry.data.title}</span>
-                    <span class="cred-issuer">{entry.data.issuer}</span>
-                  </span>
-                  <span class="cred-date">{formatMonth(entry.data.date, locale)}</span>
-                </div>
-              )}
-            </li>
-          ))
-        }
+      <ul class="cred-list" data-reveal>
+        {entries.map((entry) => (
+          <li class="cred-row">
+            {entry.data.url ? (
+              <a
+                href={entry.data.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${entry.data.title} — ${entry.data.issuer}`}
+                class="cred-row-link"
+              >
+                <span class="cred-main">
+                  <span class="cred-title">{entry.data.title}</span>
+                  <span class="cred-issuer">{entry.data.issuer}</span>
+                </span>
+                <span class="cred-date">{formatMonth(entry.data.date, locale)}</span>
+                <Icon name="external" class="cred-icon" />
+              </a>
+            ) : (
+              <div class="cred-row-link">
+                <span class="cred-main">
+                  <span class="cred-title">{entry.data.title}</span>
+                  <span class="cred-issuer">{entry.data.issuer}</span>
+                </span>
+                <span class="cred-date">{formatMonth(entry.data.date, locale)}</span>
+              </div>
+            )}
+          </li>
+        ))}
       </ul>
     </div>
   </section>

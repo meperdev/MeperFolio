@@ -20,28 +20,33 @@ const rendered = await Promise.all(
 {entries.length > 0 && (
   <section class="section-band">
     <div class="section-content">
-      {
-        rendered.map(({ entry, Content }) => (
-          <div class="about-content">
-            <h2 class="section-title text-display-md text-ink" data-reveal>
+      {rendered.map(({ entry, Content }) => (
+        <div class="about-layout">
+          <div class="about-copy" data-reveal>
+            <h2 class="section-title text-display-md text-ink">
               {entry.data.title}
             </h2>
             <div class="about-body rich-text">
               <Content />
             </div>
-            {entry.data.skills && entry.data.skills.length > 0 && (
-              <dl class="about-stack" data-about-skills>
-                {entry.data.skills.map((skill) => (
-                  <div class="stack-row">
-                    <dt class="stack-group">{skill.group}</dt>
-                    <dd class="stack-items">{skill.items.join(' · ')}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
           </div>
-        ))
-      }
+
+          {entry.data.skills && entry.data.skills.length > 0 && (
+            <div class="about-stack" data-about-skills data-reveal>
+              {entry.data.skills.map((skill) => (
+                <article class="stack-card">
+                  <h3 class="stack-group">{skill.group}</h3>
+                  <ul class="stack-items">
+                    {skill.items.map((item) => (
+                      <li class="tag">{item}</li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
     </div>
   </section>
 )}

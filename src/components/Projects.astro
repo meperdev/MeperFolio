@@ -1,10 +1,8 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import Icon from './Icon.astro';
 import ProjectCard from './ProjectCard.astro';
 import type { Locale } from '../lib/i18n';
 import { getUi } from '../i18n/ui';
-import { filterCategory, initials } from '../lib/projects';
 
 interface Props {
   locale: Locale;
@@ -18,27 +16,25 @@ interface Props {
   stars?: Record<string, number>;
 }
 
-const { locale, title, apps, webs, mcps, herdrMods, plugins, pluginsLabel, stars } =
-  Astro.props;
+const { locale, title, apps, webs, mcps, herdrMods, plugins, pluginsLabel, stars } = Astro.props;
 const ui = getUi(locale);
 
 const listedApps = apps.filter((entry) => entry.data.listed !== false);
 const listedWebs = webs.filter((entry) => entry.data.listed !== false);
 const listedTools = [...mcps, ...herdrMods].filter((entry) => entry.data.listed !== false);
-const listedProjects = [...listedApps, ...listedWebs, ...listedTools];
-const featured = listedProjects.find((entry) => entry.data.featured);
+const listedProjects = [...listedWebs, ...listedApps, ...listedTools];
 
-const regularItems = [
-  ...listedApps
-    .filter((entry) => entry !== featured)
-    .map((entry) => ({ kind: 'project' as const, entry })),
-  ...listedWebs
-    .filter((entry) => entry !== featured)
-    .map((entry) => ({ kind: 'project' as const, entry })),
+// Keep featured item(s) first and show every listed item in the catalog grid
+// so filter pill counts match visible cards without jumping.
+const featuredWebs = listedWebs.filter((entry) => entry.data.featured);
+const otherWebs = listedWebs.filter((entry) => !entry.data.featured);
+
+const catalogItems = [
+  ...featuredWebs.map((entry) => ({ kind: 'project' as const, entry })),
+  ...listedApps.map((entry) => ({ kind: 'project' as const, entry })),
+  ...otherWebs.map((entry) => ({ kind: 'project' as const, entry })),
   ...plugins.map((entry) => ({ kind: 'plugin' as const, entry })),
-  ...listedTools
-    .filter((entry) => entry !== featured)
-    .map((entry) => ({ kind: 'project' as const, entry })),
+  ...listedTools.map((entry) => ({ kind: 'project' as const, entry })),
 ];
 
 const filters = [
@@ -48,39 +44,22 @@ const filters = [
   { key: 'plugins' as const, label: pluginsLabel, count: plugins.length },
   { key: 'tools' as const, label: ui.filterTools, count: listedTools.length },
 ].filter((filter) => filter.count > 0);
-
-const projectLabel = (category: 'app' | 'web' | 'mcp' | 'herdr-mod') => {
-  if (category === 'app') return ui.categoryApp;
-  if (category === 'web') return ui.categoryWeb;
-  if (category === 'mcp') return ui.categoryMcp;
-  return ui.categoryHerdrMod;
-};
-const featuredCategory = featured ? filterCategory(featured.data.category) : '';
-const featuredMeta = featured
-  ? `${projectLabel(featured.data.category)} · ${featured.data.stack.slice(0, 3).join(' · ')}`
-  : '';
-const featuredCover = featured?.data.logo ? `/apps/${featured.data.logo}/icon.webp` : '';
-const featuredStars =
-  featured?.data.repo && stars?.[featured.data.repo] !== undefined
-    ? String(stars[featured.data.repo])
-    : '';
 ---
 
 <section class="section-band">
   <div class="section-content">
-    <h2 class="section-title text-display-md text-ink" data-reveal>
-      {title}
-    </h2>
+    <div class="section-head">
+      <h2 class="section-title text-display-md text-ink" data-reveal>
+        {title}
+      </h2>
 
-    <div
-      class="project-filters"
-      data-project-filters
-      hidden
-      role="group"
-      aria-label={ui.projectFilters}
-    >
-      {
-        filters.map((filter) => (
+      <div
+        class="project-filters"
+        data-project-filters
+        role="group"
+        aria-label={ui.projectFilters}
+      >
+        {filters.map((filter) => (
           <button
             type="button"
             class="project-filter"
@@ -92,8 +71,8 @@ const featuredStars =
               {filter.count}
             </span>
           </button>
-        ))
-      }
+        ))}
+      </div>
     </div>
 
     <p
@@ -105,106 +84,10 @@ const featuredStars =
       data-live-many={ui.projectsLiveMany}
     ></p>
 
-    {
-      featured && (
-        <article
-          class="featured-card"
-          data-featured-card
-          data-featured-category={featuredCategory}
-        >
-          <div
-            class:list={['featured-cover', { 'is-wordmark': featured.data.coverColor }]}
-            style={featured.data.coverColor && `background-color:${featured.data.coverColor}`}
-          >
-            {featured.data.logo ? (
-              <img
-                src={`/apps/${featured.data.logo}/icon.webp`}
-                alt={`${featured.data.title} logo`}
-                class="card-cover-art featured-cover-art"
-              />
-            ) : (
-              <span class="card-cover-monogram" aria-hidden="true">
-                {initials(featured.data.title)}
-              </span>
-            )}
-          </div>
-          <div class="featured-body">
-            <h3 class="card-title featured-title">{featured.data.title}</h3>
-            <p class="card-meta">{featuredMeta}</p>
-            <p class="featured-desc" data-featured-desc>
-              {featured.data.description}
-            </p>
-            <div class="featured-actions">
-              {featured.data.url && (
-                <a
-                  href={featured.data.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="featured-action featured-action-primary"
-                  data-featured-site
-                >
-                  {ui.viewSite}
-                  <Icon name="external" class="size-4" />
-                </a>
-              )}
-              {featured.data.repo && (
-                <a
-                  href={featured.data.repo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="featured-action"
-                  data-featured-repo
-                >
-                  GitHub
-                </a>
-              )}
-              <button
-                type="button"
-                class="featured-action"
-                data-featured-details
-                data-card-open
-                data-card-title={featured.data.title}
-                data-card-desc={featured.data.description}
-                data-card-meta={featured.data.stack.join(' · ')}
-                data-card-stars={featuredStars}
-                data-card-cover={featuredCover}
-                data-card-cover-mode={featuredCover ? 'single' : 'none'}
-                data-card-cover-color={featured.data.coverColor}
-                data-card-monogram={initials(featured.data.title)}
-                data-card-repo={featured.data.repo ?? ''}
-                data-card-site={featured.data.url ?? ''}
-                aria-label={`${ui.viewDetailsFor} ${featured.data.title}`}
-              >
-                {ui.viewDetails}
-              </button>
-            </div>
-          </div>
-        </article>
-      )
-    }
-
-    <div class="project-grid" data-project-grid>
-      {
-        regularItems.map((item) => (
-          <ProjectCard
-            locale={locale}
-            kind={item.kind}
-            entry={item.entry}
-            stars={stars}
-          />
-        ))
-      }
+    <div class="project-grid" data-project-grid data-filter-mode="all">
+      {catalogItems.map((item) => (
+        <ProjectCard locale={locale} kind={item.kind} entry={item.entry} stars={stars} />
+      ))}
     </div>
-
-    {featured && (
-      <template data-featured-card-template>
-        <ProjectCard
-          locale={locale}
-          kind="project"
-          entry={featured}
-          stars={stars}
-        />
-      </template>
-    )}
   </div>
 </section>

@@ -1,36 +1,38 @@
 /* ---------------------------------------------------------------------------
- * Card detail modal: one dialog for every project and plugin card. Medium size,
- * generous padding, and the same sharp-cornered, hairline, ring-elevation
- * language as the rest of the theme.
+ * Card detail modal: single elevated 16px-radius dialog for all projects &
+ * plugins, with frosted scrim and accessible touch targets.
  * ------------------------------------------------------------------------- */
 .card-modal {
   position: fixed;
   inset: 0;
-  z-index: 70; /* above the grain (41), the palette panel (55) and the cmdk (50) */
+  z-index: 75;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
+  padding: 1.25rem;
 }
 
 .card-modal-backdrop {
   position: absolute;
   inset: 0;
   background: var(--color-scrim);
-  animation: cv-fade 0.18s ease-out;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: modal-fade 180ms ease-out;
 }
 
 .card-modal-panel {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
-  width: min(52rem, 100%);
-  max-height: min(85vh, 100%);
+  width: min(54rem, 100%);
+  max-height: min(86vh, 100%);
   overflow: hidden;
   background: var(--color-surface-1);
-  border: 1px solid var(--color-hairline-strong);
-  box-shadow: var(--shadow-elevation-hover);
-  animation: cv-pop 0.2s var(--ease-out-expo);
+  border: 1px solid color-mix(in oklch, var(--color-hairline-strong) 72%, transparent);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-stage);
+  animation: modal-pop 220ms var(--ease-out-expo);
 }
 
 .card-modal-cover {
@@ -40,7 +42,8 @@
   justify-content: center;
   min-height: 20rem;
   overflow: hidden;
-  background: var(--color-surface-2);
+  background: var(--color-canvas-deep);
+  border-right: 1px solid var(--color-hairline);
 }
 
 .card-modal-cover img {
@@ -50,30 +53,80 @@
   height: 100%;
   max-width: none;
   object-fit: cover;
+  object-position: center 30%;
 }
 
-.card-modal-cover.is-wordmark img {
+.card-modal-cover.is-wordmark img,
+.card-modal-cover.is-icon-mark img {
   object-fit: contain;
+  padding: 28px;
 }
 
 .card-modal-body {
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   padding: 2rem;
+}
+
+.card-modal-title {
+  margin: 0;
+  padding-right: 2.25rem;
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.022em;
+  color: var(--color-ink);
+}
+
+.card-modal-desc {
+  margin: 14px 0 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+}
+
+.card-modal-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-modal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-hairline);
 }
 
 .card-modal-action {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  border: 1px solid var(--color-hairline-strong);
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in oklch, var(--color-hairline-strong) 70%, transparent);
+  border-radius: 9px;
   background: var(--color-surface-2);
-  padding: 0.5rem 0.9rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
   color: var(--color-ink);
-  transition: border-color 0.18s ease, color 0.18s ease;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    color 160ms ease,
+    background-color 160ms ease;
 }
 
 .card-modal-action:hover {
@@ -81,26 +134,49 @@
   color: var(--color-primary);
 }
 
+.card-modal-action-primary {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+}
+
+.card-modal-action-primary:hover {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary-hover);
+  color: var(--color-on-primary);
+}
+
 .card-modal-action-ghost {
   background: transparent;
-  color: var(--color-ink-subtle);
+  color: var(--color-ink-muted);
 }
 
 .card-modal-x {
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;
-  display: flex;
+  z-index: 2;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  color: var(--color-ink-tertiary);
-  transition: color 0.18s ease;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--color-hairline);
+  border-radius: 9px;
+  background: color-mix(in oklch, var(--color-surface-2) 86%, transparent);
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
 }
 
 .card-modal-x:hover {
   color: var(--color-ink);
+  border-color: var(--color-hairline-strong);
+  background: var(--color-surface-2);
 }
 
 @media (max-width: 720px) {
@@ -111,17 +187,17 @@
 
   .card-modal-cover {
     min-height: 0;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 10;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-hairline);
   }
 
   .card-modal-body {
     padding: 1.5rem;
   }
 
-  /* Sits on the artwork here, so it carries its own surface. */
-  .card-modal-x {
-    background: var(--color-surface-1);
-    color: var(--color-ink);
+  .card-modal-title {
+    padding-right: 0;
   }
 }
 
@@ -135,4 +211,3 @@
     height: 44px;
   }
 }
-

@@ -1,8 +1,5 @@
 /* ---------------------------------------------------------------------------
- * Experience timeline: the line draws in on reveal, then a slow accent sheen
- * travels down the rail. The draw-in is the entrance; the sheen is the
- * continuous motion the owner asked for, and it is clipped to the 1px column so
- * it never paints outside the rail. Reduced motion above drops it entirely.
+ * Authored motion accents: experience timeline sheen and terminal caret.
  * ------------------------------------------------------------------------- */
 .timeline-line {
   position: relative;
@@ -10,7 +7,7 @@
   transform: scaleY(0);
   transform-origin: top;
   background: linear-gradient(to bottom, var(--color-hairline-strong), var(--color-hairline));
-  transition: transform 0.75s var(--ease-out-expo) 0.25s;
+  transition: transform 0.7s var(--ease-out-expo) 0.2s;
 }
 
 [data-reveal].is-visible .timeline-line {
@@ -24,7 +21,7 @@
   background: linear-gradient(
     to bottom,
     transparent 25%,
-    color-mix(in oklch, var(--color-primary) 85%, white) 50%,
+    color-mix(in oklch, var(--color-primary) 80%, var(--color-ink)) 50%,
     transparent 75%
   );
   transform: translateY(-100%);
@@ -39,21 +36,22 @@
 
 .timeline-dot {
   transform: scale(0);
-  box-shadow: 0 0 0 4px color-mix(in oklch, var(--color-primary) 16%, transparent);
-  transition: transform 0.35s var(--ease-out-expo) 0.2s;
+  box-shadow: 0 0 0 4px var(--color-accent-soft);
+  transition: transform 0.35s var(--ease-out-expo) 0.15s;
 }
 
 [data-reveal].is-visible .timeline-dot {
   transform: scale(1);
 }
 
-/* Terminal prompt cursor in the identity column. */
+/* Blinking block caret beside print("I love cats"). */
 .cursor-block {
   display: inline-block;
-  width: 0.55em;
+  width: 0.52em;
   height: 1em;
-  margin-left: 0.15em;
-  vertical-align: text-bottom;
+  margin-left: 0.18em;
+  vertical-align: -0.14em;
+  border-radius: 1px;
   background: var(--color-primary);
   animation: cursor-blink 1.1s steps(2, start) infinite;
 }
@@ -63,4 +61,3 @@
     visibility: hidden;
   }
 }
-
