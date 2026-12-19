@@ -1,6 +1,6 @@
 ---
 name: Santiago Villabona
-role: Desarrollador Junior
+role: Software Developer
 tagline: "React & TypeScript · .NET · Python · SQL"
 email: santiago.villabona.aponte@gmail.com
 linkedin: https://www.linkedin.com/in/santiago-villabona-aponte/

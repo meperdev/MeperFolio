@@ -133,7 +133,7 @@ describe.runIf(hasBrowser)('rendered Kinetic Spotlight appearance', () => {
   );
 
   it(
-    'renders the real avatar, dual exits, spotlight stage, and taller 5-card dock in the first viewport',
+    'renders the real avatar, dual exits, and full-height spotlight carousel in the first viewport with no Junior label',
     async () => {
       for (const locale of PAGES) {
         for (const viewport of [DESKTOP, { width: 1280, height: 800 }]) {
@@ -143,26 +143,29 @@ describe.runIf(hasBrowser)('rendered Kinetic Spotlight appearance', () => {
             const avatarRect = avatar?.getBoundingClientRect();
             const stage = document.querySelector<HTMLElement>('[data-spotlight-stage]');
             const stageRect = stage?.getBoundingClientRect();
-            const dockCards = Array.from(document.querySelectorAll<HTMLElement>('[data-dock-item]'));
+            const slides = Array.from(document.querySelectorAll<HTMLElement>('[data-spotlight-slide]'));
             return {
               avatarNatural: avatar?.naturalWidth ?? 0,
               avatarSize: avatarRect ? Math.min(avatarRect.width, avatarRect.height) : 0,
               stageTop: stageRect?.top ?? -1,
-              stageBottom: stageRect?.bottom ?? 0,
-              dockCount: dockCards.length,
-              dockMinHeight: Math.min(...dockCards.map((c) => c.getBoundingClientRect().height)),
+              stageHeight: stageRect?.height ?? 0,
+              slideCount: slides.length,
+              hasDock: Boolean(document.querySelector('.spotlight-dock')),
               hireVisible: Boolean(document.querySelector('[data-hire-me]')),
               studioVisible: Boolean(document.querySelector('[data-project-exit]')),
+              hasJunior: /\bjunior\b/i.test(document.body.innerText),
               vh: window.innerHeight,
             };
           });
           expect(metrics.avatarNatural, `${locale.path} avatar loaded`).toBeGreaterThan(0);
           expect(metrics.avatarSize, `${locale.path} avatar >= 88px`).toBeGreaterThanOrEqual(88);
-          expect(metrics.dockCount, `${locale.path} has 5 dock cards`).toBe(5);
-          expect(metrics.dockMinHeight, `${locale.path} dock cards taller >= 108px`).toBeGreaterThanOrEqual(108);
+          expect(metrics.slideCount, `${locale.path} has 5 carousel slides`).toBe(5);
+          expect(metrics.hasDock, `${locale.path} dock removed for full-height carousel`).toBe(false);
+          expect(metrics.stageHeight, `${locale.path} stage fills hero column`).toBeGreaterThanOrEqual(520);
           expect(metrics.stageTop, `${locale.path} stage visible in viewport`).toBeLessThan(metrics.vh);
           expect(metrics.hireVisible).toBe(true);
           expect(metrics.studioVisible).toBe(true);
+          expect(metrics.hasJunior, `${locale.path} must not contain Junior`).toBe(false);
           await page.close();
         }
       }
@@ -171,20 +174,37 @@ describe.runIf(hasBrowser)('rendered Kinetic Spotlight appearance', () => {
   );
 
   it(
-    'switches the Spotlight Stage when clicking dock cards and toggles GitHub 6m/1y cleanly',
+    'advances the Spotlight Carousel manually with zero vertical shift and toggles GitHub 6m/1y cleanly',
     async () => {
       const page = await openSite(DESKTOP, '/');
       const initialTitle = await page.$eval('[data-spot-title]', (el) => el.textContent?.trim() ?? '');
-      await page.click('[data-dock-item]:nth-of-type(2)');
+      const hBefore = await page.$eval('[data-spotlight-stage]', (el) =>
+        Math.round(el.getBoundingClientRect().height),
+      );
+      await page.click('[data-spotlight-next]');
       await page.waitForFunction(
         (prev) => (document.querySelector('[data-spot-title]')?.textContent?.trim() ?? '') !== prev,
         {},
         initialTitle,
       );
-      const nextPressed = await page.$eval('[data-dock-item]:nth-of-type(2)', (el) =>
-        el.getAttribute('aria-pressed'),
+      const hAfter = await page.$eval('[data-spotlight-stage]', (el) =>
+        Math.round(el.getBoundingClientRect().height),
       );
-      expect(nextPressed).toBe('true');
+      const counter = await page.$eval('[data-spotlight-counter]', (el) =>
+        el.textContent?.trim() ?? '',
+      );
+      expect(counter).toBe('02 / 05');
+      expect(hAfter).toBe(hBefore);
+
+      await page.click('[data-theme-toggle]');
+      await page.waitForFunction(
+        () => (document.querySelector('[data-theme-menu]') as HTMLElement)?.hidden === false,
+      );
+      const themeMenuWidth = await page.$eval('[data-theme-menu]', (el) =>
+        el.getBoundingClientRect().width,
+      );
+      expect(themeMenuWidth).toBeGreaterThanOrEqual(380);
+      await page.keyboard.press('Escape');
 
       const hasGithub = (await page.$('[data-github-activity]')) !== null;
       if (hasGithub) {

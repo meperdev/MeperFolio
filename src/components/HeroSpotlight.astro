@@ -50,9 +50,7 @@ const ui = getUi(locale);
 interface SpotlightEntry {
   id: string;
   title: string;
-  shortTitle: string;
   categoryLabel: string;
-  dockCategory: string;
   description: string;
   stack: string[];
   modalMeta: string;
@@ -66,11 +64,6 @@ interface SpotlightEntry {
   marketplace: string;
   stars: string;
 }
-
-const shortenTitle = (title: string): string => {
-  const match = /^(.+?)(?:\s+Negocios\b|\s+for\b|\s+[—-]\s+)/i.exec(title);
-  return match ? match[1] : title;
-};
 
 const categoryLabelFor = (category: 'app' | 'web' | 'mcp' | 'herdr-mod'): string => {
   if (category === 'app') return ui.categoryApp;
@@ -94,9 +87,7 @@ const mapProject = (entry: CollectionEntry<'projects'>): SpotlightEntry => {
   return {
     id: entry.id,
     title: entry.data.title,
-    shortTitle: shortenTitle(entry.data.title),
     categoryLabel: entry.data.featured ? `${catLabel} · ${ui.spotlightFeatured}` : catLabel,
-    dockCategory: entry.data.featured ? ui.spotlightFeatured : catLabel,
     description: entry.data.description,
     stack: entry.data.stack,
     modalMeta: entry.data.stack.join(' · '),
@@ -117,9 +108,7 @@ const mapPlugin = (entry: CollectionEntry<'plugins'>): SpotlightEntry => {
   return {
     id: entry.id,
     title: entry.data.title,
-    shortTitle: shortenTitle(entry.data.title),
     categoryLabel: `${ui.categoryPlugin} · v${entry.data.version}`,
-    dockCategory: ui.categoryPlugin,
     description: entry.data.description,
     stack: [`v${entry.data.version}`, entry.data.kind],
     modalMeta: `v${entry.data.version} · ${entry.data.kind}`,
@@ -261,8 +250,10 @@ const studioHref = hasStudio
         <article
           class="spotlight-stage"
           data-spotlight-stage
+          data-autoplay="paused"
           data-specular
           role="region"
+          aria-roledescription="carousel"
           aria-label={ui.spotlightRegionLabel}
         >
           <div
@@ -364,62 +355,81 @@ const studioHref = hasStudio
                 </div>
               </div>
             </div>
+
+            <div class="spotlight-carousel-bar">
+              <div
+                class="spotlight-progress"
+                role="group"
+                aria-label={ui.spotlightSwitchLabel}
+                style={`--slide-count: ${spotlightItems.length}`}
+              >
+                {spotlightItems.map((item, idx) => (
+                  <button
+                    type="button"
+                    class="spotlight-segment"
+                    data-spotlight-slide
+                    aria-pressed={idx === 0 ? 'true' : 'false'}
+                    aria-label={`${ui.carouselGoTo}: ${item.title}`}
+                    data-spot-entry-title={item.title}
+                    data-spot-entry-cat={item.categoryLabel}
+                    data-spot-entry-desc={item.description}
+                    data-spot-entry-stack={item.stack.slice(0, 4).join('||')}
+                    data-spot-entry-meta={item.modalMeta}
+                    data-spot-entry-cover={item.cover}
+                    data-spot-entry-cover-mode={item.coverMode}
+                    data-spot-entry-cover-color={item.coverColor}
+                    data-spot-entry-icon-mark={item.isIconMark ? 'true' : ''}
+                    data-spot-entry-monogram={item.monogram}
+                    data-spot-entry-site={item.site}
+                    data-spot-entry-repo={item.repo}
+                    data-spot-entry-marketplace={item.marketplace}
+                    data-spot-entry-stars={item.stars}
+                    data-spot-entry-details-label={`${ui.viewDetailsFor} ${item.title}`}
+                  >
+                    <span class="spotlight-segment-track">
+                      <span class="spotlight-progress-fill"></span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <span class="spotlight-counter" data-spotlight-counter>
+                {`01 / ${String(spotlightItems.length).padStart(2, '0')}`}
+              </span>
+
+              <div class="spotlight-carousel-btns">
+                <button
+                  type="button"
+                  class="spotlight-ctrl-btn"
+                  data-spotlight-prev
+                  aria-label={ui.carouselPrev}
+                >
+                  <Icon name="chevronLeft" class="size-4" />
+                </button>
+                <button
+                  type="button"
+                  class="spotlight-ctrl-btn"
+                  data-spotlight-pause
+                  data-label-pause={ui.carouselPause}
+                  data-label-play={ui.carouselPlay}
+                  aria-pressed="false"
+                  aria-label={ui.carouselPause}
+                >
+                  <span class="icon-pause-state"><Icon name="pause" class="size-3.5" /></span>
+                  <span class="icon-play-state" hidden><Icon name="play" class="size-3.5" /></span>
+                </button>
+                <button
+                  type="button"
+                  class="spotlight-ctrl-btn"
+                  data-spotlight-next
+                  aria-label={ui.carouselNext}
+                >
+                  <Icon name="chevronRight" class="size-4" />
+                </button>
+              </div>
+            </div>
           </div>
         </article>
-
-        <div
-          class="spotlight-dock"
-          data-spotlight-dock
-          role="group"
-          aria-label={ui.spotlightSwitchLabel}
-        >
-          {spotlightItems.map((item, idx) => (
-            <button
-              type="button"
-              class="dock-card"
-              data-dock-item
-              aria-pressed={idx === 0 ? 'true' : 'false'}
-              data-spot-entry-title={item.title}
-              data-spot-entry-cat={item.categoryLabel}
-              data-spot-entry-desc={item.description}
-              data-spot-entry-stack={item.stack.slice(0, 4).join('||')}
-              data-spot-entry-meta={item.modalMeta}
-              data-spot-entry-cover={item.cover}
-              data-spot-entry-cover-mode={item.coverMode}
-              data-spot-entry-cover-color={item.coverColor}
-              data-spot-entry-icon-mark={item.isIconMark ? 'true' : ''}
-              data-spot-entry-monogram={item.monogram}
-              data-spot-entry-site={item.site}
-              data-spot-entry-repo={item.repo}
-              data-spot-entry-marketplace={item.marketplace}
-              data-spot-entry-stars={item.stars}
-              data-spot-entry-details-label={`${ui.viewDetailsFor} ${item.title}`}
-            >
-              <span
-                class:list={[
-                  'dock-thumb',
-                  { 'is-wordmark': Boolean(item.coverColor), 'is-icon-mark': item.isIconMark },
-                ]}
-                style={item.coverColor ? `background-color:${item.coverColor}` : undefined}
-              >
-                {item.cover ? (
-                  <img
-                    src={item.cover}
-                    alt=""
-                    loading={idx === 0 ? 'eager' : 'lazy'}
-                    class="dock-thumb-img"
-                  />
-                ) : (
-                  <span class="dock-thumb-monogram" aria-hidden="true">{item.monogram}</span>
-                )}
-              </span>
-              <span class="dock-copy">
-                <strong class="dock-title">{item.shortTitle}</strong>
-                <span class="dock-cat" data-dock-cat>{item.dockCategory}</span>
-              </span>
-            </button>
-          ))}
-        </div>
       </div>
     )}
   </div>

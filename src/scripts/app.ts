@@ -353,12 +353,15 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-scroll-to
 
 // --- Interactive Spotlight Stage + 5-Card Dock ------------------------------
 const spotlightStage = document.querySelector<HTMLElement>('[data-spotlight-stage]');
-const spotlightDock = document.querySelector<HTMLElement>('[data-spotlight-dock]');
 
-if (spotlightStage && spotlightDock) {
-  const dockButtons = Array.from(
-    spotlightDock.querySelectorAll<HTMLButtonElement>('[data-dock-item]'),
+if (spotlightStage) {
+  const slideButtons = Array.from(
+    spotlightStage.querySelectorAll<HTMLButtonElement>('[data-spotlight-slide]'),
   );
+  const prevBtn = spotlightStage.querySelector<HTMLButtonElement>('[data-spotlight-prev]');
+  const nextBtn = spotlightStage.querySelector<HTMLButtonElement>('[data-spotlight-next]');
+  const pauseBtn = spotlightStage.querySelector<HTMLButtonElement>('[data-spotlight-pause]');
+  const counterEl = spotlightStage.querySelector<HTMLElement>('[data-spotlight-counter]');
   const plateEl = spotlightStage.querySelector<HTMLElement>('[data-spot-plate]');
   const imgEl = spotlightStage.querySelector<HTMLImageElement>('[data-spot-img]');
   const monogramEl = spotlightStage.querySelector<HTMLElement>('[data-spot-monogram]');
@@ -371,24 +374,68 @@ if (spotlightStage && spotlightDock) {
   const marketLink = spotlightStage.querySelector<HTMLAnchorElement>('[data-spot-marketplace]');
   const detailsBtn = spotlightStage.querySelector<HTMLButtonElement>('[data-spot-details]');
 
-  const updateDockOverflow = (): void => {
-    if (window.innerWidth >= 1024) {
-      spotlightDock.classList.remove('has-more-right');
-      return;
+  const AUTOPLAY_MS = 5500;
+  let currentIndex = 0;
+  let userPaused = prefersReducedMotion();
+  let hoveredOrFocused = false;
+  let autoplayTimer: number | null = null;
+  let swapTimer: number | null = null;
+
+  spotlightStage.style.setProperty('--carousel-duration', `${AUTOPLAY_MS}ms`);
+
+  const syncAutoplayState = (): void => {
+    if (autoplayTimer !== null) {
+      window.clearInterval(autoplayTimer);
+      autoplayTimer = null;
     }
-    const last = dockButtons[dockButtons.length - 1];
-    const dockRect = spotlightDock.getBoundingClientRect();
-    spotlightDock.classList.toggle(
-      'has-more-right',
-      last !== undefined && last.getBoundingClientRect().right > dockRect.right + 1,
-    );
+    const shouldRun =
+      !userPaused && !prefersReducedMotion() && !document.hidden && slideButtons.length > 1;
+    spotlightStage.dataset.autoplay = shouldRun ? 'running' : 'paused';
+    if (pauseBtn) {
+      pauseBtn.setAttribute('aria-pressed', String(userPaused));
+      pauseBtn.setAttribute(
+        'aria-label',
+        userPaused ? pauseBtn.dataset.labelPlay ?? '' : pauseBtn.dataset.labelPause ?? '',
+      );
+      const pauseIcon = pauseBtn.querySelector<HTMLElement>('.icon-pause-state');
+      const playIcon = pauseBtn.querySelector<HTMLElement>('.icon-play-state');
+      if (pauseIcon) pauseIcon.hidden = userPaused;
+      if (playIcon) playIcon.hidden = !userPaused;
+    }
+    if (shouldRun && !hoveredOrFocused) {
+      autoplayTimer = window.setInterval(() => {
+        showSlide(currentIndex + 1, 'next', false);
+      }, AUTOPLAY_MS);
+    }
   };
 
-  let swapTimer: number | null = null;
-  const selectDockItem = (button: HTMLButtonElement): void => {
-    if (button.getAttribute('aria-pressed') === 'true') return;
-    for (const item of dockButtons) {
-      item.setAttribute('aria-pressed', String(item === button));
+  const restartProgressBar = (): void => {
+    const active = slideButtons[currentIndex];
+    const fill = active?.querySelector<HTMLElement>('.spotlight-progress-fill');
+    if (!fill) return;
+    fill.style.animation = 'none';
+    void fill.offsetWidth;
+    fill.style.animation = '';
+  };
+
+  const showSlide = (
+    rawIndex: number,
+    direction: 'next' | 'prev' = 'next',
+    resetTimer = true,
+  ): void => {
+    if (slideButtons.length === 0) return;
+    const total = slideButtons.length;
+    const targetIndex = ((rawIndex % total) + total) % total;
+    const button = slideButtons[targetIndex];
+    if (!button) return;
+    currentIndex = targetIndex;
+
+    for (let i = 0; i < total; i += 1) {
+      slideButtons[i]?.setAttribute('aria-pressed', String(i === targetIndex));
+    }
+
+    if (counterEl) {
+      counterEl.textContent = `${String(targetIndex + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
     }
 
     const title = button.dataset.spotEntryTitle ?? '';
@@ -407,12 +454,12 @@ if (spotlightStage && spotlightDock) {
     const stars = button.dataset.spotEntryStars ?? '';
     const detailsLabel = button.dataset.spotEntryDetailsLabel ?? title;
 
-    spotlightStage.classList.remove('is-swapping');
+    spotlightStage.classList.remove('is-swapping-next', 'is-swapping-prev');
     void spotlightStage.offsetWidth;
-    spotlightStage.classList.add('is-swapping');
+    spotlightStage.classList.add(direction === 'prev' ? 'is-swapping-prev' : 'is-swapping-next');
     if (swapTimer !== null) window.clearTimeout(swapTimer);
     swapTimer = window.setTimeout(() => {
-      spotlightStage.classList.remove('is-swapping');
+      spotlightStage.classList.remove('is-swapping-next', 'is-swapping-prev');
       swapTimer = null;
     }, 320);
 
@@ -478,32 +525,79 @@ if (spotlightStage && spotlightDock) {
       detailsBtn.setAttribute('aria-label', detailsLabel);
     }
 
-    button.scrollIntoView({
-      inline: 'nearest',
-      block: 'nearest',
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-    });
+    restartProgressBar();
+    if (resetTimer) syncAutoplayState();
   };
 
-  for (const button of dockButtons) {
-    button.addEventListener('click', () => selectDockItem(button));
-  }
-
-  spotlightDock.addEventListener('keydown', (event: KeyboardEvent) => {
-    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-    const focused = dockButtons.indexOf(document.activeElement as HTMLButtonElement);
-    if (focused < 0) return;
-    event.preventDefault();
-    const step = event.key === 'ArrowRight' ? 1 : -1;
-    const next = dockButtons[(focused + step + dockButtons.length) % dockButtons.length];
-    if (!next) return;
-    next.focus();
-    selectDockItem(next);
+  prevBtn?.addEventListener('click', () => showSlide(currentIndex - 1, 'prev', true));
+  nextBtn?.addEventListener('click', () => showSlide(currentIndex + 1, 'next', true));
+  pauseBtn?.addEventListener('click', () => {
+    userPaused = !userPaused;
+    syncAutoplayState();
   });
 
-  spotlightDock.addEventListener('scroll', updateDockOverflow, { passive: true });
-  window.addEventListener('resize', updateDockOverflow);
-  updateDockOverflow();
+  slideButtons.forEach((button, idx) => {
+    button.addEventListener('click', () => {
+      if (idx === currentIndex) return;
+      showSlide(idx, idx > currentIndex ? 'next' : 'prev', true);
+    });
+  });
+
+  spotlightStage.addEventListener('keydown', (event: KeyboardEvent) => {
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      showSlide(currentIndex + 1, 'next', true);
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      showSlide(currentIndex - 1, 'prev', true);
+    }
+  });
+
+  // Pause autoplay cleanly while hovering, focusing inside, or tab hidden.
+  spotlightStage.addEventListener('pointerenter', () => {
+    hoveredOrFocused = true;
+    syncAutoplayState();
+  });
+  spotlightStage.addEventListener('pointerleave', () => {
+    hoveredOrFocused = spotlightStage.contains(document.activeElement);
+    syncAutoplayState();
+  });
+  spotlightStage.addEventListener('focusin', () => {
+    hoveredOrFocused = true;
+    syncAutoplayState();
+  });
+  spotlightStage.addEventListener('focusout', (event) => {
+    const next = event.relatedTarget as Node | null;
+    if (!next || !spotlightStage.contains(next)) {
+      hoveredOrFocused = false;
+      syncAutoplayState();
+    }
+  });
+  document.addEventListener('visibilitychange', syncAutoplayState);
+
+  // Horizontal touch swipe support on mobile.
+  let touchStartX: number | null = null;
+  spotlightStage.addEventListener(
+    'touchstart',
+    (event) => {
+      touchStartX = event.touches[0]?.clientX ?? null;
+    },
+    { passive: true },
+  );
+  spotlightStage.addEventListener(
+    'touchend',
+    (event) => {
+      if (touchStartX === null) return;
+      const endX = event.changedTouches[0]?.clientX ?? touchStartX;
+      const dx = endX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(dx) < 40) return;
+      showSlide(currentIndex + (dx < 0 ? 1 : -1), dx < 0 ? 'next' : 'prev', true);
+    },
+    { passive: true },
+  );
+
+  syncAutoplayState();
 }
 
 // --- Interactive GitHub Contribution Heatmap --------------------------------

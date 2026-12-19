@@ -10,7 +10,7 @@ web
 
 Two audiences, weighted equally (confirmed by the owner, 2026-12-17):
 
-- **Recruiters and hiring engineers** evaluating Santiago Villabona as a junior full-stack developer. They scan for role, stack, real experience, proof of work and a CV, often arriving from a shared link (LinkedIn, a job application).
+- **Recruiters and hiring engineers** evaluating Santiago Villabona as a Software Developer. They scan for role, stack, real experience, proof of work and a CV, often arriving from a shared link (LinkedIn, a job application).
 - **Prospective clients** looking for custom software. They look for shipped work for real clients, the kind of products he builds, and a clear way to commission a project through MeperSoft, his studio.
 
 ## Product Purpose

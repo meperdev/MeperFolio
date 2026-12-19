@@ -202,7 +202,10 @@ const SECTION_ICONS = {
   )}
 
   <div id="theme-menu" data-theme-menu hidden class="theme-menu">
-    <p class="theme-menu-heading">{ui.themePalettes}</p>
+    <div class="theme-menu-heading">
+      <span>{ui.themePalettes}</span>
+      <span class="theme-menu-count">{THEMES.length}</span>
+    </div>
     <ul role="listbox" aria-label={ui.theme} class="theme-menu-list">
       {THEMES.map((theme) => {
         const copy = THEME_DESCRIPTIONS[theme.name]?.[locale] ?? '';
@@ -218,20 +221,23 @@ const SECTION_ICONS = {
             >
               <span
                 aria-hidden="true"
-                class="theme-option-swatch"
-                style={`background:${theme.brand}`}
-              />
-              <span class="min-w-0 flex-1">
-                <span class="block truncate text-[13px] font-medium text-ink">{theme.label}</span>
-                <span class="mt-0.5 block truncate text-xs text-ink-muted">{copy}</span>
+                class="theme-swatch-tile"
+                style={`background:${theme.bg}`}
+              >
+                <span class="theme-swatch-accent" style={`background:${theme.brand}`}></span>
               </span>
-              <span class="shrink-0 font-mono text-xs text-ink-subtle">
-                {mode}
+              <span class="min-w-0 flex-1">
+                <span class="theme-option-name">{theme.label}</span>
+                <span class="theme-option-copy">{copy}</span>
+              </span>
+              <span class="theme-mode-badge" title={mode}>
+                <Icon name={theme.mode === 'light' ? 'sun' : 'moon'} class="size-3.5" />
+                <span class="sr-only">{mode}</span>
               </span>
               <Icon
                 name="check"
                 themeCheck
-                class="size-3.5 shrink-0 text-primary transition-opacity duration-150"
+                class="size-4 shrink-0 text-primary transition-opacity duration-150"
               />
             </button>
           </li>

@@ -83,20 +83,22 @@ describe('structural invariants', () => {
     expect(bottomBar).toContain('data-scroll-top');
   });
 
-  it('keeps the Kinetic Spotlight hero with real avatar, dual exits, GitHub activity, and tall dock', () => {
+  it('keeps the Kinetic Spotlight hero with real avatar, dual exits, GitHub activity, and full-height carousel', () => {
     expect(portfolioPage).toContain('<HeroSpotlight');
     expect(heroSpotlight).toContain('src="/avatar.jpeg"');
     expect(heroSpotlight).toContain('data-hire-me');
     expect(heroSpotlight).toContain('data-cv-open');
     expect(heroSpotlight).toContain('data-spotlight-stage');
-    expect(heroSpotlight).toContain('data-spotlight-dock');
-    expect(heroSpotlight).toContain('data-dock-item');
+    expect(heroSpotlight).toContain('data-spotlight-slide');
+    expect(heroSpotlight).toContain('data-spotlight-prev');
+    expect(heroSpotlight).toContain('data-spotlight-next');
+    expect(heroSpotlight).toContain('data-spotlight-pause');
+    expect(heroSpotlight).not.toContain('spotlight-dock');
     expect(heroSpotlight).toContain('<GithubActivity');
     expect(githubActivity).toContain('data-github-activity');
     expect(githubActivity).toContain('data-heatmap-range="6m"');
     expect(githubActivity).toContain('data-heatmap-range="1y"');
     expect(githubActivity).toContain('data-heatmap-tooltip');
-    expect(spotlightCss).toMatch(/min-height:\s*118px/);
   });
 
   it('orders deck sections with About and Experience breathing between Hero Spotlight and Projects', () => {
@@ -145,9 +147,9 @@ describe('structural invariants', () => {
     expect(projectsCss).toMatch(/data-filter-mode='all'[\s\S]{0,160}grid-column:\s*span 2/);
   });
 
-  it('removes global ArrowUp/ArrowDown/j/k scroll hijacking while preserving dock arrow nav', () => {
+  it('removes global ArrowUp/ArrowDown/j/k scroll hijacking while preserving carousel arrow nav', () => {
     expect(appTs).not.toMatch(/key === 'j'|key === 'k'/);
-    expect(appTs).toContain('spotlightDock');
+    expect(appTs).toContain('spotlightStage');
   });
 
   it('opens the CV preview without the pages panel', () => {

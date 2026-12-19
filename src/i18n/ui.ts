@@ -70,6 +70,11 @@ const es = {
   viewAllProjects: 'Ver todo el catálogo',
   studioCommissionCta: 'Encargar un proyecto',
   studioCopyEmail: 'Copiar correo',
+  carouselPrev: 'Proyecto anterior',
+  carouselNext: 'Siguiente proyecto',
+  carouselPause: 'Pausar carrusel',
+  carouselPlay: 'Reanudar carrusel',
+  carouselGoTo: 'Ver proyecto',
 };
 
 export type UiDictionary = { [K in keyof typeof es]: string };
@@ -144,6 +149,11 @@ const en: UiDictionary = {
   viewAllProjects: 'Browse full catalog',
   studioCommissionCta: 'Start a project',
   studioCopyEmail: 'Copy email',
+  carouselPrev: 'Previous project',
+  carouselNext: 'Next project',
+  carouselPause: 'Pause slideshow',
+  carouselPlay: 'Resume slideshow',
+  carouselGoTo: 'Show project',
 };
 
 export const UI = { es, en } satisfies Record<Locale, UiDictionary>;
