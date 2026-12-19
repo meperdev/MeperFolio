@@ -169,9 +169,9 @@
 .spotlight-cat {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
+  padding: 4px 9px;
   border: 1px solid var(--color-accent-line);
-  border-radius: 9999px;
+  border-radius: 5px;
   background: var(--color-accent-soft);
   font-family: var(--font-mono);
   font-size: 12px;

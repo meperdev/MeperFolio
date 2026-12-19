@@ -86,6 +86,18 @@ const SECTION_ICONS = {
       contributions={contributions}
     />
 
+    {hasAbout && (
+      <div id="about" data-section>
+        <About locale={locale} entries={about} />
+      </div>
+    )}
+
+    {hasExperience && (
+      <div id="experience" data-section>
+        <Experience locale={locale} title={site.nav.experience} entries={experience} />
+      </div>
+    )}
+
     {hasProjects && (
       <div id="projects" data-section>
         <Projects
@@ -110,18 +122,6 @@ const SECTION_ICONS = {
           email={site.email}
           studioUrl={site.studio?.url}
         />
-      </div>
-    )}
-
-    {hasAbout && (
-      <div id="about" data-section>
-        <About locale={locale} entries={about} />
-      </div>
-    )}
-
-    {hasExperience && (
-      <div id="experience" data-section>
-        <Experience locale={locale} title={site.nav.experience} entries={experience} />
       </div>
     )}
 
@@ -249,7 +249,7 @@ const SECTION_ICONS = {
       aria-labelledby="card-modal-title"
     >
       <div class="card-modal-cover">
-        <img data-card-modal-img alt="" hidden />
+        <img data-card-modal-img alt="" hidden decoding="async" />
         <span
           class="font-mono text-4xl tracking-[0.1em] text-primary"
           data-card-modal-monogram

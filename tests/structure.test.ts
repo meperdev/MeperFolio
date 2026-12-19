@@ -99,7 +99,7 @@ describe('structural invariants', () => {
     expect(spotlightCss).toMatch(/min-height:\s*118px/);
   });
 
-  it('orders deck sections work-first: Projects, Studio, About, Experience, Certifications', () => {
+  it('orders deck sections with About and Experience breathing between Hero Spotlight and Projects', () => {
     for (const [name, source] of [
       ['Projects', projects],
       ['Studio', studioBand],
@@ -109,7 +109,7 @@ describe('structural invariants', () => {
     ] as const) {
       expect(source, `${name} must not render an eyebrow kicker`).not.toContain('section-eyebrow');
     }
-    const positions = ['projects', 'studio', 'about', 'experience', 'certifications'].map((id) =>
+    const positions = ['about', 'experience', 'projects', 'studio', 'certifications'].map((id) =>
       portfolioPage.indexOf(`id="${id}"`),
     );
     expect(positions.every((position) => position > 0)).toBe(true);
@@ -201,5 +201,15 @@ describe('appearance invariants', () => {
 
   it('keeps theme switcher checkmark wired to aria-selected', () => {
     expect(globalCss).toContain("[data-theme-option][aria-selected='true'] [data-theme-check]");
+  });
+
+  it('prevents heatmap hover jitter, anchors the signature, uses crisp chips, and skips heavy modal blur', () => {
+    expect(githubActivityCss).not.toMatch(/\.github-day:hover[\s\S]{0,160}transform:\s*scale\(/);
+    expect(githubActivityCss).toContain("data-active-range='6m'");
+    expect(githubActivity).toContain('terminal-signature');
+    expect(cardsCss).not.toMatch(/\.tag\s*\{[^}]*border-radius:\s*9999px/);
+    expect(projectsCss).not.toMatch(/\.project-filter\s*\{[^}]*border-radius:\s*9999px/);
+    expect(projectsCss).not.toMatch(/\.card-badge\s*\{[^}]*backdrop-filter/);
+    expect(cardModalCss).not.toContain('backdrop-filter');
   });
 });

@@ -57,7 +57,7 @@
   justify-content: center;
   height: 48px;
   padding: 0 12px;
-  border-radius: 9999px;
+  border-radius: 7px;
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 500;
@@ -142,7 +142,7 @@
     height: 48px;
     padding: 0 6px 0 8px;
     border: 1px solid color-mix(in oklch, var(--color-hairline-strong) 62%, transparent);
-    border-radius: 9999px;
+    border-radius: 12px;
     background: color-mix(in oklch, var(--color-surface-1) 82%, transparent);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
@@ -167,7 +167,7 @@
     display: block;
     width: 100px;
     height: 32px;
-    border-radius: 9999px;
+    border-radius: 7px;
     background: color-mix(in oklch, var(--color-surface-2) 96%, var(--color-primary) 4%);
     border: 1px solid color-mix(in oklch, var(--color-hairline-strong) 48%, transparent);
     transform: translate3d(0, -50%, 0) scaleX(0);
@@ -210,7 +210,7 @@
     height: 34px;
     padding: 3px;
     border: 1px solid var(--color-hairline);
-    border-radius: 9999px;
+    border-radius: 8px;
     background: color-mix(in oklch, var(--color-surface-2) 86%, var(--color-canvas-deep));
   }
 
@@ -230,7 +230,7 @@
     height: 28px;
     padding: 0 9px;
     border: 0;
-    border-radius: 9999px;
+    border-radius: 6px;
     background: transparent;
     font-family: var(--font-sans);
     font-size: 12px;
@@ -268,7 +268,7 @@
     min-width: 30px;
     height: 26px;
     padding: 0 7px;
-    border-radius: 9999px;
+    border-radius: 6px;
     font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 500;

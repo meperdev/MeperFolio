@@ -114,7 +114,7 @@ const ranges = [
   </div>
 
   <div class="github-heatmap-shell" data-heatmap-shell>
-    <div class="github-heatmap-scroll" data-heatmap-scroll>
+    <div class="github-heatmap-scroll" data-heatmap-scroll data-active-range="6m">
       {ranges.map((range) => (
         <div
           class="github-grid-view"
@@ -169,15 +169,20 @@ const ranges = [
     <div class="github-tooltip" data-heatmap-tooltip role="tooltip" hidden></div>
   </div>
 
-  <div class="github-pulse-foot" aria-hidden="true">
-    <span>{ui.contributionsLess}</span>
-    <span class="github-legend-swatches">
-      <span class="github-legend-cell" data-level="0"></span>
-      <span class="github-legend-cell" data-level="1"></span>
-      <span class="github-legend-cell" data-level="2"></span>
-      <span class="github-legend-cell" data-level="3"></span>
-      <span class="github-legend-cell" data-level="4"></span>
-    </span>
-    <span>{ui.contributionsMore}</span>
+  <div class="github-pulse-foot">
+    <p class="terminal-signature github-foot-sig">
+      <span class="terminal-text" data-terminal-text='print("I love cats")'></span><span class="cursor-block" aria-hidden="true"></span>
+    </p>
+    <div class="github-legend" aria-hidden="true">
+      <span>{ui.contributionsLess}</span>
+      <span class="github-legend-swatches">
+        <span class="github-legend-cell" data-level="0"></span>
+        <span class="github-legend-cell" data-level="1"></span>
+        <span class="github-legend-cell" data-level="2"></span>
+        <span class="github-legend-cell" data-level="3"></span>
+        <span class="github-legend-cell" data-level="4"></span>
+      </span>
+      <span>{ui.contributionsMore}</span>
+    </div>
   </div>
 </div>

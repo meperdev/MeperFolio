@@ -528,12 +528,17 @@ if (githubCard) {
     scrollWrap.classList.toggle('has-more-right', moreRight);
   };
 
+  let activeCell: HTMLElement | null = null;
+
   const hideTooltip = (): void => {
+    activeCell = null;
     if (tooltip) tooltip.hidden = true;
   };
 
   const showTooltip = (cell: HTMLElement): void => {
     if (!tooltip || !shell) return;
+    if (cell === activeCell) return;
+    activeCell = cell;
     const text = cell.dataset.tooltip ?? '';
     if (!text) return;
     tooltip.textContent = text;
@@ -558,6 +563,7 @@ if (githubCard) {
     }
     hideTooltip();
     if (scrollWrap) {
+      scrollWrap.dataset.activeRange = key;
       scrollWrap.scrollLeft = key === '1y' ? scrollWrap.scrollWidth : 0;
     }
     updateHeatmapFade();
@@ -1022,8 +1028,10 @@ if (cardModal) {
     lastFocus = card;
     fill(card);
     cardModal.hidden = false;
-    focusables()[0]?.focus({ preventScroll: true });
-    cardModal.querySelector('.card-modal-panel')?.scrollTo(0, 0);
+    requestAnimationFrame(() => {
+      cardModal.querySelector('.card-modal-panel')?.scrollTo(0, 0);
+      focusables()[0]?.focus({ preventScroll: true });
+    });
   });
 
   for (const closer of cardModal.querySelectorAll<HTMLElement>('[data-card-modal-close]')) {

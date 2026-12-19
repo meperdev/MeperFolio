@@ -246,12 +246,13 @@ const studioHref = hasStudio
       </div>
 
       <div class="spotlight-pulse-wrap">
-        {contributions && (
+        {contributions ? (
           <GithubActivity locale={locale} contributions={contributions} />
+        ) : (
+          <p class="terminal-signature github-signature" data-enter style="--enter-step: 5">
+            <span class="terminal-text" data-terminal-text='print("I love cats")'></span><span class="cursor-block" aria-hidden="true"></span>
+          </p>
         )}
-        <p class="terminal-signature github-signature" data-enter style="--enter-step: 5">
-          <span class="terminal-text" data-terminal-text='print("I love cats")'></span><span class="cursor-block" aria-hidden="true"></span>
-        </p>
       </div>
     </div>
 

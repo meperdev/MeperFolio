@@ -15,10 +15,8 @@
 .cmdk-backdrop {
   position: absolute;
   inset: 0;
-  background: var(--color-scrim);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  animation: modal-fade 160ms ease-out;
+  background: color-mix(in oklch, var(--color-canvas-deep) 82%, transparent);
+  animation: modal-fade 120ms ease-out;
 }
 
 .cmdk-panel {
@@ -27,13 +25,11 @@
   flex-direction: column;
   width: min(520px, 100%);
   overflow: hidden;
-  background: color-mix(in oklch, var(--color-surface-1) 96%, transparent);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: var(--color-surface-1);
   border: 1px solid color-mix(in oklch, var(--color-hairline-strong) 75%, transparent);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-stage);
-  animation: modal-pop 200ms var(--ease-out-expo);
+  animation: modal-pop 140ms var(--ease-out-expo);
 }
 
 .cmdk-list {

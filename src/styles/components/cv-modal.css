@@ -14,10 +14,8 @@
 .cv-modal-backdrop {
   position: absolute;
   inset: 0;
-  background: var(--color-scrim);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  animation: modal-fade 180ms ease-out;
+  background: color-mix(in oklch, var(--color-canvas-deep) 82%, transparent);
+  animation: modal-fade 120ms ease-out;
 }
 
 .cv-modal-panel {
@@ -31,7 +29,7 @@
   border: 1px solid color-mix(in oklch, var(--color-primary) 42%, var(--color-hairline-strong));
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-stage);
-  animation: modal-pop 220ms var(--ease-out-expo);
+  animation: modal-pop 140ms var(--ease-out-expo);
 }
 
 .cv-modal-titlebar {
@@ -128,7 +126,7 @@
 @keyframes modal-pop {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.975);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;

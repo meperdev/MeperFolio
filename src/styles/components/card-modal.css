@@ -15,10 +15,8 @@
 .card-modal-backdrop {
   position: absolute;
   inset: 0;
-  background: var(--color-scrim);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  animation: modal-fade 180ms ease-out;
+  background: color-mix(in oklch, var(--color-canvas-deep) 82%, transparent);
+  animation: modal-fade 120ms ease-out;
 }
 
 .card-modal-panel {
@@ -32,7 +30,7 @@
   border: 1px solid color-mix(in oklch, var(--color-hairline-strong) 72%, transparent);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-stage);
-  animation: modal-pop 220ms var(--ease-out-expo);
+  animation: modal-pop 140ms var(--ease-out-expo);
 }
 
 .card-modal-cover {
@@ -56,10 +54,21 @@
   object-position: center 30%;
 }
 
-.card-modal-cover.is-wordmark img,
-.card-modal-cover.is-icon-mark img {
+.card-modal-cover.is-wordmark img {
   object-fit: contain;
   padding: 28px;
+}
+
+.card-modal-cover.is-icon-mark img {
+  position: relative;
+  inset: auto;
+  width: 180px;
+  height: 180px;
+  padding: 0;
+  object-fit: cover;
+  object-position: center;
+  clip-path: inset(8% round 22%);
+  transform: scale(1.16);
 }
 
 .card-modal-body {

@@ -136,15 +136,8 @@ export async function loadPageData(locale: Locale): Promise<PageData> {
   const hasCertifications = certifications.length > 0;
   const listedProjects = sortedProjects.filter((entry) => entry.data.listed !== false);
 
-  // Work-first Kinetic Spotlight order: Projects, Studio, About, Experience, Certifications.
+  // Paced order: About and Experience separate the Hero Spotlight from the full catalog.
   const navCandidates: (NavSection & { available: boolean })[] = [
-    {
-      id: 'projects',
-      key: 'projects',
-      count: listedProjects.length + sortedPlugins.length,
-      available: hasProjects,
-    },
-    { id: 'studio', key: 'studio', available: hasStudio },
     { id: 'about', key: 'about', available: hasAbout },
     {
       id: 'experience',
@@ -152,6 +145,13 @@ export async function loadPageData(locale: Locale): Promise<PageData> {
       count: experience.length,
       available: hasExperience,
     },
+    {
+      id: 'projects',
+      key: 'projects',
+      count: listedProjects.length + sortedPlugins.length,
+      available: hasProjects,
+    },
+    { id: 'studio', key: 'studio', available: hasStudio },
     {
       id: 'certifications',
       key: 'certifications',

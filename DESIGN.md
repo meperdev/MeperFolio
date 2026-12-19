@@ -82,7 +82,7 @@ spacing:
 components:
   floating-nav:
     backgroundColor: "color-mix(in oklch, var(--color-surface-1) 82%, transparent)"
-    rounded: "{rounded.full}"
+    rounded: "12px"
     height: "48px"
   exit-primary:
     backgroundColor: "{colors.primary}"
@@ -114,7 +114,7 @@ components:
     backgroundColor: "{colors.surface-2}"
     textColor: "{colors.ink-muted}"
     typography: "{typography.meta}"
-    rounded: "{rounded.full}"
+    rounded: "5px"
 ---
 
 # Design System: MeperFolio
@@ -145,14 +145,14 @@ The frontmatter lists Tokyo Night (reference dark palette). At runtime, every ro
 - **Desktop (`>= 1024px`):** Centered floating pill header (`FloatingNav`) above an asymmetric `5fr / 7fr` hero (`HeroSpotlight`):
   - Left column: real `/avatar.jpeg` portrait (`108–112px` circular frame), name, role/stack, dual hire/MeperSoft exits, contact links, live `GithubActivity` pulse card, and `print("I love cats")`.
   - Right column: interactive Spotlight Stage above a tall 5-card artwork dock (`min-height: 118px`).
-- **Below the fold:** `Projects` (balanced `4×3` grid in `Todo` view via `span 2` featured card, SSR-visible filter pills, FLIP transitions) → `MeperSoft` Studio commission band (dark/light lockup swap) → `About` (`5fr / 7fr` prose + 2×2 stack cards) → `Experience` (elevated card; timeline sheen for multi-entry roles) → `Certifications` → Footer colophon.
+- **Below the fold:** `About` (`5fr / 7fr` prose + 2×2 stack cards) → `Experience` (elevated card; timeline sheen for multi-entry roles) → `Projects` (balanced `4×3` grid in `Todo` view via `span 2` featured card, crisp `7px` SSR-visible filter chips, FLIP transitions) → `MeperSoft` Studio commission band (dark/light lockup swap) → `Certifications` → Footer colophon.
 - **Mobile (`< 1024px`):** Sticky horizontal section nav + fixed `56px` frosted `BottomBar` (`44px+` touch targets, theme menu opening upward, footer clearance).
 
 ## Motion & Interaction
 
 - **Focal entrance:** Short staggered hero arrival + column-wave reveal on the visible `6m` GitHub heatmap (settled under `~700ms`).
 - **Continuity:** GPU-translated sliding pill indicator in `FloatingNav`, `260ms–280ms` plate/copy swap on Spotlight dock selection, FLIP (`Web Animations API`) glide on catalog filtering, instant fade on `1a` heatmap switch.
-- **Feedback:** Inner-surface hover lift (stationary button hit target), rAF-throttled pointer specular sheen on fine pointers, non-clipping keyboard/hover tooltips on GitHub day cells.
+- **Feedback:** Inner-surface hover lift (stationary button hit target), rAF-throttled pointer specular sheen on fine pointers, stationary GitHub day hover ring (no `scale()` jitter or spurious `6m` scrollbar) with non-clipping keyboard/hover tooltips, and fast `120ms/140ms` blur-free modal scrims for instant opens.
 - **Reduced motion:** `prefers-reduced-motion: reduce` collapses spatial movement while keeping state changes legible.
 - **Keyboard discipline:** No global scroll-hijacking arrow keys; `ArrowLeft`/`ArrowRight` are scoped strictly to the Spotlight Dock and heatmap grid; `Ctrl/Cmd+K` opens the zero-`<input>` command palette; `Escape` closes active overlays.
 

@@ -57,7 +57,7 @@
   align-items: center;
   padding: 2px;
   border: 1px solid var(--color-hairline);
-  border-radius: 9999px;
+  border-radius: 7px;
   background: var(--color-canvas-deep);
 }
 
@@ -66,7 +66,7 @@
   min-height: 26px;
   padding: 0 9px;
   border: 0;
-  border-radius: 9999px;
+  border-radius: 5px;
   background: transparent;
   font-family: var(--font-mono);
   font-size: 12px;
@@ -136,6 +136,10 @@
   padding-bottom: 2px;
 }
 
+.github-heatmap-scroll[data-active-range='6m'] {
+  overflow-x: hidden;
+}
+
 .github-heatmap-scroll.has-more-left {
   -webkit-mask-image: linear-gradient(to left, black calc(100% - 28px), transparent 100%);
   mask-image: linear-gradient(to left, black calc(100% - 28px), transparent 100%);
@@ -189,6 +193,7 @@
   display: grid;
   grid-template-columns: repeat(var(--week-count, 22), minmax(0, 1fr));
   gap: 3px;
+  padding: 2px;
 }
 
 /* 1y view keeps readable crisp squares inside horizontal scroll container. */
@@ -231,8 +236,8 @@
   background: var(--heatmap-0);
   cursor: pointer;
   transition:
-    transform 120ms ease,
-    box-shadow 120ms ease;
+    filter 100ms ease,
+    box-shadow 100ms ease;
 }
 
 .github-day[data-level='0'] {
@@ -258,11 +263,11 @@
 
 .github-day:hover,
 .github-day:focus-visible {
-  transform: scale(1.18);
   outline: none;
-  box-shadow: 0 0 0 2px var(--color-primary);
-  z-index: 2;
-  position: relative;
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-primary),
+    0 0 0 1px var(--color-primary);
+  filter: brightness(1.18);
 }
 
 /* Entrance wave animation across columns (capped cleanly <= 520ms). */
@@ -315,12 +320,26 @@
 
 .github-pulse-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in oklch, var(--color-hairline) 70%, transparent);
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--color-ink-subtle);
+}
+
+.github-foot-sig {
+  margin: 0;
+}
+
+.github-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
 }
 
 .github-legend-swatches {

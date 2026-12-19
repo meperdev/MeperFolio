@@ -8,7 +8,8 @@
   gap: 8px;
   max-width: 100%;
   overflow-x: auto;
-  padding-bottom: 4px;
+  padding: 4px 4px 6px;
+  margin: -4px;
   scrollbar-width: none;
 }
 
@@ -27,9 +28,9 @@
   gap: 8px;
   flex: none;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 14px;
   border: 1px solid var(--color-hairline);
-  border-radius: 9999px;
+  border-radius: 7px;
   background: var(--color-surface-1);
   font-family: var(--font-sans);
   font-size: 13.5px;
@@ -238,12 +239,10 @@
   top: 10px;
   right: 10px;
   z-index: 2;
-  padding: 3px 9px;
+  padding: 3px 8px;
   border: 1px solid color-mix(in oklch, var(--color-ink) 16%, transparent);
-  border-radius: 9999px;
-  background: color-mix(in oklch, var(--color-canvas-deep) 82%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  border-radius: 5px;
+  background: color-mix(in oklch, var(--color-canvas-deep) 92%, transparent);
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 500;
@@ -303,9 +302,9 @@
 .card-tag-pill {
   display: inline-flex;
   align-items: center;
-  padding: 3px 9px;
-  border: 1px solid var(--color-hairline);
-  border-radius: 9999px;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in oklch, var(--color-hairline-strong) 50%, transparent);
+  border-radius: 5px;
   background: var(--color-surface-2);
   font-family: var(--font-mono);
   font-size: 12px;
