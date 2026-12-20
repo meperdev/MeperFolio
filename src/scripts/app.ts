@@ -465,6 +465,8 @@ if (spotlightStage) {
     const repo = button.dataset.spotEntryRepo ?? '';
     const marketplace = button.dataset.spotEntryMarketplace ?? '';
     const stars = button.dataset.spotEntryStars ?? '';
+    const views = button.dataset.spotEntryViews ?? '';
+    const copies = button.dataset.spotEntryCopies ?? '';
     const authGated = button.dataset.spotEntryAuthGated === 'true';
     const galleryRaw = button.dataset.spotEntryGallery ?? '';
     const leadWithShots = authGated && galleryRaw !== '';
@@ -530,6 +532,8 @@ if (spotlightStage) {
       detailsBtn.dataset.cardDesc = desc;
       detailsBtn.dataset.cardMeta = meta;
       detailsBtn.dataset.cardStars = stars;
+      detailsBtn.dataset.cardViews = views;
+      detailsBtn.dataset.cardCopies = copies;
       detailsBtn.dataset.cardCover = cover;
       detailsBtn.dataset.cardCoverMode = coverMode;
       detailsBtn.dataset.cardCoverColor = coverColor;
@@ -1107,6 +1111,10 @@ if (cardModal) {
   );
   const starsEl = cardModal.querySelector<HTMLElement>('[data-card-modal-stars]');
   const starsCountEl = cardModal.querySelector<HTMLElement>('[data-card-modal-stars-count]');
+  const viewsEl = cardModal.querySelector<HTMLElement>('[data-card-modal-views]');
+  const viewsCountEl = cardModal.querySelector<HTMLElement>('[data-card-modal-views-count]');
+  const copiesEl = cardModal.querySelector<HTMLElement>('[data-card-modal-copies]');
+  const copiesCountEl = cardModal.querySelector<HTMLElement>('[data-card-modal-copies-count]');
   const focusables = (): HTMLElement[] =>
     Array.from(
       cardModal.querySelectorAll<HTMLElement>('a:not([hidden]), button:not([hidden])'),
@@ -1270,6 +1278,18 @@ if (cardModal) {
     if (starsEl) {
       starsEl.hidden = stars === '';
       if (starsCountEl) starsCountEl.textContent = stars;
+    }
+
+    const views = card.dataset.cardViews ?? '';
+    if (viewsEl) {
+      viewsEl.hidden = views === '';
+      if (viewsCountEl) viewsCountEl.textContent = views;
+    }
+
+    const copies = card.dataset.cardCopies ?? '';
+    if (copiesEl) {
+      copiesEl.hidden = copies === '';
+      if (copiesCountEl) copiesCountEl.textContent = copies;
     }
   };
 

@@ -90,6 +90,19 @@ export const pluginsSchema = z.object({
   preview: z.string().optional(),
   /** The plugin's own `manifest.json` id, shown as the registry reference. */
   id: z.string().optional(),
+  /** Registry view count reported by Omarchy Plugin Marketplace. */
+  views: z.number().int().nonnegative().optional(),
+  /** Registry install/copy count reported by Omarchy Plugin Marketplace. */
+  copies: z.number().int().nonnegative().optional(),
+  /** Optional curated screenshots displayed in the detail modal gallery. */
+  gallery: z
+    .array(
+      z.object({
+        src: z.string(),
+        caption: z.string(),
+      }),
+    )
+    .optional(),
 });
 
 export const certificationsSchema = z.object({
