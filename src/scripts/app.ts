@@ -269,7 +269,10 @@ function setActiveNav(id: string): void {
     });
 }
 
+let scrollSpyLockUntil = 0;
+
 function computeActiveSection(): void {
+  if (performance.now() < scrollSpyLockUntil) return;
   if (sections.length === 0) {
     setActiveNav('top');
     return;
@@ -329,13 +332,28 @@ if (nav) {
 const easeOutExpo = (t: number): number => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
 let scrollAnimationFrame: number | null = null;
 
-function animateScrollTo(targetTop: number, duration = 480): void {
+function cancelProgrammaticScroll(): void {
+  if (scrollAnimationFrame !== null) {
+    cancelAnimationFrame(scrollAnimationFrame);
+    scrollAnimationFrame = null;
+  }
+  scrollSpyLockUntil = 0;
+}
+
+window.addEventListener('wheel', cancelProgrammaticScroll, { passive: true });
+window.addEventListener('touchstart', cancelProgrammaticScroll, { passive: true });
+
+function animateScrollTo(targetTop: number, duration = 320): void {
   const max = document.documentElement.scrollHeight - window.innerHeight;
   const to = Math.max(0, Math.min(targetTop, max));
 
-  if (scrollAnimationFrame !== null) cancelAnimationFrame(scrollAnimationFrame);
+  if (scrollAnimationFrame !== null) {
+    cancelAnimationFrame(scrollAnimationFrame);
+    scrollAnimationFrame = null;
+  }
   if (prefersReducedMotion() || duration <= 0) {
-    window.scrollTo(0, to);
+    window.scrollTo({ top: to, left: 0, behavior: 'instant' });
+    scrollSpyLockUntil = 0;
     return;
   }
 
@@ -343,8 +361,14 @@ function animateScrollTo(targetTop: number, duration = 480): void {
   const start = performance.now();
   const step = (now: number): void => {
     const progress = Math.min(1, (now - start) / duration);
-    window.scrollTo(0, from + (to - from) * easeOutExpo(progress));
-    scrollAnimationFrame = progress < 1 ? requestAnimationFrame(step) : null;
+    const nextY = from + (to - from) * easeOutExpo(progress);
+    window.scrollTo({ top: nextY, left: 0, behavior: 'instant' });
+    if (progress < 1) {
+      scrollAnimationFrame = requestAnimationFrame(step);
+    } else {
+      scrollAnimationFrame = null;
+      scrollSpyLockUntil = 0;
+    }
   };
   scrollAnimationFrame = requestAnimationFrame(step);
 }
@@ -352,7 +376,9 @@ function animateScrollTo(targetTop: number, duration = 480): void {
 function scrollToSection(target: HTMLElement): void {
   const headerOffset = window.innerWidth >= 1024 ? 78 : 56;
   const top = target.getBoundingClientRect().top + window.scrollY - headerOffset;
-  animateScrollTo(top);
+  setActiveNav(target.id);
+  scrollSpyLockUntil = performance.now() + 360;
+  animateScrollTo(top, 320);
 }
 
 for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-scroll-to]')) {
@@ -368,7 +394,9 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-scroll-to
 for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-scroll-top]')) {
   link.addEventListener('click', (event) => {
     event.preventDefault();
-    animateScrollTo(0, 420);
+    setActiveNav('top');
+    scrollSpyLockUntil = performance.now() + 320;
+    animateScrollTo(0, 280);
   });
 }
 
@@ -962,7 +990,9 @@ if (cmdkRoot) {
     }
     const action = item.getAttribute('data-cmdk-action');
     if (action === 'top') {
-      animateScrollTo(0, 420);
+      setActiveNav('top');
+      scrollSpyLockUntil = performance.now() + 320;
+      animateScrollTo(0, 280);
     } else if (action === 'cv') {
       document.querySelector<HTMLButtonElement>('[data-cv-open]')?.click();
     } else if (action === 'project') {

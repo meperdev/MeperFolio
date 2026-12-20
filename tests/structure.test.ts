@@ -251,4 +251,10 @@ describe('appearance invariants', () => {
     expect(modalIdx).toBeGreaterThan(0);
     expect(modalIdx).toBeLessThan(cmdkIdx);
   });
+
+  it('uses behavior: instant inside animateScrollTo so CSS smooth scroll never compounds rAF lag', () => {
+    const fn = appTs.slice(appTs.indexOf('function animateScrollTo'), appTs.indexOf('function scrollToSection'));
+    expect(fn).toContain("behavior: 'instant'");
+    expect(appTs).toContain('scrollSpyLockUntil');
+  });
 });

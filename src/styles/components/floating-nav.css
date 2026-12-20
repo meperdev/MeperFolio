@@ -175,8 +175,9 @@
     opacity: 0;
     pointer-events: none;
     transition:
-      transform 260ms var(--ease-out-expo),
-      opacity 180ms ease;
+      transform 180ms var(--ease-out-expo),
+      width 180ms var(--ease-out-expo),
+      opacity 150ms ease;
   }
 
   .floating-nav-indicator.is-ready {
