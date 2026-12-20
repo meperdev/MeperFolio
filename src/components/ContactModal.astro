@@ -1,0 +1,182 @@
+---
+import type { Locale } from '../lib/i18n';
+import { getUi } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+  email: string;
+  whatsapp?: string;
+}
+
+const { locale, email, whatsapp } = Astro.props;
+const ui = getUi(locale);
+
+const types = [
+  { key: 'app', label: ui.contactTypeApp },
+  { key: 'web', label: ui.contactTypeWeb },
+  { key: 'hire', label: ui.contactTypeHire },
+  { key: 'other', label: ui.contactTypeOther },
+] as const;
+---
+
+<div
+  class="contact-modal"
+  data-contact-modal
+  data-locale={locale}
+  data-whatsapp={whatsapp ?? ''}
+  hidden
+>
+  <div class="contact-modal-backdrop" data-contact-close></div>
+  <div
+    class="contact-modal-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="contact-modal-title"
+  >
+    <div class="contact-modal-head">
+      <div class="contact-modal-head-copy">
+        <h2 id="contact-modal-title" class="contact-modal-title">{ui.contactModalTitle}</h2>
+        <p class="contact-modal-subtitle">{ui.contactModalSubtitle}</p>
+      </div>
+      <button type="button" class="contact-modal-x" data-contact-close aria-label={ui.close}>
+        <Icon name="xRound" class="size-4" />
+      </button>
+    </div>
+
+    <form
+      class="contact-form"
+      data-contact-form
+      novalidate
+      data-error-generic={ui.contactErrorGeneric}
+      data-error-validation={ui.contactErrorValidation}
+      data-label-submit={ui.contactSubmit}
+      data-label-sending={ui.contactSending}
+    >
+      <div class="contact-field">
+        <span class="contact-label">{ui.contactTypeLabel}</span>
+        <div
+          class="contact-types"
+          role="radiogroup"
+          aria-label={ui.contactTypeLabel}
+        >
+          {types.map((item, idx) => (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={idx === 0 ? 'true' : 'false'}
+              data-contact-type={item.key}
+              class="contact-type-chip"
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <input type="hidden" name="projectType" value="app" data-contact-type-input />
+      </div>
+
+      <div class="contact-row">
+        <label class="contact-field">
+          <span class="contact-label">{ui.contactNameLabel}</span>
+          <input
+            type="text"
+            name="name"
+            class="contact-input"
+            placeholder={ui.contactNamePlaceholder}
+            required
+            minlength="2"
+            maxlength="80"
+            autocomplete="name"
+            data-contact-name
+          />
+        </label>
+
+        <label class="contact-field">
+          <span class="contact-label">{ui.contactEmailLabel}</span>
+          <input
+            type="email"
+            name="email"
+            class="contact-input"
+            placeholder={ui.contactEmailPlaceholder}
+            required
+            maxlength="120"
+            autocomplete="email"
+            data-contact-email
+          />
+        </label>
+      </div>
+
+      <label class="contact-field">
+        <span class="contact-label">{ui.contactMessageLabel}</span>
+        <textarea
+          name="message"
+          rows="4"
+          class="contact-textarea"
+          placeholder={ui.contactMessagePlaceholder}
+          required
+          minlength="10"
+          maxlength="2000"
+          data-contact-message
+        ></textarea>
+      </label>
+
+      <input
+        type="text"
+        name="website"
+        tabindex="-1"
+        autocomplete="off"
+        aria-hidden="true"
+        class="contact-hp"
+      />
+
+      <p class="contact-error" data-contact-error role="alert" hidden></p>
+
+      <div class="contact-form-foot">
+        <div class="contact-utils" data-email-container>
+          <button
+            type="button"
+            class="contact-util-btn"
+            data-email-copy
+            data-email={email}
+            data-copied-label={ui.copiedConfirmation}
+          >
+            <Icon name="copy" class="size-3.5" />
+            <span>{ui.contactOrCopy}</span>
+          </button>
+          {whatsapp && (
+            <a
+              href={`https://wa.me/${whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="contact-util-btn"
+              data-contact-whatsapp
+            >
+              <Icon name="messageCircle" class="size-3.5" />
+              <span>{ui.contactWhatsapp}</span>
+            </a>
+          )}
+          <span data-email-status role="status" aria-live="polite" class="email-copy-status"></span>
+        </div>
+
+        <button type="submit" class="contact-submit-btn" data-contact-submit>
+          <Icon name="send" class="size-4" />
+          <span data-contact-submit-label>{ui.contactSubmit}</span>
+        </button>
+      </div>
+    </form>
+
+    <div class="contact-success" data-contact-success hidden>
+      <div class="contact-success-icon" aria-hidden="true">
+        <Icon name="check" class="size-6" />
+      </div>
+      <h3 class="contact-success-title">{ui.contactSuccessTitle}</h3>
+      <p class="contact-success-body">
+        {ui.contactSuccessBody}{' '}
+        <strong data-contact-sent-email></strong>.
+      </p>
+      <button type="button" class="exit-button exit-secondary" data-contact-close>
+        {ui.close}
+      </button>
+    </div>
+  </div>
+</div>

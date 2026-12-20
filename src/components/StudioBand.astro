@@ -13,9 +13,6 @@ interface Props {
 
 const { locale, studio, email, studioUrl } = Astro.props;
 const ui = getUi(locale);
-
-const projectHref =
-  studioUrl ?? `mailto:${email}?subject=${encodeURIComponent(ui.projectSubject)}`;
 const logo = studio.data.logo;
 ---
 
@@ -52,12 +49,25 @@ const logo = studio.data.logo;
         )}
 
         <div class="studio-actions" data-email-container>
-          <a href={projectHref} data-project-exit class="exit-button exit-primary">
-            <span>{ui.studioCommissionCta}</span>
-            <Icon name="arrowRight" class="exit-arrow" />
-          </a>
-          <a
-            href={`mailto:${email}`}
+          {studioUrl ? (
+            <a href={studioUrl} data-project-exit class="exit-button exit-primary">
+              <span>{ui.studioCommissionCta}</span>
+              <Icon name="arrowRight" class="exit-arrow" />
+            </a>
+          ) : (
+            <button
+              type="button"
+              data-project-exit
+              data-contact-open
+              data-contact-preset="app"
+              class="exit-button exit-primary"
+            >
+              <span>{ui.studioCommissionCta}</span>
+              <Icon name="arrowRight" class="exit-arrow" />
+            </button>
+          )}
+          <button
+            type="button"
             data-email-copy
             data-email={email}
             data-copied-label={ui.copiedConfirmation}
@@ -65,7 +75,7 @@ const logo = studio.data.logo;
           >
             <Icon name="copy" class="size-4" />
             <span>{ui.studioCopyEmail}</span>
-          </a>
+          </button>
           <span data-email-status role="status" aria-live="polite" class="email-copy-status"></span>
         </div>
       </div>

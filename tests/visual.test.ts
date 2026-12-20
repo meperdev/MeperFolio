@@ -259,16 +259,29 @@ describe.runIf(hasBrowser)('rendered Kinetic Spotlight appearance', () => {
           const visibleLockups = Array.from(document.querySelectorAll<HTMLElement>('.studio-lockup')).filter(
             (el) => getComputedStyle(el).display !== 'none',
           );
+          const exitBtn = document.querySelector<HTMLElement>('[data-project-exit]');
           return {
             mode: document.documentElement.dataset.mode,
             bg: getComputedStyle(document.documentElement).getPropertyValue('--t-bg').trim(),
             visibleLockups: visibleLockups.length,
-            exitHref: document.querySelector('[data-project-exit]')?.getAttribute('href') ?? '',
+            opensContact: exitBtn?.hasAttribute('data-contact-open') ?? false,
           };
         });
         expect(state.mode).toBe(mode);
         expect(state.visibleLockups, `${theme} must render exactly 1 lockup`).toBe(1);
-        expect(state.exitHref).toMatch(/^mailto:/);
+        expect(state.opensContact).toBe(true);
+        await page.click('[data-project-exit]');
+        await page.waitForFunction(
+          () => (document.querySelector('[data-contact-modal]') as HTMLElement)?.hidden === false,
+        );
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > window.innerWidth,
+        );
+        expect(overflow, `${theme} contact modal has no horizontal overflow`).toBe(false);
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(
+          () => (document.querySelector('[data-contact-modal]') as HTMLElement)?.hidden === true,
+        );
         await page.close();
       }
     },

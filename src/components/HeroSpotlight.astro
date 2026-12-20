@@ -12,7 +12,6 @@ interface Props {
   name: string;
   role: string;
   tagline?: string;
-  email: string;
   linkedin: string;
   github: string;
   cv?: string;
@@ -34,7 +33,6 @@ const {
   name,
   role,
   tagline,
-  email,
   linkedin,
   github,
   studioName,
@@ -171,9 +169,6 @@ for (const plug of plugins) addIfFound(mapPlugin(plug));
 const spotlightItems = preferredOrder.slice(0, 5);
 const initial = spotlightItems[0];
 const initialLeadWithShots = Boolean(initial?.authGated && initial.gallery.length > 0);
-const studioHref = hasStudio
-  ? '#studio'
-  : `mailto:${email}?subject=${encodeURIComponent(ui.projectSubject)}`;
 ---
 
 <section class="spotlight-hero" aria-label={name}>
@@ -206,18 +201,30 @@ const studioHref = hasStudio
             <span>{ui.hireMe} · {ui.viewCv}</span>
             <Icon name="arrowRight" class="exit-arrow" />
           </button>
-          <a
-            href={studioHref}
-            data-scroll-to={hasStudio ? 'studio' : undefined}
-            data-studio-jump={hasStudio ? '' : undefined}
-            class="exit-button exit-secondary"
-          >
-            <span>{studioName ?? ui.startProject}</span>
-            <Icon name="arrowRight" class="exit-arrow" />
-          </a>
+          {hasStudio ? (
+            <a
+              href="#studio"
+              data-scroll-to="studio"
+              data-studio-jump=""
+              class="exit-button exit-secondary"
+            >
+              <span>{studioName ?? ui.startProject}</span>
+              <Icon name="arrowRight" class="exit-arrow" />
+            </a>
+          ) : (
+            <button
+              type="button"
+              data-contact-open
+              data-contact-preset="app"
+              class="exit-button exit-secondary"
+            >
+              <span>{studioName ?? ui.startProject}</span>
+              <Icon name="arrowRight" class="exit-arrow" />
+            </button>
+          )}
         </div>
 
-        <div class="hero-contacts" data-email-container data-enter style="--enter-step: 3">
+        <div class="hero-contacts" data-enter style="--enter-step: 3">
           <a
             href={linkedin}
             target="_blank"
@@ -238,18 +245,16 @@ const studioHref = hasStudio
             <Icon name="github" class="contact-icon" />
             <span>GitHub</span>
           </a>
-          <a
-            href={`mailto:${email}`}
-            data-email-copy
-            data-email={email}
-            data-copied-label={ui.copiedConfirmation}
+          <button
+            type="button"
+            data-contact-open
+            data-contact-preset="app"
             aria-label="Email"
             class="contact-link"
           >
             <Icon name="mail" class="contact-icon" />
             <span>Email</span>
-          </a>
-          <span data-email-status role="status" aria-live="polite" class="email-copy-status"></span>
+          </button>
         </div>
       </div>
 

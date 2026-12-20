@@ -8,6 +8,7 @@ import About from './About.astro';
 import Experience from './Experience.astro';
 import Certifications from './Certifications.astro';
 import BottomBar from './BottomBar.astro';
+import ContactModal from './ContactModal.astro';
 import Icon from './Icon.astro';
 import { getUi } from '../i18n/ui';
 import { localePath, toggleLocale, type Locale } from '../lib/i18n';
@@ -47,8 +48,7 @@ const {
 
 const title = `${site.name} — ${site.role}`;
 const description = site.role;
-const projectHref =
-  site.studio?.url ?? `mailto:${site.email}?subject=${encodeURIComponent(ui.projectSubject)}`;
+const studioUrl = site.studio?.url;
 
 const SECTION_ICONS = {
   about: 'home',
@@ -74,7 +74,6 @@ const SECTION_ICONS = {
       name={site.name}
       role={site.role}
       tagline={site.tagline}
-      email={site.email}
       linkedin={site.linkedin}
       github={site.github}
       cv={site.cv}
@@ -147,9 +146,14 @@ const SECTION_ICONS = {
             <a href={site.github} target="_blank" rel="noopener noreferrer" class="footer-link">
               GitHub
             </a>
-            <a href={`mailto:${site.email}`} class="footer-link">
+            <button
+              type="button"
+              data-contact-open
+              data-contact-preset="other"
+              class="footer-link"
+            >
               Email
-            </a>
+            </button>
           </div>
 
           <button type="button" data-cmdk-open class="footer-cmdk-btn">
@@ -174,10 +178,16 @@ const SECTION_ICONS = {
               <Icon name="download" class="size-4" />
               <span>{ui.downloadCv}</span>
             </a>
-            <a href={`mailto:${site.email}`} data-cv-email class="cv-modal-action">
+            <button
+              type="button"
+              data-cv-email
+              data-contact-open
+              data-contact-preset="hire"
+              class="cv-modal-action"
+            >
               <Icon name="mail" class="size-4" />
               <span>{ui.emailMe}</span>
-            </a>
+            </button>
             <button
               type="button"
               data-cv-close
@@ -371,6 +381,8 @@ const SECTION_ICONS = {
     </div>
   </div>
 
+  <ContactModal locale={locale} email={site.email} whatsapp={site.whatsapp} />
+
   <div class="cmdk" data-cmdk hidden>
     <div class="cmdk-backdrop" data-cmdk-close></div>
     <div
@@ -438,10 +450,23 @@ const SECTION_ICONS = {
           </button>
         </li>
         <li role="presentation">
-          <a class="cmdk-item" role="option" data-cmdk-item href={projectHref}>
-            <Icon name="arrowRight" />
-            <span class="flex-1 text-left">{ui.startProject}</span>
-          </a>
+          {studioUrl ? (
+            <a class="cmdk-item" role="option" data-cmdk-item href={studioUrl}>
+              <Icon name="arrowRight" />
+              <span class="flex-1 text-left">{ui.startProject}</span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              class="cmdk-item"
+              role="option"
+              data-cmdk-item
+              data-cmdk-action="project"
+            >
+              <Icon name="arrowRight" />
+              <span class="flex-1 text-left">{ui.startProject}</span>
+            </button>
+          )}
         </li>
       </ul>
       <div class="cmdk-footer" aria-hidden="true">
