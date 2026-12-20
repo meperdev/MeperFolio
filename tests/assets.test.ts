@@ -16,6 +16,9 @@ const appAssets = Object.keys(
 const pluginAssets = Object.keys(
   import.meta.glob('../public/plugins/**/*', { eager: true, query: '?url' }),
 );
+const shotAssets = Object.keys(
+  import.meta.glob('../public/shots/**/*.webp', { eager: true, query: '?url' }),
+);
 const browserAssets = Object.keys(
   import.meta.glob('../public/**/*.{ico,png,webmanifest}', { eager: true, query: '?url' }),
 );
@@ -54,6 +57,23 @@ describe('content assets', () => {
       if (!fm.logo) continue;
       const wanted = `public/apps/${fm.logo}/icon.webp`;
       if (!appAssets.some((key) => key.endsWith(wanted))) missing.push(`${path} -> ${wanted}`);
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it('resolves every project gallery screenshot to a real webp file', () => {
+    const missing: string[] = [];
+    for (const [path, raw] of Object.entries(projectFiles)) {
+      const fm = raw.split(/^---\s*$/m)[1] ?? '';
+      const galleryBlock = /^gallery:\s*\n((?:[ \t]+.*\n?)*)/m.exec(fm)?.[1] ?? '';
+      const matches = [...galleryBlock.matchAll(/^\s*-\s*src:\s*(.+?)\s*$/gm)];
+      for (const match of matches) {
+        const src = match[1].replace(/^["']|["']$/g, '');
+        const wanted = `public${src}`;
+        if (!shotAssets.some((key) => key.endsWith(wanted))) {
+          missing.push(`${path} -> ${wanted}`);
+        }
+      }
     }
     expect(missing).toEqual([]);
   });

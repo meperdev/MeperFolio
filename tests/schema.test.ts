@@ -102,7 +102,7 @@ describe('content schemas', () => {
 
   it('keeps the logo slug on a project entry so the card can resolve its cover', () => {
     const result = projectsSchema.safeParse({
-      title: 'Meper-Pos',
+      title: 'MeperPOS',
       description: 'Inventory app',
       stack: ['Next.js'],
       logo: 'meperpos',
@@ -114,7 +114,7 @@ describe('content schemas', () => {
 
   it('keeps the repository behind the card GitHub button separate from the site url', () => {
     const result = projectsSchema.safeParse({
-      title: 'Meper-Pos',
+      title: 'MeperPOS',
       description: 'Inventory app',
       stack: ['Next.js'],
       url: 'https://gestion-inventario-app-navy.vercel.app',

@@ -226,4 +226,16 @@ describe('appearance invariants', () => {
     expect(spotlightCss).not.toContain(':focus-within');
     expect(spotlightCss).toContain("data-pause-reason");
   });
+
+  it('wires project screenshot galleries and auth-gated CTA behavior without modal blur', () => {
+    expect(portfolioPage).toContain('data-card-gallery-nav');
+    expect(portfolioPage).toContain('data-card-gallery-prev');
+    expect(portfolioPage).toContain('data-card-gallery-next');
+    expect(portfolioPage).toContain('data-card-gallery-thumbs');
+    expect(projectCard).toContain('data-card-gallery');
+    expect(projectCard).toContain('data-card-auth-gated');
+    expect(heroSpotlight).toContain('data-label-screenshots');
+    expect(cardModalCss).toContain('.card-modal-panel.is-gallery');
+    expect(cardModalCss).not.toContain('backdrop-filter');
+  });
 });

@@ -38,7 +38,7 @@ const es = {
   categoryWeb: 'Web',
   categoryMcp: 'MCP',
   categoryHerdrMod: 'Herdr mod',
-  categoryPlugin: 'Plugin',
+  categoryPlugin: 'Plugin Omarchy',
   viewDetails: 'Ver detalle',
   projectsLiveOne: '1 proyecto',
   projectsLiveMany: '{count} proyectos',
@@ -75,6 +75,11 @@ const es = {
   carouselPause: 'Pausar carrusel',
   carouselPlay: 'Reanudar carrusel',
   carouselGoTo: 'Ver proyecto',
+  viewScreenshots: 'Ver capturas',
+  openAppPrivate: 'Abrir app (requiere cuenta)',
+  galleryPrev: 'Captura anterior',
+  galleryNext: 'Siguiente captura',
+  galleryRegion: 'Galería de capturas',
 };
 
 export type UiDictionary = { [K in keyof typeof es]: string };
@@ -117,7 +122,7 @@ const en: UiDictionary = {
   categoryWeb: 'Website',
   categoryMcp: 'MCP',
   categoryHerdrMod: 'Herdr mod',
-  categoryPlugin: 'Plugin',
+  categoryPlugin: 'Omarchy Plugin',
   viewDetails: 'Details',
   projectsLiveOne: '1 project',
   projectsLiveMany: '{count} projects',
@@ -154,6 +159,11 @@ const en: UiDictionary = {
   carouselPause: 'Pause slideshow',
   carouselPlay: 'Resume slideshow',
   carouselGoTo: 'Show project',
+  viewScreenshots: 'View screenshots',
+  openAppPrivate: 'Open app (login required)',
+  galleryPrev: 'Previous screenshot',
+  galleryNext: 'Next screenshot',
+  galleryRegion: 'Screenshot gallery',
 };
 
 export const UI = { es, en } satisfies Record<Locale, UiDictionary>;

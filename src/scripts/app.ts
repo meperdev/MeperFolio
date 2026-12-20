@@ -465,6 +465,9 @@ if (spotlightStage) {
     const repo = button.dataset.spotEntryRepo ?? '';
     const marketplace = button.dataset.spotEntryMarketplace ?? '';
     const stars = button.dataset.spotEntryStars ?? '';
+    const authGated = button.dataset.spotEntryAuthGated === 'true';
+    const galleryRaw = button.dataset.spotEntryGallery ?? '';
+    const leadWithShots = authGated && galleryRaw !== '';
     const detailsLabel = button.dataset.spotEntryDetailsLabel ?? title;
 
     spotlightStage.classList.remove('is-swapping-next', 'is-swapping-prev');
@@ -510,11 +513,11 @@ if (spotlightStage) {
     }
 
     if (siteLink) {
-      siteLink.hidden = !site;
+      siteLink.hidden = !site || leadWithShots;
       if (site) siteLink.href = site;
     }
     if (repoLink) {
-      repoLink.hidden = !repo || Boolean(site);
+      repoLink.hidden = !repo || (Boolean(site) && !leadWithShots);
       if (repo) repoLink.href = repo;
     }
     if (marketLink) {
@@ -535,6 +538,12 @@ if (spotlightStage) {
       detailsBtn.dataset.cardRepo = repo;
       detailsBtn.dataset.cardSite = site;
       detailsBtn.dataset.cardMarketplace = marketplace;
+      detailsBtn.dataset.cardAuthGated = authGated ? 'true' : '';
+      detailsBtn.dataset.cardGallery = galleryRaw;
+      detailsBtn.classList.toggle('spotlight-btn-primary', leadWithShots);
+      detailsBtn.textContent = leadWithShots
+        ? detailsBtn.dataset.labelScreenshots ?? detailsBtn.dataset.labelDetails ?? ''
+        : detailsBtn.dataset.labelDetails ?? '';
       detailsBtn.setAttribute('aria-label', detailsLabel);
     }
 
@@ -1071,13 +1080,28 @@ if (termEls.length > 0) {
 // --- Card detail modal ------------------------------------------------------
 const cardModal = document.querySelector<HTMLElement>('[data-card-modal]');
 if (cardModal) {
+  interface GalleryItem {
+    src: string;
+    caption: string;
+  }
+
+  const panel = cardModal.querySelector<HTMLElement>('.card-modal-panel');
+  const coverEl = cardModal.querySelector<HTMLElement>('[data-card-modal-cover]');
   const img = cardModal.querySelector<HTMLImageElement>('[data-card-modal-img]');
   const monogram = cardModal.querySelector<HTMLElement>('[data-card-modal-monogram]');
+  const galleryNav = cardModal.querySelector<HTMLElement>('[data-card-gallery-nav]');
+  const galleryPrev = cardModal.querySelector<HTMLButtonElement>('[data-card-gallery-prev]');
+  const galleryNext = cardModal.querySelector<HTMLButtonElement>('[data-card-gallery-next]');
+  const galleryMeta = cardModal.querySelector<HTMLElement>('[data-card-gallery-meta]');
+  const galleryCaption = cardModal.querySelector<HTMLElement>('[data-card-gallery-caption]');
+  const galleryCounter = cardModal.querySelector<HTMLElement>('[data-card-gallery-counter]');
+  const galleryThumbs = cardModal.querySelector<HTMLElement>('[data-card-gallery-thumbs]');
   const titleEl = cardModal.querySelector<HTMLElement>('[data-card-modal-title]');
   const descEl = cardModal.querySelector<HTMLElement>('[data-card-modal-desc]');
   const stackEl = cardModal.querySelector<HTMLElement>('[data-card-modal-stack]');
   const repoLink = cardModal.querySelector<HTMLAnchorElement>('[data-card-modal-repo]');
   const siteLink = cardModal.querySelector<HTMLAnchorElement>('[data-card-modal-site]');
+  const siteLinkLabel = cardModal.querySelector<HTMLElement>('[data-card-modal-site-label]');
   const marketplaceLink = cardModal.querySelector<HTMLAnchorElement>(
     '[data-card-modal-marketplace]',
   );
@@ -1088,34 +1112,124 @@ if (cardModal) {
       cardModal.querySelectorAll<HTMLElement>('a:not([hidden]), button:not([hidden])'),
     );
   let lastFocus: HTMLElement | null = null;
+  let activeGallery: GalleryItem[] = [];
+  let galleryIndex = 0;
+
+  const parseGallery = (raw: string | undefined): GalleryItem[] => {
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw) as unknown;
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(
+        (item): item is GalleryItem =>
+          Boolean(item) &&
+          typeof item === 'object' &&
+          typeof (item as GalleryItem).src === 'string' &&
+          typeof (item as GalleryItem).caption === 'string',
+      );
+    } catch {
+      return [];
+    }
+  };
+
+  const renderGallerySlide = (rawIndex: number, title: string): void => {
+    if (activeGallery.length === 0) return;
+    const total = activeGallery.length;
+    galleryIndex = ((rawIndex % total) + total) % total;
+    const current = activeGallery[galleryIndex];
+    if (!current) return;
+    if (img) {
+      img.hidden = false;
+      img.src = current.src;
+      img.alt = `${title} — ${current.caption}`;
+    }
+    if (galleryCaption) galleryCaption.textContent = current.caption;
+    if (galleryCounter) {
+      galleryCounter.textContent = `${String(galleryIndex + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+    }
+    if (galleryThumbs) {
+      const buttons = Array.from(galleryThumbs.querySelectorAll<HTMLButtonElement>('button'));
+      buttons.forEach((btn, idx) => {
+        btn.setAttribute('aria-selected', String(idx === galleryIndex));
+      });
+    }
+  };
 
   const closeCardModal = (): void => {
     cardModal.hidden = true;
+    activeGallery = [];
+    galleryIndex = 0;
     lastFocus?.focus();
     lastFocus = null;
   };
 
   const fill = (card: HTMLElement): void => {
-    const mode = card.dataset.cardCoverMode ?? 'none';
-    const base = card.dataset.cardCover ?? '';
-    const light = document.documentElement.dataset.mode === 'light';
-    const src = mode === 'lockup' ? `${base}/lockup-${light ? 'light' : 'dark'}.png` : base;
+    const title = card.dataset.cardTitle ?? '';
+    const authGated = card.dataset.cardAuthGated === 'true';
+    const gallery = parseGallery(card.dataset.cardGallery);
+    activeGallery = gallery;
+    galleryIndex = 0;
+    const hasGallery = gallery.length > 0;
 
-    if (img) {
-      img.hidden = mode === 'none' || !src;
-      if (src) img.src = src;
-      const cover = img.parentElement;
-      const color = card.dataset.cardCoverColor ?? '';
-      const iconMark = card.dataset.cardIconMark === 'true';
-      cover?.classList.toggle('is-wordmark', color !== '');
-      cover?.classList.toggle('is-icon-mark', iconMark);
-      if (cover) cover.style.backgroundColor = color;
+    panel?.classList.toggle('is-gallery', hasGallery);
+    if (galleryNav) galleryNav.hidden = gallery.length <= 1;
+    if (galleryMeta) galleryMeta.hidden = !hasGallery;
+    if (galleryThumbs) {
+      galleryThumbs.textContent = '';
+      galleryThumbs.hidden = gallery.length <= 1;
+      if (gallery.length > 1) {
+        gallery.forEach((shot, idx) => {
+          const thumb = document.createElement('button');
+          thumb.type = 'button';
+          thumb.className = 'card-gallery-thumb';
+          thumb.setAttribute('role', 'tab');
+          thumb.setAttribute('aria-selected', String(idx === 0));
+          thumb.setAttribute('aria-label', shot.caption);
+          const thumbImg = document.createElement('img');
+          thumbImg.src = shot.src;
+          thumbImg.alt = '';
+          thumbImg.loading = 'lazy';
+          thumbImg.decoding = 'async';
+          thumb.append(thumbImg);
+          thumb.addEventListener('click', () => renderGallerySlide(idx, title));
+          galleryThumbs.append(thumb);
+        });
+      }
     }
-    if (monogram) {
-      monogram.hidden = mode !== 'none';
-      monogram.textContent = mode === 'none' ? card.dataset.cardMonogram ?? '' : '';
+
+    if (hasGallery) {
+      coverEl?.classList.remove('is-wordmark', 'is-icon-mark');
+      if (coverEl) coverEl.style.backgroundColor = '';
+      if (monogram) {
+        monogram.hidden = true;
+        monogram.textContent = '';
+      }
+      renderGallerySlide(0, title);
+    } else {
+      const mode = card.dataset.cardCoverMode ?? 'none';
+      const base = card.dataset.cardCover ?? '';
+      const light = document.documentElement.dataset.mode === 'light';
+      const src = mode === 'lockup' ? `${base}/lockup-${light ? 'light' : 'dark'}.png` : base;
+
+      if (img) {
+        img.hidden = mode === 'none' || !src;
+        if (src) {
+          img.src = src;
+          img.alt = `${title} preview`;
+        }
+        const color = card.dataset.cardCoverColor ?? '';
+        const iconMark = card.dataset.cardIconMark === 'true';
+        coverEl?.classList.toggle('is-wordmark', color !== '');
+        coverEl?.classList.toggle('is-icon-mark', iconMark);
+        if (coverEl) coverEl.style.backgroundColor = color;
+      }
+      if (monogram) {
+        monogram.hidden = mode !== 'none';
+        monogram.textContent = mode === 'none' ? card.dataset.cardMonogram ?? '' : '';
+      }
     }
-    if (titleEl) titleEl.textContent = card.dataset.cardTitle ?? '';
+
+    if (titleEl) titleEl.textContent = title;
     if (descEl) descEl.textContent = card.dataset.cardDesc ?? '';
 
     if (stackEl) {
@@ -1138,6 +1252,12 @@ if (cardModal) {
     if (siteLink) {
       siteLink.hidden = !site;
       if (site) siteLink.href = site;
+      siteLink.classList.toggle('card-modal-action-primary', !authGated);
+      if (siteLinkLabel) {
+        siteLinkLabel.textContent = authGated
+          ? siteLink.dataset.labelPrivate ?? siteLink.dataset.labelSite ?? ''
+          : siteLink.dataset.labelSite ?? '';
+      }
     }
 
     const marketplace = card.dataset.cardMarketplace ?? '';
@@ -1153,6 +1273,13 @@ if (cardModal) {
     }
   };
 
+  galleryPrev?.addEventListener('click', () => {
+    renderGallerySlide(galleryIndex - 1, titleEl?.textContent ?? '');
+  });
+  galleryNext?.addEventListener('click', () => {
+    renderGallerySlide(galleryIndex + 1, titleEl?.textContent ?? '');
+  });
+
   document.addEventListener('click', (event) => {
     const target = event.target as Element | null;
     const card = target?.closest<HTMLElement>('[data-card-open]');
@@ -1161,7 +1288,7 @@ if (cardModal) {
     fill(card);
     cardModal.hidden = false;
     requestAnimationFrame(() => {
-      cardModal.querySelector('.card-modal-panel')?.scrollTo(0, 0);
+      panel?.scrollTo(0, 0);
       focusables()[0]?.focus({ preventScroll: true });
     });
   });
@@ -1171,8 +1298,22 @@ if (cardModal) {
   }
 
   document.addEventListener('keydown', (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && !cardModal.hidden) closeCardModal();
-    if (event.key === 'Tab' && !cardModal.hidden) {
+    if (cardModal.hidden) return;
+    if (event.key === 'Escape') {
+      closeCardModal();
+      return;
+    }
+    if (activeGallery.length > 1 && event.key === 'ArrowRight') {
+      event.preventDefault();
+      renderGallerySlide(galleryIndex + 1, titleEl?.textContent ?? '');
+      return;
+    }
+    if (activeGallery.length > 1 && event.key === 'ArrowLeft') {
+      event.preventDefault();
+      renderGallerySlide(galleryIndex - 1, titleEl?.textContent ?? '');
+      return;
+    }
+    if (event.key === 'Tab') {
       const items = focusables();
       if (items.length === 0) return;
       const first = items[0];

@@ -47,6 +47,8 @@ const visibleTags = allTags.slice(0, 3);
 const extraCount = Math.max(0, allTags.length - visibleTags.length);
 const modalMeta = allTags.join(' · ');
 const monogram = initials(title);
+const authGated = Boolean(project?.data.authGated);
+const galleryJson = project?.data.gallery?.length ? JSON.stringify(project.data.gallery) : undefined;
 ---
 
 <button
@@ -68,6 +70,8 @@ const monogram = initials(title);
   data-card-repo={repo}
   data-card-site={site}
   data-card-marketplace={marketplace}
+  data-card-auth-gated={authGated ? 'true' : undefined}
+  data-card-gallery={galleryJson}
   aria-label={`${ui.viewDetailsFor} ${title}`}
 >
   <div class="project-card-inner" data-specular>

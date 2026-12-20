@@ -11,4 +11,12 @@ stack:
 logo: hogar
 url: https://home.mepersoft.app/ingresar
 repo: https://github.com/meperdev/hogar-app
+authGated: true
+gallery:
+  - src: /shots/meperhome/01-overview.webp
+    caption: "PWA mobile-first: obligaciones del mes, compra rápida y despensa de mascotas"
+  - src: /shots/meperhome/02-finances.webp
+    caption: "Registro rápido de compras y resumen mensual de gastos por categoría en COP"
+  - src: /shots/meperhome/03-balance-pets.webp
+    caption: "Balance de pareja con aporte libre y control de reposición de mascotas"
 ---

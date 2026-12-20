@@ -8,5 +8,11 @@ stack:
   - CLI
   - Docker
 logo: localtrees
+coverColor: "#0a1310"
 repo: https://github.com/meperdev/localtrees
+gallery:
+  - src: /shots/localtrees/01-dashboard.webp
+    caption: "Dashboard embebido en localtrees.localhost con 4 worktrees y 6 servicios en vivo"
+  - src: /shots/localtrees/02-logs.webp
+    caption: "Logs de proceso en tiempo real expandidos directamente por servicio"
 ---

@@ -59,6 +59,17 @@ export const projectsSchema = z.object({
    * than linked into a 404.
    */
   repo: z.string().url().optional(),
+  /** True when the live URL lands on a login wall so CTAs lead with screenshots instead. */
+  authGated: z.boolean().default(false),
+  /** Optional curated screenshots displayed in the detail modal gallery. */
+  gallery: z
+    .array(
+      z.object({
+        src: z.string(),
+        caption: z.string(),
+      }),
+    )
+    .optional(),
 });
 
 /**
