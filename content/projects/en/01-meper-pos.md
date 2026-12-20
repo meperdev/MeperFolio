@@ -13,6 +13,8 @@ url: https://pos.mepersoft.app
 repo: https://github.com/meperdev/MeperPOS
 authGated: true
 gallery:
+  - src: /shots/meperpos/05-dashboard.webp
+    caption: "Daily dashboard with stacked revenue by category, hover breakdown, payment mix, and top sellers"
   - src: /shots/meperpos/01-pos.webp
     caption: "POS checkout with active cart, discounts, and cash, card, or transfer payment"
   - src: /shots/meperpos/02-inventory.webp
@@ -21,4 +23,10 @@ gallery:
     caption: "Financial reports: sales, margins, cash breakdown, and payment mix"
   - src: /shots/meperpos/04-sales.webp
     caption: "Completed sales history filtered by site, period, and split payments"
+  - src: /shots/meperpos/06-suppliers.webp
+    caption: "Suppliers directory with contacts, tax IDs, and copy-ready bank details"
+  - src: /shots/meperpos/07-expenses.webp
+    caption: "Monthly expenses grouped by category with paid and partial payment status"
+  - src: /shots/meperpos/08-loans.webp
+    caption: "Cash and service loans tracking installments, balances, and due dates"
 ---
