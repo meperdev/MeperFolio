@@ -337,6 +337,24 @@ const SECTION_ICONS = {
             <Icon name="star" class="size-3.5" />
             <span data-card-modal-stars-count></span>
           </span>
+          <span
+            class="inline-flex items-center gap-1.5 font-mono text-xs text-ink-subtle"
+            data-card-modal-views
+            hidden
+          >
+            <Icon name="eye" class="size-3.5" />
+            <span data-card-modal-views-count></span>
+            <span>{ui.pluginViews}</span>
+          </span>
+          <span
+            class="inline-flex items-center gap-1.5 font-mono text-xs text-ink-subtle"
+            data-card-modal-copies
+            hidden
+          >
+            <Icon name="copy" class="size-3.5" />
+            <span data-card-modal-copies-count></span>
+            <span>{ui.pluginCopies}</span>
+          </span>
           <button
             type="button"
             class="card-modal-action card-modal-action-ghost ml-auto"

@@ -202,6 +202,7 @@
 .card-modal-panel.is-gallery .card-modal-cover {
   min-height: 0;
   aspect-ratio: 16 / 10;
+  max-height: 450px;
   width: 100%;
   border-right: 0;
   border-bottom: 1px solid var(--color-hairline);
@@ -257,7 +258,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 10px 20px 0;
+  padding: 8px 18px 0;
 }
 
 .card-gallery-caption {
@@ -280,16 +281,17 @@
 .card-gallery-thumbs {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   overflow-x: auto;
-  padding: 10px 20px 12px;
+  padding: 8px 18px 10px;
   border-bottom: 1px solid var(--color-hairline);
 }
 
 .card-gallery-thumb {
   position: relative;
-  flex: none;
-  width: 84px;
+  flex: 0 1 78px;
+  width: 78px;
+  min-width: 64px;
   aspect-ratio: 16 / 10;
   padding: 0;
   overflow: hidden;
@@ -323,7 +325,7 @@
 
 .card-modal-panel.is-gallery .card-modal-body {
   overflow-y: visible;
-  padding: 1rem 1.25rem 1.25rem;
+  padding: 0.75rem 1.25rem 1rem;
 }
 
 .card-modal-panel.is-gallery .card-modal-title {
@@ -342,8 +344,8 @@
 }
 
 .card-modal-panel.is-gallery .card-modal-foot {
-  margin-top: 12px;
-  padding-top: 12px;
+  margin-top: 10px;
+  padding-top: 10px;
 }
 
 @media (max-width: 720px) {
@@ -376,6 +378,7 @@
   }
 
   .card-gallery-thumb {
+    flex: none;
     width: 84px;
   }
 

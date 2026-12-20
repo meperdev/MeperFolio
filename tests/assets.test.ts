@@ -61,9 +61,12 @@ describe('content assets', () => {
     expect(missing).toEqual([]);
   });
 
-  it('resolves every project gallery screenshot to a real webp file', () => {
+  it('resolves every project and plugin gallery screenshot to a real webp file', () => {
     const missing: string[] = [];
-    for (const [path, raw] of Object.entries(projectFiles)) {
+    for (const [path, raw] of [
+      ...Object.entries(projectFiles),
+      ...Object.entries(pluginFiles),
+    ]) {
       const fm = raw.split(/^---\s*$/m)[1] ?? '';
       const galleryBlock = /^gallery:\s*\n((?:[ \t]+.*\n?)*)/m.exec(fm)?.[1] ?? '';
       const matches = [...galleryBlock.matchAll(/^\s*-\s*src:\s*(.+?)\s*$/gm)];

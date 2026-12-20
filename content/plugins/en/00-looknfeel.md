@@ -7,4 +7,9 @@ id: meperdonas.looknfeel
 repo: https://github.com/meperdev/omarchy-looknfeel
 marketplace: https://plugins.omarchy.org/plugin.html?id=meperdonas.looknfeel
 preview: /plugins/looknfeel.webp
+views: 420
+copies: 127
+gallery:
+  - src: /shots/plugins/looknfeel-panel.webp
+    caption: Full Look'n'Feel panel in Omarchy with live opacity, gaps, borders, and effects
 ---

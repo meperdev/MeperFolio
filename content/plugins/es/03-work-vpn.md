@@ -7,4 +7,9 @@ id: meperdonas.work-vpn
 repo: https://github.com/meperdev/omarchy-work-vpn
 marketplace: https://plugins.omarchy.org/plugin.html?id=meperdonas.work-vpn
 preview: /plugins/work-connection.webp
+views: 111
+copies: 9
+gallery:
+  - src: /shots/plugins/work-connection-panel.webp
+    caption: Panel de Work connection en la barra de Omarchy con VPN, Teams, Discord, Signal y RDP
 ---

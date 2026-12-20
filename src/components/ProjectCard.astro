@@ -42,13 +42,23 @@ const starsValue =
   project && project.data.repo && stars?.[project.data.repo] !== undefined
     ? String(stars[project.data.repo])
     : '';
-const allTags = project ? project.data.stack : [`v${plugin!.data.version}`, plugin!.data.kind];
+const pluginViews = plugin?.data.views;
+const pluginCopies = plugin?.data.copies;
+const allTags = project
+  ? project.data.stack
+  : [
+      `v${plugin!.data.version}`,
+      ...(pluginViews !== undefined ? [`${pluginViews} ${ui.pluginViews}`] : []),
+      ...(pluginCopies !== undefined ? [`${pluginCopies} ${ui.pluginCopies}`] : []),
+      plugin!.data.kind,
+    ];
 const visibleTags = allTags.slice(0, 3);
 const extraCount = Math.max(0, allTags.length - visibleTags.length);
 const modalMeta = allTags.join(' · ');
 const monogram = initials(title);
 const authGated = Boolean(project?.data.authGated);
-const galleryJson = project?.data.gallery?.length ? JSON.stringify(project.data.gallery) : undefined;
+const gallery = project ? project.data.gallery : plugin?.data.gallery;
+const galleryJson = gallery?.length ? JSON.stringify(gallery) : undefined;
 ---
 
 <button
@@ -62,6 +72,8 @@ const galleryJson = project?.data.gallery?.length ? JSON.stringify(project.data.
   data-card-desc={description}
   data-card-meta={modalMeta}
   data-card-stars={starsValue}
+  data-card-views={pluginViews !== undefined ? String(pluginViews) : undefined}
+  data-card-copies={pluginCopies !== undefined ? String(pluginCopies) : undefined}
   data-card-cover={cover}
   data-card-cover-mode={coverMode}
   data-card-cover-color={project?.data.coverColor ?? ''}
