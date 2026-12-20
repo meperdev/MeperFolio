@@ -7,5 +7,15 @@ stack:
   - JavaScript
   - LocalTrees
 logo: herdr-localtrees
+coverColor: "#0f1116"
 repo: https://github.com/meperdev/herdr-localtrees
+gallery:
+  - src: /shots/herdr-localtrees/01-dashboard.webp
+    caption: "Dashboard nativo en Herdr App con 4 worktrees activos y sus URLs públicas"
+  - src: /shots/herdr-localtrees/02-worktree-meperpos.webp
+    caption: "Worktree MeperPOS con 3/3 servicios activos, tareas declaradas y 18 worktrees en paralelo"
+  - src: /shots/herdr-localtrees/03-worktree-meperfolio.webp
+    caption: "Worktree MeperFolio (Current space) corriendo en paralelo junto a los demás proyectos"
+  - src: /shots/herdr-localtrees/04-worktree-brokerapp.webp
+    caption: "Manejo de error en BrokerApp cuando falta la carpeta del proyecto: localizar o crear"
 ---
