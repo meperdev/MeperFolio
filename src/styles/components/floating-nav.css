@@ -20,6 +20,8 @@
   align-items: center;
   width: 100%;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
 
@@ -55,7 +57,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 48px;
+  height: 36px;
+  margin-block: 6px;
   padding: 0 12px;
   border-radius: 7px;
   font-family: var(--font-sans);
@@ -64,7 +67,9 @@
   color: var(--color-ink-muted);
   text-decoration: none;
   white-space: nowrap;
-  transition: color 180ms ease;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
 }
 
 .floating-nav-link:hover {
@@ -72,7 +77,8 @@
 }
 
 .floating-nav-item.is-active .floating-nav-link {
-  color: var(--color-primary);
+  background: var(--color-accent-soft);
+  color: var(--color-primary-text);
 }
 
 .floating-tools {
@@ -195,12 +201,14 @@
 
   .floating-nav-link {
     height: 34px;
+    margin-block: 0;
     padding: 0 11px;
     font-size: 13px;
     color: var(--color-ink-muted);
   }
 
   .floating-nav-item.is-active .floating-nav-link {
+    background: transparent;
     color: var(--color-ink);
   }
 

@@ -8,6 +8,7 @@
   gap: 8px;
   max-width: 100%;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   padding: 4px 4px 6px;
   margin: -4px;
   scrollbar-width: none;

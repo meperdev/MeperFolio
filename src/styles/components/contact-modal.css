@@ -25,7 +25,9 @@
   flex-direction: column;
   width: min(38rem, 100%);
   max-height: min(90vh, 100%);
+  max-height: min(90dvh, 100%);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 1.75rem;
   border: 1px solid color-mix(in oklch, var(--color-hairline-strong) 78%, transparent);
   border-radius: var(--radius-lg);

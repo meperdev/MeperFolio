@@ -25,7 +25,9 @@
   grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
   width: min(54rem, 100%);
   max-height: min(86vh, 100%);
+  max-height: min(86dvh, 100%);
   overflow: hidden;
+  overscroll-behavior: contain;
   background: var(--color-surface-1);
   border: 1px solid color-mix(in oklch, var(--color-hairline-strong) 72%, transparent);
   border-radius: var(--radius-lg);
@@ -196,6 +198,7 @@
   grid-template-columns: minmax(0, 1fr);
   width: min(48rem, 100%);
   max-height: min(92vh, 100%);
+  max-height: min(92dvh, 100%);
   overflow-y: auto;
 }
 
@@ -204,6 +207,7 @@
   aspect-ratio: 16 / 10;
   max-height: 450px;
   width: 100%;
+  touch-action: pan-y;
   border-right: 0;
   border-bottom: 1px solid var(--color-hairline);
 }
@@ -283,6 +287,7 @@
   align-items: center;
   gap: 7px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   padding: 8px 18px 10px;
   border-bottom: 1px solid var(--color-hairline);
 }

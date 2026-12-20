@@ -257,4 +257,15 @@ describe('appearance invariants', () => {
     expect(fn).toContain("behavior: 'instant'");
     expect(appTs).toContain('scrollSpyLockUntil');
   });
+
+  it('keeps mobile nav scroll, touch swipe intent, and overscroll containment safe', () => {
+    const setActive = appTs.slice(appTs.indexOf('function setActiveNav'), appTs.indexOf('let scrollSpyLockUntil'));
+    expect(setActive).not.toContain('scrollIntoView');
+    expect(setActive).toContain('nav.scrollTo');
+    expect(appTs).toContain("event.pointerType !== 'mouse'");
+    expect(appTs).toContain('syncModalScrollLock');
+    expect(floatingNavCss).toContain('overscroll-behavior-x: contain');
+    expect(projectsCss).toContain('overscroll-behavior-x: contain');
+    expect(spotlightCss).toContain('touch-action: pan-y');
+  });
 });
