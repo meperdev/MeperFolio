@@ -115,6 +115,10 @@
     caret-color: var(--color-primary);
   }
 
+  html.modal-open {
+    overflow: hidden;
+  }
+
   /* Light-mode surface shadows remain crisp and quiet without dark muddiness. */
   html[data-mode='light'] {
     --color-primary-text: color-mix(in oklch, var(--t-brand), black 26%);

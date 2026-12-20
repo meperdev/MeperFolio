@@ -259,17 +259,23 @@ function setActiveNav(id: string): void {
   }
   positionNavIndicator(false);
   updateNavOverflow();
-  if (!nav || nav.scrollWidth <= nav.clientWidth + 1) return;
-  navItems
-    .find((item) => item.dataset.navItem === id)
-    ?.scrollIntoView({
-      inline: 'nearest',
-      block: 'nearest',
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+  const activeNavItem = navItems.find((item) => item.dataset.navItem === id);
+  if (nav && activeNavItem && nav.scrollWidth > nav.clientWidth + 1) {
+    const targetLeft = Math.max(
+      0,
+      activeNavItem.offsetLeft - (nav.clientWidth - activeNavItem.offsetWidth) / 2,
+    );
+    nav.scrollTo({
+      left: targetLeft,
+      behavior: prefersReducedMotion() ? 'instant' : 'smooth',
     });
+  }
 }
 
+let scrollSpyLockUntil = 0;
+
 function computeActiveSection(): void {
+  if (performance.now() < scrollSpyLockUntil) return;
   if (sections.length === 0) {
     setActiveNav('top');
     return;
@@ -306,6 +312,7 @@ if (nav) {
     });
   };
   window.addEventListener('scroll', onScroll, { passive: true });
+  nav.addEventListener('scroll', updateNavOverflow, { passive: true });
   window.addEventListener('resize', () => {
     updateNavOverflow();
     positionNavIndicator(true);
@@ -329,13 +336,28 @@ if (nav) {
 const easeOutExpo = (t: number): number => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
 let scrollAnimationFrame: number | null = null;
 
-function animateScrollTo(targetTop: number, duration = 480): void {
+function cancelProgrammaticScroll(): void {
+  if (scrollAnimationFrame !== null) {
+    cancelAnimationFrame(scrollAnimationFrame);
+    scrollAnimationFrame = null;
+  }
+  scrollSpyLockUntil = 0;
+}
+
+window.addEventListener('wheel', cancelProgrammaticScroll, { passive: true });
+window.addEventListener('touchstart', cancelProgrammaticScroll, { passive: true });
+
+function animateScrollTo(targetTop: number, duration = 320): void {
   const max = document.documentElement.scrollHeight - window.innerHeight;
   const to = Math.max(0, Math.min(targetTop, max));
 
-  if (scrollAnimationFrame !== null) cancelAnimationFrame(scrollAnimationFrame);
+  if (scrollAnimationFrame !== null) {
+    cancelAnimationFrame(scrollAnimationFrame);
+    scrollAnimationFrame = null;
+  }
   if (prefersReducedMotion() || duration <= 0) {
-    window.scrollTo(0, to);
+    window.scrollTo({ top: to, left: 0, behavior: 'instant' });
+    scrollSpyLockUntil = 0;
     return;
   }
 
@@ -343,8 +365,14 @@ function animateScrollTo(targetTop: number, duration = 480): void {
   const start = performance.now();
   const step = (now: number): void => {
     const progress = Math.min(1, (now - start) / duration);
-    window.scrollTo(0, from + (to - from) * easeOutExpo(progress));
-    scrollAnimationFrame = progress < 1 ? requestAnimationFrame(step) : null;
+    const nextY = from + (to - from) * easeOutExpo(progress);
+    window.scrollTo({ top: nextY, left: 0, behavior: 'instant' });
+    if (progress < 1) {
+      scrollAnimationFrame = requestAnimationFrame(step);
+    } else {
+      scrollAnimationFrame = null;
+      scrollSpyLockUntil = 0;
+    }
   };
   scrollAnimationFrame = requestAnimationFrame(step);
 }
@@ -352,7 +380,9 @@ function animateScrollTo(targetTop: number, duration = 480): void {
 function scrollToSection(target: HTMLElement): void {
   const headerOffset = window.innerWidth >= 1024 ? 78 : 56;
   const top = target.getBoundingClientRect().top + window.scrollY - headerOffset;
-  animateScrollTo(top);
+  setActiveNav(target.id);
+  scrollSpyLockUntil = performance.now() + 360;
+  animateScrollTo(top, 320);
 }
 
 for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-scroll-to]')) {
@@ -368,7 +398,9 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-scroll-to
 for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-scroll-top]')) {
   link.addEventListener('click', (event) => {
     event.preventDefault();
-    animateScrollTo(0, 420);
+    setActiveNav('top');
+    scrollSpyLockUntil = performance.now() + 320;
+    animateScrollTo(0, 280);
   });
 }
 
@@ -599,12 +631,14 @@ if (spotlightStage) {
     }
   });
 
-  // Pause autoplay cleanly while hovering, keyboard-focusing inside, or tab hidden.
-  spotlightStage.addEventListener('pointerenter', () => {
+  // Pause autoplay cleanly while hovering (mouse only), keyboard-focusing inside, or tab hidden.
+  spotlightStage.addEventListener('pointerenter', (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse') return;
     isHovered = true;
     syncAutoplayState();
   });
-  spotlightStage.addEventListener('pointerleave', () => {
+  spotlightStage.addEventListener('pointerleave', (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse') return;
     isHovered = false;
     syncAutoplayState();
   });
@@ -626,23 +660,36 @@ if (spotlightStage) {
   });
   document.addEventListener('visibilitychange', syncAutoplayState);
 
-  // Horizontal touch swipe support on mobile.
+  // Horizontal touch swipe support on mobile (strictly horizontal intent).
   let touchStartX: number | null = null;
+  let touchStartY: number | null = null;
   spotlightStage.addEventListener(
     'touchstart',
     (event) => {
-      touchStartX = event.touches[0]?.clientX ?? null;
+      const touch = event.touches[0];
+      touchStartX = touch?.clientX ?? null;
+      touchStartY = touch?.clientY ?? null;
+    },
+    { passive: true },
+  );
+  spotlightStage.addEventListener(
+    'touchcancel',
+    () => {
+      touchStartX = null;
+      touchStartY = null;
     },
     { passive: true },
   );
   spotlightStage.addEventListener(
     'touchend',
     (event) => {
-      if (touchStartX === null) return;
-      const endX = event.changedTouches[0]?.clientX ?? touchStartX;
-      const dx = endX - touchStartX;
+      if (touchStartX === null || touchStartY === null) return;
+      const touch = event.changedTouches[0];
+      const dx = (touch?.clientX ?? touchStartX) - touchStartX;
+      const dy = (touch?.clientY ?? touchStartY) - touchStartY;
       touchStartX = null;
-      if (Math.abs(dx) < 40) return;
+      touchStartY = null;
+      if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
       showSlide(currentIndex + (dx < 0 ? 1 : -1), dx < 0 ? 'next' : 'prev');
     },
     { passive: true },
@@ -909,6 +956,16 @@ if (projectFilters && projectGrid) {
 
 let openContactModal: ((preset?: string, trigger?: HTMLElement | null) => void) | null = null;
 
+function syncModalScrollLock(): void {
+  const anyOpen = ['[data-card-modal]', '[data-contact-modal]', '[data-cv-modal]', '[data-cmdk]'].some(
+    (sel) => {
+      const el = document.querySelector<HTMLElement>(sel);
+      return Boolean(el && !el.hidden);
+    },
+  );
+  document.documentElement.classList.toggle('modal-open', anyOpen);
+}
+
 // --- Command palette (Ctrl/Cmd+K, zero <input>) -----------------------------
 const cmdkRoot = document.querySelector<HTMLElement>('[data-cmdk]');
 let paletteOpen = false;
@@ -936,6 +993,7 @@ if (cmdkRoot) {
     if (!paletteOpen) return;
     paletteOpen = false;
     cmdkRoot.hidden = true;
+    syncModalScrollLock();
     cmdkLastFocus?.focus();
     cmdkLastFocus = null;
   };
@@ -944,6 +1002,7 @@ if (cmdkRoot) {
     cmdkLastFocus = document.activeElement as HTMLElement | null;
     paletteOpen = true;
     cmdkRoot.hidden = false;
+    syncModalScrollLock();
     setSelected(allItems()[0] ?? null);
     panel?.focus();
   };
@@ -962,7 +1021,9 @@ if (cmdkRoot) {
     }
     const action = item.getAttribute('data-cmdk-action');
     if (action === 'top') {
-      animateScrollTo(0, 420);
+      setActiveNav('top');
+      scrollSpyLockUntil = performance.now() + 320;
+      animateScrollTo(0, 280);
     } else if (action === 'cv') {
       document.querySelector<HTMLButtonElement>('[data-cv-open]')?.click();
     } else if (action === 'project') {
@@ -1174,6 +1235,7 @@ if (cardModal) {
 
   const closeCardModal = (): void => {
     cardModal.hidden = true;
+    syncModalScrollLock();
     activeGallery = [];
     galleryIndex = 0;
     lastFocus?.focus();
@@ -1309,6 +1371,42 @@ if (cardModal) {
     renderGallerySlide(galleryIndex + 1, titleEl?.textContent ?? '');
   });
 
+  if (coverEl) {
+    let galleryTouchX: number | null = null;
+    let galleryTouchY: number | null = null;
+    coverEl.addEventListener(
+      'touchstart',
+      (event) => {
+        const touch = event.touches[0];
+        galleryTouchX = touch?.clientX ?? null;
+        galleryTouchY = touch?.clientY ?? null;
+      },
+      { passive: true },
+    );
+    coverEl.addEventListener(
+      'touchcancel',
+      () => {
+        galleryTouchX = null;
+        galleryTouchY = null;
+      },
+      { passive: true },
+    );
+    coverEl.addEventListener(
+      'touchend',
+      (event) => {
+        if (activeGallery.length <= 1 || galleryTouchX === null || galleryTouchY === null) return;
+        const touch = event.changedTouches[0];
+        const dx = (touch?.clientX ?? galleryTouchX) - galleryTouchX;
+        const dy = (touch?.clientY ?? galleryTouchY) - galleryTouchY;
+        galleryTouchX = null;
+        galleryTouchY = null;
+        if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+        renderGallerySlide(galleryIndex + (dx < 0 ? 1 : -1), titleEl?.textContent ?? '');
+      },
+      { passive: true },
+    );
+  }
+
   document.addEventListener('click', (event) => {
     const target = event.target as Element | null;
     const card = target?.closest<HTMLElement>('[data-card-open]');
@@ -1316,6 +1414,7 @@ if (cardModal) {
     lastFocus = card;
     fill(card);
     cardModal.hidden = false;
+    syncModalScrollLock();
     requestAnimationFrame(() => {
       panel?.scrollTo(0, 0);
       focusables()[0]?.focus({ preventScroll: true });
@@ -1366,6 +1465,7 @@ function setCvModal(open: boolean): void {
   if (!modal || modal.hidden === !open) return;
   if (open) cvLastFocus = document.activeElement as HTMLElement | null;
   modal.hidden = !open;
+  syncModalScrollLock();
   for (const el of document.querySelectorAll<HTMLElement>(
     'main, [data-floating-header], [data-mobile-bar]',
   )) {
@@ -1448,6 +1548,7 @@ if (contactModal) {
   const closeContactModal = (): void => {
     if (contactModal.hidden) return;
     contactModal.hidden = true;
+    syncModalScrollLock();
     setInertBackground(false);
     showError('');
     setSending(false);
@@ -1472,6 +1573,7 @@ if (contactModal) {
     if (successView) successView.hidden = true;
     wasSubmitted = false;
     contactModal.hidden = false;
+    syncModalScrollLock();
     setInertBackground(true);
     requestAnimationFrame(() => nameInput?.focus({ preventScroll: true }));
   };
