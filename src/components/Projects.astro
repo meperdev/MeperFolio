@@ -26,15 +26,21 @@ const listedProjects = [...listedWebs, ...listedApps, ...listedTools];
 
 // Keep featured item(s) first and show every listed item in the catalog grid
 // so filter pill counts match visible cards without jumping.
-const featuredWebs = listedWebs.filter((entry) => entry.data.featured);
-const otherWebs = listedWebs.filter((entry) => !entry.data.featured);
+const featuredProjects = listedProjects.filter((entry) => entry.data.featured);
+const featuredIds = new Set(featuredProjects.map((entry) => entry.id));
 
 const catalogItems = [
-  ...featuredWebs.map((entry) => ({ kind: 'project' as const, entry })),
-  ...listedApps.map((entry) => ({ kind: 'project' as const, entry })),
-  ...otherWebs.map((entry) => ({ kind: 'project' as const, entry })),
+  ...featuredProjects.map((entry) => ({ kind: 'project' as const, entry })),
+  ...listedApps
+    .filter((entry) => !featuredIds.has(entry.id))
+    .map((entry) => ({ kind: 'project' as const, entry })),
+  ...listedWebs
+    .filter((entry) => !featuredIds.has(entry.id))
+    .map((entry) => ({ kind: 'project' as const, entry })),
   ...plugins.map((entry) => ({ kind: 'plugin' as const, entry })),
-  ...listedTools.map((entry) => ({ kind: 'project' as const, entry })),
+  ...listedTools
+    .filter((entry) => !featuredIds.has(entry.id))
+    .map((entry) => ({ kind: 'project' as const, entry })),
 ];
 
 const filters = [

@@ -1,7 +1,8 @@
 ---
-title: Meper-Pos
+title: MeperPOS
 description: "Multi-tenant POS and inventory control: each organization owns its products, sales and numbering sequences. Inventory movements cover purchases, sales, adjustments, damage and returns, and a sale can split payment across cash, card and transfer. Optimistic concurrency on products stops two registers from overwriting the same stock. Built for the Colombian context: COP currency and es-CO locale."
 category: app
+featured: true
 stack:
   - Next.js
   - NestJS
@@ -14,7 +15,7 @@ repo: https://github.com/meperdev/MeperPOS
 authGated: true
 gallery:
   - src: /shots/meperpos/05-dashboard.webp
-    caption: "Daily dashboard with stacked revenue by category, hover breakdown, payment mix, and top sellers"
+    caption: "30-day dashboard with stacked revenue by category, hover breakdown, payment mix, and top sellers"
   - src: /shots/meperpos/01-pos.webp
     caption: "POS checkout with active cart, discounts, and cash, card, or transfer payment"
   - src: /shots/meperpos/02-inventory.webp

@@ -1,7 +1,8 @@
 ---
-title: Meper-Pos
+title: MeperPOS
 description: "POS y control de inventario multi-tenant: cada organización maneja sus propios productos, ventas y secuencias de numeración. Los movimientos de inventario cubren compras, ventas, ajustes, daños y devoluciones, y una venta puede dividir el pago entre efectivo, tarjeta y transferencia. La concurrencia optimista en productos evita que dos cajas sobrescriban el mismo stock. Pensado para el contexto colombiano: moneda COP y locale es-CO."
 category: app
+featured: true
 stack:
   - Next.js
   - NestJS
@@ -14,7 +15,7 @@ repo: https://github.com/meperdev/MeperPOS
 authGated: true
 gallery:
   - src: /shots/meperpos/05-dashboard.webp
-    caption: "Dashboard diario con ingresos por categoría, detalle al pasar el cursor, métodos de pago y top de productos"
+    caption: "Dashboard de últimos 30 días con ingresos por categoría, detalle al pasar el cursor, métodos de pago y top de productos"
   - src: /shots/meperpos/01-pos.webp
     caption: "Caja POS con carrito activo, descuentos y pago en efectivo, tarjeta o transferencia"
   - src: /shots/meperpos/02-inventory.webp
