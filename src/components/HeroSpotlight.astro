@@ -63,6 +63,8 @@ interface SpotlightEntry {
   repo: string;
   marketplace: string;
   stars: string;
+  views: string;
+  copies: string;
   authGated: boolean;
   gallery: { src: string; caption: string }[];
 }
@@ -102,6 +104,8 @@ const mapProject = (entry: CollectionEntry<'projects'>): SpotlightEntry => {
     repo: entry.data.repo ?? '',
     marketplace: '',
     stars: starVal,
+    views: '',
+    copies: '',
     authGated: Boolean(entry.data.authGated),
     gallery: entry.data.gallery ?? [],
   };
@@ -109,13 +113,19 @@ const mapProject = (entry: CollectionEntry<'projects'>): SpotlightEntry => {
 
 const mapPlugin = (entry: CollectionEntry<'plugins'>): SpotlightEntry => {
   const cover = entry.data.preview ?? '';
+  const pluginTags = [
+    `v${entry.data.version}`,
+    ...(entry.data.views !== undefined ? [`${entry.data.views} ${ui.pluginViews}`] : []),
+    ...(entry.data.copies !== undefined ? [`${entry.data.copies} ${ui.pluginCopies}`] : []),
+    entry.data.kind,
+  ];
   return {
     id: entry.id,
     title: entry.data.title,
     categoryLabel: `${ui.categoryPlugin} · v${entry.data.version}`,
     description: entry.data.description,
-    stack: [`v${entry.data.version}`, entry.data.kind],
-    modalMeta: `v${entry.data.version} · ${entry.data.kind}`,
+    stack: pluginTags,
+    modalMeta: pluginTags.join(' · '),
     cover,
     coverMode: cover ? 'single' : 'none',
     coverColor: '',
@@ -125,8 +135,10 @@ const mapPlugin = (entry: CollectionEntry<'plugins'>): SpotlightEntry => {
     repo: entry.data.repo,
     marketplace: entry.data.marketplace ?? '',
     stars: '',
+    views: entry.data.views !== undefined ? String(entry.data.views) : '',
+    copies: entry.data.copies !== undefined ? String(entry.data.copies) : '',
     authGated: false,
-    gallery: [],
+    gallery: entry.data.gallery ?? [],
   };
 };
 
@@ -347,6 +359,8 @@ const studioHref = hasStudio
                     data-card-desc={initial.description}
                     data-card-meta={initial.modalMeta}
                     data-card-stars={initial.stars}
+                    data-card-views={initial.views}
+                    data-card-copies={initial.copies}
                     data-card-cover={initial.cover}
                     data-card-cover-mode={initial.coverMode}
                     data-card-cover-color={initial.coverColor}
@@ -395,6 +409,8 @@ const studioHref = hasStudio
                     data-spot-entry-repo={item.repo}
                     data-spot-entry-marketplace={item.marketplace}
                     data-spot-entry-stars={item.stars}
+                    data-spot-entry-views={item.views}
+                    data-spot-entry-copies={item.copies}
                     data-spot-entry-auth-gated={item.authGated ? 'true' : ''}
                     data-spot-entry-gallery={item.gallery.length ? JSON.stringify(item.gallery) : ''}
                     data-spot-entry-details-label={`${item.authGated && item.gallery.length > 0 ? ui.viewScreenshots : ui.viewDetailsFor} ${item.title}`}

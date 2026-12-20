@@ -80,6 +80,8 @@ const es = {
   galleryPrev: 'Captura anterior',
   galleryNext: 'Siguiente captura',
   galleryRegion: 'Galería de capturas',
+  pluginViews: 'vistas',
+  pluginCopies: 'copias',
 };
 
 export type UiDictionary = { [K in keyof typeof es]: string };
@@ -164,6 +166,8 @@ const en: UiDictionary = {
   galleryPrev: 'Previous screenshot',
   galleryNext: 'Next screenshot',
   galleryRegion: 'Screenshot gallery',
+  pluginViews: 'views',
+  pluginCopies: 'copies',
 };
 
 export const UI = { es, en } satisfies Record<Locale, UiDictionary>;
