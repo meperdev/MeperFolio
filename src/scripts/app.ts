@@ -907,6 +907,8 @@ if (projectFilters && projectGrid) {
   updateFilterOverflow();
 }
 
+let openContactModal: ((preset?: string, trigger?: HTMLElement | null) => void) | null = null;
+
 // --- Command palette (Ctrl/Cmd+K, zero <input>) -----------------------------
 const cmdkRoot = document.querySelector<HTMLElement>('[data-cmdk]');
 let paletteOpen = false;
@@ -963,6 +965,8 @@ if (cmdkRoot) {
       animateScrollTo(0, 420);
     } else if (action === 'cv') {
       document.querySelector<HTMLButtonElement>('[data-cv-open]')?.click();
+    } else if (action === 'project') {
+      openContactModal?.('app', cmdkLastFocus);
     } else if (action === 'contact') {
       const email = item.dataset.cmdkEmail ?? '';
       const note = item.querySelector<HTMLElement>('[data-cmdk-contact-note]');
@@ -1029,29 +1033,34 @@ if (cmdkRoot) {
 }
 
 // --- Contact email copy (scoped per action container) -----------------------
-for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-email-copy]')) {
-  link.addEventListener('click', (event) => {
-    const email = link.dataset.email ?? '';
-    const copied = link.dataset.copiedLabel ?? '';
-    const container = link.closest<HTMLElement>('[data-email-container]');
+for (const control of document.querySelectorAll<HTMLElement>('[data-email-copy]')) {
+  control.addEventListener('click', (event) => {
+    const email = control.dataset.email ?? '';
+    const copied = control.dataset.copiedLabel ?? '';
+    const container = control.closest<HTMLElement>('[data-email-container]');
     const status =
       container?.querySelector<HTMLElement>('[data-email-status]') ??
       document.querySelector<HTMLElement>('[data-email-status]');
-    if (!email || !navigator.clipboard?.writeText) return;
+    if (!email) return;
     event.preventDefault();
+    const fallbackShow = (): void => {
+      if (status) status.textContent = email;
+    };
+    if (!navigator.clipboard?.writeText) {
+      fallbackShow();
+      return;
+    }
     navigator.clipboard
       .writeText(email)
       .then(() => {
-        link.classList.add('is-copied');
+        control.classList.add('is-copied');
         if (status) status.textContent = copied;
         window.setTimeout(() => {
-          link.classList.remove('is-copied');
+          control.classList.remove('is-copied');
           if (status && status.textContent === copied) status.textContent = '';
         }, 1800);
       })
-      .catch(() => {
-        window.location.href = link.href;
-      });
+      .catch(fallbackShow);
   });
 }
 
@@ -1381,3 +1390,211 @@ for (const el of document.querySelectorAll<HTMLElement>('[data-cv-close]')) {
 document.addEventListener('keydown', (event: KeyboardEvent) => {
   if (event.key === 'Escape') setCvModal(false);
 });
+
+// --- Contact modal (Resend-backed /api/contact) -----------------------------
+const contactModal = document.querySelector<HTMLElement>('[data-contact-modal]');
+if (contactModal) {
+  const form = contactModal.querySelector<HTMLFormElement>('[data-contact-form]');
+  const successView = contactModal.querySelector<HTMLElement>('[data-contact-success]');
+  const sentEmailEl = contactModal.querySelector<HTMLElement>('[data-contact-sent-email]');
+  const errorEl = contactModal.querySelector<HTMLElement>('[data-contact-error]');
+  const nameInput = contactModal.querySelector<HTMLInputElement>('[data-contact-name]');
+  const emailInput = contactModal.querySelector<HTMLInputElement>('[data-contact-email]');
+  const messageInput = contactModal.querySelector<HTMLTextAreaElement>('[data-contact-message]');
+  const typeInput = contactModal.querySelector<HTMLInputElement>('[data-contact-type-input]');
+  const typeButtons = Array.from(
+    contactModal.querySelectorAll<HTMLButtonElement>('[data-contact-type]'),
+  );
+  const submitBtn = contactModal.querySelector<HTMLButtonElement>('[data-contact-submit]');
+  const submitLabel = contactModal.querySelector<HTMLElement>('[data-contact-submit-label]');
+  const waLink = contactModal.querySelector<HTMLAnchorElement>('[data-contact-whatsapp]');
+  const waNumber = contactModal.dataset.whatsapp ?? '';
+  const locale = contactModal.dataset.locale === 'en' ? 'en' : 'es';
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  let contactLastFocus: HTMLElement | null = null;
+  let wasSubmitted = false;
+
+  const setInertBackground = (inert: boolean): void => {
+    for (const el of document.querySelectorAll<HTMLElement>(
+      'main, [data-floating-header], [data-mobile-bar]',
+    )) {
+      el.inert = inert;
+    }
+  };
+
+  const setSelectedType = (key: string): void => {
+    const valid = typeButtons.some((btn) => btn.dataset.contactType === key) ? key : 'app';
+    if (typeInput) typeInput.value = valid;
+    for (const btn of typeButtons) {
+      btn.setAttribute('aria-checked', String(btn.dataset.contactType === valid));
+    }
+  };
+
+  const showError = (text: string): void => {
+    if (!errorEl) return;
+    errorEl.textContent = text;
+    errorEl.hidden = !text;
+  };
+
+  const setSending = (sending: boolean): void => {
+    if (submitBtn) submitBtn.disabled = sending;
+    if (submitLabel && form) {
+      submitLabel.textContent = sending
+        ? form.dataset.labelSending ?? ''
+        : form.dataset.labelSubmit ?? '';
+    }
+  };
+
+  const closeContactModal = (): void => {
+    if (contactModal.hidden) return;
+    contactModal.hidden = true;
+    setInertBackground(false);
+    showError('');
+    setSending(false);
+    if (wasSubmitted) {
+      form?.reset();
+      setSelectedType('app');
+      if (form) form.hidden = false;
+      if (successView) successView.hidden = true;
+      wasSubmitted = false;
+    }
+    contactLastFocus?.focus();
+    contactLastFocus = null;
+  };
+
+  openContactModal = (preset?: string, trigger?: HTMLElement | null): void => {
+    setCvModal(false);
+    contactLastFocus = trigger ?? (document.activeElement as HTMLElement | null);
+    if (preset) setSelectedType(preset);
+    showError('');
+    setSending(false);
+    if (form) form.hidden = false;
+    if (successView) successView.hidden = true;
+    wasSubmitted = false;
+    contactModal.hidden = false;
+    setInertBackground(true);
+    requestAnimationFrame(() => nameInput?.focus({ preventScroll: true }));
+  };
+
+  const focusables = (): HTMLElement[] =>
+    Array.from(
+      contactModal.querySelectorAll<HTMLElement>(
+        'a[href]:not([hidden]), button:not([hidden]):not(:disabled), input:not([type="hidden"]):not(.contact-hp):not([disabled]), textarea:not([disabled])',
+      ),
+    ).filter((el) => el.offsetParent !== null);
+
+  typeButtons.forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+      setSelectedType(btn.dataset.contactType ?? 'app');
+    });
+    btn.addEventListener('keydown', (event: KeyboardEvent) => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      const step = event.key === 'ArrowRight' ? 1 : -1;
+      const next = typeButtons[(idx + step + typeButtons.length) % typeButtons.length];
+      if (!next) return;
+      setSelectedType(next.dataset.contactType ?? 'app');
+      next.focus();
+    });
+  });
+
+  if (waLink && waNumber) {
+    waLink.addEventListener('click', () => {
+      const name = nameInput?.value.trim() ?? '';
+      const msg = messageInput?.value.trim() ?? '';
+      const parts = [
+        locale === 'en' ? 'Hi Santiago!' : '¡Hola Santiago!',
+        name ? (locale === 'en' ? `I'm ${name}.` : `Soy ${name}.`) : '',
+        msg,
+      ].filter(Boolean);
+      waLink.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(parts.join(' '))}`;
+    });
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as Element | null;
+    const trigger = target?.closest<HTMLElement>('[data-contact-open]');
+    if (!trigger) return;
+    event.preventDefault();
+    openContactModal?.(trigger.dataset.contactPreset, trigger);
+  });
+
+  for (const closer of contactModal.querySelectorAll<HTMLElement>('[data-contact-close]')) {
+    closer.addEventListener('click', closeContactModal);
+  }
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const name = nameInput?.value.trim() ?? '';
+    const email = emailInput?.value.trim() ?? '';
+    const message = messageInput?.value.trim() ?? '';
+    const projectType = typeInput?.value ?? 'app';
+    const website = form.querySelector<HTMLInputElement>('input[name="website"]')?.value ?? '';
+
+    if (
+      name.length < 2 ||
+      name.length > 80 ||
+      email.length > 120 ||
+      !emailRe.test(email) ||
+      message.length < 10 ||
+      message.length > 2000
+    ) {
+      showError(form.dataset.errorValidation ?? '');
+      return;
+    }
+
+    showError('');
+    setSending(true);
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, projectType, message, locale, website }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { ok?: boolean };
+      if (!response.ok || !data.ok) {
+        const msg =
+          response.status === 400
+            ? form.dataset.errorValidation ?? ''
+            : form.dataset.errorGeneric ?? '';
+        showError(msg);
+        setSending(false);
+        return;
+      }
+
+      wasSubmitted = true;
+      if (sentEmailEl) sentEmailEl.textContent = email;
+      form.hidden = true;
+      if (successView) successView.hidden = false;
+      setSending(false);
+      requestAnimationFrame(() =>
+        successView?.querySelector<HTMLButtonElement>('[data-contact-close]')?.focus(),
+      );
+    } catch {
+      showError(form.dataset.errorGeneric ?? '');
+      setSending(false);
+    }
+  });
+
+  document.addEventListener('keydown', (event: KeyboardEvent) => {
+    if (contactModal.hidden) return;
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      closeContactModal();
+      return;
+    }
+    if (event.key === 'Tab') {
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    }
+  });
+}

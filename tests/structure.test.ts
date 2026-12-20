@@ -29,6 +29,7 @@ import spotlightCss from '../src/styles/components/spotlight.css?raw';
 import studioCss from '../src/styles/components/studio.css?raw';
 import layoutCss from '../src/styles/layout.css?raw';
 import cardModalCss from '../src/styles/components/card-modal.css?raw';
+import contactModalCss from '../src/styles/components/contact-modal.css?raw';
 import motionCss from '../src/styles/components/motion.css?raw';
 import cvModalCss from '../src/styles/components/cv-modal.css?raw';
 import cmdkCss from '../src/styles/components/cmdk.css?raw';
@@ -51,6 +52,7 @@ const globalCss = [
   studioCss,
   layoutCss,
   cardModalCss,
+  contactModalCss,
   motionCss,
   cvModalCss,
   cmdkCss,
@@ -237,5 +239,16 @@ describe('appearance invariants', () => {
     expect(heroSpotlight).toContain('data-label-screenshots');
     expect(cardModalCss).toContain('.card-modal-panel.is-gallery');
     expect(cardModalCss).not.toContain('backdrop-filter');
+  });
+
+  it('replaces all mailto links with the Resend-backed contact modal placed before cmdk', () => {
+    expect(studioBand).not.toContain('mailto:');
+    expect(heroSpotlight).not.toContain('mailto:');
+    expect(portfolioPage).not.toContain('mailto:');
+    expect(contactModalCss).not.toContain('backdrop-filter');
+    const modalIdx = portfolioPage.indexOf('<ContactModal');
+    const cmdkIdx = portfolioPage.indexOf('data-cmdk hidden');
+    expect(modalIdx).toBeGreaterThan(0);
+    expect(modalIdx).toBeLessThan(cmdkIdx);
   });
 });

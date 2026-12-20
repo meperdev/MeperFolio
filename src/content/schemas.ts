@@ -118,6 +118,11 @@ export const siteSchema = z.object({
   /** Optional short stack line shown under the role in the identity column. */
   tagline: z.string().optional(),
   email: z.string().email(),
+  /** Optional WhatsApp phone number (digits only, with country code) for secondary contact button. */
+  whatsapp: z
+    .string()
+    .regex(/^\d{8,15}$/)
+    .optional(),
   linkedin: z.string().url(),
   github: z.string().url(),
   cv: z.string().optional(),

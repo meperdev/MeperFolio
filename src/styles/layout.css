@@ -105,10 +105,14 @@ html[data-mode='light'] body {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   font-family: var(--font-sans);
   font-size: 13px;
   color: var(--color-ink-muted);
   text-decoration: none;
+  cursor: pointer;
   transition: color 0.18s ease;
 }
 

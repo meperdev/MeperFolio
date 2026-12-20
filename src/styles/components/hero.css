@@ -148,11 +148,15 @@ html[data-mode='light'] .hero-avatar {
   align-items: center;
   gap: 7px;
   min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   font-family: var(--font-sans);
   font-size: 13.5px;
   font-weight: 500;
   color: var(--color-ink-muted);
   text-decoration: none;
+  cursor: pointer;
   transition: color 160ms ease;
 }
 
