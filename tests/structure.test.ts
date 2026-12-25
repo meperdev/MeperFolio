@@ -35,6 +35,7 @@ import cvModalCss from '../src/styles/components/cv-modal.css?raw';
 import cmdkCss from '../src/styles/components/cmdk.css?raw';
 import reducedMotionCss from '../src/styles/components/reduced-motion.css?raw';
 import themesCss from '../src/styles/themes.css?raw';
+import timedRebuildWorkflow from '../.github/workflows/timed-rebuild.yml?raw';
 
 const globalCss = [
   baseCss,
@@ -267,5 +268,13 @@ describe('appearance invariants', () => {
     expect(floatingNavCss).toContain('overscroll-behavior-x: contain');
     expect(projectsCss).toContain('overscroll-behavior-x: contain');
     expect(spotlightCss).toContain('touch-action: pan-y');
+  });
+
+  it('schedules a production rebuild every two days through the Vercel deploy hook', () => {
+    expect(timedRebuildWorkflow).toContain("cron: '0 9 */2 * *'");
+    expect(timedRebuildWorkflow).toContain('workflow_dispatch');
+    expect(timedRebuildWorkflow).toContain('secrets.VERCEL_DEPLOY_HOOK_URL');
+    expect(timedRebuildWorkflow).toContain('if [ -z "$DEPLOY_HOOK_URL" ]');
+    expect(timedRebuildWorkflow).toContain('curl --fail --silent --show-error -X POST "$DEPLOY_HOOK_URL"');
   });
 });
